@@ -141,6 +141,21 @@ button:disabled{opacity:.55;cursor:default}
 .mxstep-equation .mxstep-remainder{color:#533500;background:#fff0bd;border-radius:4px;padding-inline:3px}
 .mxstep-outputs .mxstep-quotient{background:#e8f1ff;color:#173f84}
 .mxstep-outputs .mxstep-remainder{background:#fff0bd;color:#533500}
+.horner-inverse-bridge{max-width:39rem;margin-inline:auto}
+.horner-inverse-bridge figcaption{font-weight:700}
+.horner-bridge-step{
+  margin-top:.55rem;padding:.5rem .55rem;border:1px solid #d6e4ff;border-radius:.55rem;background:var(--card)
+}
+.horner-bridge-step h4{margin:0;color:#193f76;font-size:.92rem;line-height:1.35}
+.horner-bridge-flow{
+  display:grid;gap:clamp(.12rem,1vw,.45rem);align-items:start;text-align:center;margin-top:.4rem
+}
+.horner-bridge-forward{grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr) auto minmax(0,1fr) auto minmax(0,.9fr)}
+.horner-bridge-reverse{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1.3fr)}
+.horner-bridge-term{display:grid;justify-items:center;min-width:0}
+.horner-bridge-flow :is(strong,span){font-size:clamp(1.05rem,4vw,1.3rem);line-height:1.5;color:#193452}
+.horner-bridge-flow small{color:var(--muted);font-size:.72rem;line-height:1.3;overflow-wrap:anywhere}
+.horner-bridge-flow > span{font-weight:700}
 .mxstep-outputs b{font-size:22px}
 .mxstep-outputs span{font-size:14px}
 @media(max-width:540px){
@@ -427,8 +442,33 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
       <p>Начинаем с <i>H</i><sub>k</sub> = <i>a</i><sub>k</sub>. В конце <i>w</i><sub>0</sub> = 1, поэтому <i>H</i><sub>0</sub> уже показывает значение всей записи в единицах.</p>
     </details>
   </section>
-  <p>Схема Горнера даёт значение записи. Чтобы восстановить цифры, обращаем каждый её шаг. В последнем шаге умножали на основание правого разряда и прибавляли правую цифру. При делении на это основание правую цифру получаем в остатке.</p>
   <p>Для обратного перевода возьмём 28 палочек. Основания остаются (3, 2, 5). У 28 на каждом шаге частное и остаток различаются, поэтому их проще отследить.</p>
+  <figure class="note horner-inverse-bridge" id="mixed-horner-inverse-bridge" aria-labelledby="mixed-horner-inverse-title">
+    <figcaption id="mixed-horner-inverse-title">Последний шаг Горнера и обратный шаг</figcaption>
+    <p>У записи (2, 1, 3) первые две цифры дают 2 · 2 + 1 = 5 пятёрок. Правый разряд добавляет 3 единицы.</p>
+    <div class="horner-bridge-step">
+      <h4>Горнер. Читаем правую цифру</h4>
+      <div class="horner-bridge-flow horner-bridge-forward mxstep-equation" role="img" aria-label="Число пятёрок 5 умножаем на основание 5, прибавляем правую цифру 3 и получаем 28.">
+        <div class="horner-bridge-term"><strong class="mxstep-quotient">5</strong><small>Число пятёрок</small></div>
+        <span aria-hidden="true">·</span>
+        <div class="horner-bridge-term"><strong>5</strong><small>Основание</small></div>
+        <span aria-hidden="true">+</span>
+        <div class="horner-bridge-term"><strong class="mxstep-remainder">3</strong><small>Правая цифра</small></div>
+        <span aria-hidden="true">=</span>
+        <div class="horner-bridge-term"><strong>28</strong><small>Итог</small></div>
+      </div>
+    </div>
+    <div class="horner-bridge-step">
+      <h4>Деление. Восстанавливаем правую цифру</h4>
+      <div class="horner-bridge-flow horner-bridge-reverse mxstep-equation" role="img" aria-label="Делим 28 на основание 5. Получаем частное 5 и остаток 3.">
+        <div class="horner-bridge-term"><strong class="mxstep-quotient">5</strong><small>Частное</small></div>
+        <div class="horner-bridge-term"><strong class="mxstep-remainder">3</strong><small>Остаток</small></div>
+        <span aria-hidden="true">⟵</span>
+        <div class="horner-bridge-term"><strong>28 : 5</strong><small>Делим на основание</small></div>
+      </div>
+    </div>
+    <p>Частное 5 снова показывает число пятёрок. Его делим дальше. Остаток 3 записываем в правый разряд.</p>
+  </figure>
 
   <section class="interactive" id="mixed-digit-inverse" aria-labelledby="mixed-div24-title">
     <h3 id="mixed-div24-title">Восстанавливаем запись делением с остатком</h3>
