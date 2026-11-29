@@ -82,15 +82,14 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     </summary>
     <nav aria-label="Навигация по учебнику">
       <a href="index.html">Оглавление</a>
-      <a href="08-svoystva-chisel.html">9. Разрядность и диапазоны</a>
-      <a href="09a-kratnost-i-ostatki.html">9А. Кратность и остатки</a>
-      <a href="09-alternativnye-alfavity.html">10. Альтернативные алфавиты</a>
+      <a href="08-svoystva-chisel.html">15. Разрядность и диапазоны</a>
+      <a href="09a-kratnost-i-ostatki.html">16. Кратность и остатки</a>
     </nav>
   </details>
 </header>
 <main>
   <h1>Проверочная работа 2. Арифметика и свойства чисел</h1>
-  <p class="lead" id="assessment-scope">Двенадцать заданий по главам 7–9А. Для зачёта нужно набрать 11 из 22 баллов.</p>
+  <p class="lead" id="assessment-scope">Двенадцать заданий по сложению, вычитанию и свойствам чисел. Для зачёта нужно набрать 11 из 22 баллов.</p>
   <p>Вводите ответы без индекса основания. Буквенные цифры A–J пишите латиницей. Дробную часть отделяйте запятой.</p>
   <p class="progress"><strong id="assessment-attempt" tabindex="-1"></strong><span id="assessment-best"></span></p>
   <noscript>Для генерации заданий и проверки ответов включите JavaScript в браузере.</noscript>
@@ -107,7 +106,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 </main>
 <footer>
   <a href="priznaki-delimosti-v-lyubom-osnovanii.html">← Признаки в любом основании</a>
-  <a href="09-alternativnye-alfavity.html">Дальше — 10. Альтернативные алфавиты</a>
+  <a href="11-itogi.html">Итоги. Памятка →</a>
 </footer>
 <script>
 const assessment = {"id": 2, "title": "Проверочная работа 2. Арифметика и свойства чисел", "max": 22, "threshold": 11};
@@ -753,7 +752,7 @@ function assessmentRandom(seed) {
   function render() {
     const scale = progress.extended ? assessment : previousAssessment;
     const count = progress.extended ? 'Двенадцать' : 'Девять';
-    byId('assessment-scope').textContent = `${count} заданий по главам 7–9А. Для зачёта нужно набрать ${scale.threshold} из ${scale.max} баллов.`;
+    byId('assessment-scope').textContent = `${count} заданий по сложению, вычитанию и свойствам чисел. Для зачёта нужно набрать ${scale.threshold} из ${scale.max} баллов.`;
     tasks = makeAssessmentTasks(assessmentRandom(progress.seed), progress.extended, progress.parityGrid);
     const results = evaluate();
     taskList.replaceChildren(...tasks.map((task, index) => renderTask(task, index, results[index])));
