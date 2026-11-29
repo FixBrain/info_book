@@ -1,0 +1,43 @@
+.divisibility-nav {
+  display: grid;
+  gap: .45rem;
+  margin-block: .9rem 1.15rem;
+}
+.divisibility-nav a {
+  min-width: 0;
+  padding: .44rem .68rem;
+  border: 1px solid #cfddf8;
+  border-radius: .6rem;
+  background: #f0f6ff;
+  color: #1647a8;
+  font-size: .93rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.divisibility-nav a:hover {
+  border-color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.divisibility-nav a[aria-current="page"] {
+  border-color: #1647a8;
+  background: #1647a8;
+  color: #fff;
+}
+.divisibility-part-number {
+  display: inline-block;
+  margin-inline-end: .3rem;
+  font-size: .82em;
+  white-space: nowrap;
+}
+.divisibility-nav small {
+  display: block;
+  margin-top: .2rem;
+  color: var(--muted);
+  font-size: .88em;
+}
+@media (min-width: 42rem) {
+  .divisibility-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .divisibility-nav a { padding: .55rem .75rem; }
+  .divisibility-part-number { display: block; }
+}

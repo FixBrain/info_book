@@ -438,9 +438,6 @@ main summary{cursor:pointer;font-weight:650}
 .product-bundles-figure{max-width:720px}
 .product-expansion span{display:inline-block}
 .product-expansion strong{color:#25685c}
-.residue-jumps{display:flex;flex-wrap:wrap;gap:6px;margin:1rem 0}
-.residue-jumps a{padding:4px 9px;border-radius:8px;background:#eef2ff;color:#1647a8;text-decoration:none}
-.residue-jumps a:hover{text-decoration:underline}
 .divisibility-block { scroll-margin-top: 5.5rem; }
 .divisibility-block h3, .divisibility-block [id] { scroll-margin-top: 5rem; }
 .divisibility-block > h3 { margin-top: 1.6rem; }
@@ -467,6 +464,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 <link rel="stylesheet" href="residue-illustrations.css">
 <link rel="stylesheet" href="residue-animations.css?v=2">
 <script src="residue-animations.js?v=5" defer></script>
+<link rel="stylesheet" href="divisibility-navigation.css">
 </head>
 <body>
 <header class="top">
@@ -499,13 +497,22 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 </header>
 <main>
   <h1>9А. Кратность и остатки</h1>
+  <nav class="divisibility-nav" aria-label="Части главы 9А">
+    <a href="09a-kratnost-i-ostatki.html" aria-current="page">
+      <span class="divisibility-part-number">Часть 1</span>
+      <strong>Остатки и кольцо вычетов</strong>
+    </a>
+    <a href="priznaki-delimosti-v-desyatichnoy.html">
+      <span class="divisibility-part-number">Часть 2</span>
+      <strong>Признаки в десятичной системе</strong>
+    </a>
+    <a href="priznaki-delimosti-v-lyubom-osnovanii.html">
+      <span class="divisibility-part-number">Часть 3</span>
+      <strong>Признаки в любом основании</strong>
+    </a>
+  </nav>
   <p class="lead">По записи числа можно узнать его остаток и проверить делимость. Начнём с общего способа, затем разберём знакомые десятичные признаки и перенесём их на другие основания.</p>
   <p>Делители и результаты вычислений записаны в десятичной системе. Основания других записей указаны нижним индексом.</p>
-  <nav class="residue-jumps" aria-label="Три блока главы">
-    <a href="#general-remainders">Общий способ</a>
-    <a href="priznaki-delimosti-v-desyatichnoy.html">Десятичная запись</a>
-    <a href="priznaki-delimosti-v-lyubom-osnovanii.html">Любое основание</a>
-  </nav>
   <section class="divisibility-block" aria-labelledby="general-remainders">
     <h2 id="general-remainders">1. Остатки, кольцо вычетов и развёрнутая запись</h2>
   <h3 id="multiples">Что показывает остаток</h3>
@@ -900,8 +907,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <p class="source-note">Подборки примеров и источников есть на страницах о <a href="priznaki-delimosti-v-desyatichnoy.html#sources">десятичной системе</a> и <a href="priznaki-delimosti-v-lyubom-osnovanii.html#sources">любом основании</a>.</p>
   <nav class="pager" aria-label="Соседние главы">
     <a href="08-svoystva-chisel.html">← 9. Разрядность и диапазоны</a>
-    <a href="proverka-2.html">Проверочная работа 2 →</a>
-    <a href="09-alternativnye-alfavity.html">10. Альтернативные алфавиты →</a>
+    <a href="priznaki-delimosti-v-desyatichnoy.html">Признаки в десятичной системе →</a>
   </nav>
 </main>
 <script>

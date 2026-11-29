@@ -38,14 +38,29 @@ summary { cursor:pointer; font-weight:650; }
 .pager { border-top:1px solid var(--line); padding-top:.75rem; margin-top:1.6rem; }
 </style>
 <link rel="stylesheet" href="residue-illustrations.css">
+<link rel="stylesheet" href="divisibility-navigation.css">
 </head>
 <body>
 <header class="top"><nav aria-label="Навигация по учебнику">
   <a href="index.html">Оглавление</a>
-  <a href="09a-kratnost-i-ostatki.html#any-base-rules">9А. Кратность и остатки</a>
+  <a href="09a-kratnost-i-ostatki.html">9А. Кратность и остатки</a>
 </nav></header>
 <main>
   <h1>Признаки делимости в любом основании</h1>
+  <nav class="divisibility-nav" aria-label="Части главы 9А">
+    <a href="09a-kratnost-i-ostatki.html">
+      <span class="divisibility-part-number">Часть 1</span>
+      <strong>Остатки и кольцо вычетов</strong>
+    </a>
+    <a href="priznaki-delimosti-v-desyatichnoy.html">
+      <span class="divisibility-part-number">Часть 2</span>
+      <strong>Признаки в десятичной системе</strong>
+    </a>
+    <a href="priznaki-delimosti-v-lyubom-osnovanii.html" aria-current="page">
+      <span class="divisibility-part-number">Часть 3</span>
+      <strong>Признаки в любом основании</strong>
+    </a>
+  </nav>
   <p class="lead">Остатки разрядных весов подсказывают, какие цифры надо проверить. Перенесём знакомые <a href="priznaki-delimosti-v-desyatichnoy.html">десятичные правила</a> на любое основание <i>N</i>.</p>
   <p>Делители, остатки и значения весов записаны в десятичной системе. Основания других записей отмечены нижним индексом.</p>
   <nav class="jumps" aria-label="Разделы страницы">
@@ -265,9 +280,8 @@ summary { cursor:pointer; font-weight:650; }
   <p class="source-note">Признаки делимости в произвольном основании и их расширения на блоки цифр разобраны в § 7.2 книги Самера Сеража <a href="https://existsforall.com/books/" lang="en">Rigorous Elementary Mathematics</a>.</p>
   <p class="source-note">Пример переноса признака на другое основание есть в § 2.4 книги А. Боровика и Т. Гардинера. <a href="https://math.libretexts.org/Bookshelves/Applied_Mathematics/The_Essence_of_Mathematics_Through_Elementary_Problems_%28Borovik_and_Gardiner%29/02%3A_Arithmetic/2.04%3A_Divisibility_tests" lang="en">The Essence of Mathematics Through Elementary Problems</a>.</p>
   </section>
-  <nav class="pager" aria-label="Связанные страницы главы">
+  <nav class="pager" aria-label="Предыдущая и следующая страницы">
     <a href="priznaki-delimosti-v-desyatichnoy.html">← Признаки в десятичной системе</a>
-    <a href="09a-kratnost-i-ostatki.html#general-remainders">Как работать с остатками</a>
     <a href="proverka-2.html">Проверочная работа 2 →</a>
   </nav>
 </main>
