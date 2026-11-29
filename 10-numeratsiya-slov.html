@@ -38,6 +38,30 @@ li+li{margin-top:.35em}
 .word-list span{display:block;font-size:.88rem}
 .word-list b{font:700 1.05em Consolas,Menlo,monospace}
 .marker{border-radius:4px;padding:0 .15em;background:#ffe3ab;color:#553600}
+.leading-letter-panels{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap:.65rem;margin-top:.65rem
+}
+.leading-letter-panel{
+  min-width:0;padding:.7rem;border:1px solid #d6e4ff;border-radius:.65rem;
+  background:var(--card);text-align:center
+}
+.leading-letter-panel h4{margin:0;color:#174a9c;font-size:.95rem}
+.leading-letter-panel p{margin:.45rem 0 0;color:var(--muted);font-size:.92rem}
+.leading-letter-transfer{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:start;gap:.35rem;max-width:14rem;margin:.55rem auto 0
+}
+.leading-letter-arrow{align-self:start;color:#174a9c}
+.leading-letter-transfer small{display:block;margin-top:.2rem;color:#174a9c;font-weight:650}
+.leading-letter-tiles{
+  display:inline-flex;gap:.18rem;font:700 1rem/1.25 Consolas,Menlo,monospace
+}
+.leading-letter-tiles > *{
+  display:grid;place-items:center;width:1.4rem;height:1.55rem;padding:0;
+  border:1px solid #dbe4f3;border-radius:.3rem;background:#f1f5fc
+}
+.leading-letter-tiles > .marker{background:#ffe3ab;border-color:#e6b654}
 .worked-table{border-collapse:collapse;width:min(100%,34rem);margin:.65rem 0;table-layout:fixed;font-variant-numeric:tabular-nums}
 .worked-table caption{text-align:start;font-weight:700;margin-bottom:.35rem}
 .worked-table th,.worked-table td{padding:.36rem .4rem;border:1px solid #dbe2ed;text-align:center;overflow-wrap:anywhere}
@@ -154,9 +178,30 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   </div>
 
   <h2>Как устроен список слов</h2>
-  <p>Возьмём все цепочки заданной длины из выбранных букв. Буквы можно повторять,
-    а первой может быть Е со значением 0. В списке трёхбуквенных слов начальная Е
-    занимает полноценную позицию. Если убрать её из ЕЛЕ, получится уже двухбуквенное слово ЛЕ.</p>
+  <p>Возьмём все цепочки заданной длины из выбранных букв. Буквы можно повторять, а первой может быть Е со значением 0.</p>
+  <section class="note" id="leading-letter-compare" aria-labelledby="leading-letter-title">
+    <h3 id="leading-letter-title">Что меняется, если убрать начальную Е</h3>
+    <div class="leading-letter-panels">
+      <div class="leading-letter-panel">
+        <h4>Читаем запись числа</h4>
+        <div class="leading-letter-transfer" role="img" aria-label="ЕОС и ОС обозначают одно и то же число 22">
+          <div><span class="leading-letter-tiles"><mark class="marker">Е</mark><span>О</span><span>С</span></span><small>22</small></div>
+          <span class="leading-letter-arrow" aria-hidden="true">→</span>
+          <div><span class="leading-letter-tiles"><span>О</span><span>С</span></span><small>22</small></div>
+        </div>
+        <p>Вклад начальной Е равен нулю.</p>
+      </div>
+      <div class="leading-letter-panel">
+        <h4>Составляем список слов</h4>
+        <div class="leading-letter-transfer" role="img" aria-label="В слове ЕОС три буквы, в слове ОС две">
+          <div><span class="leading-letter-tiles"><mark class="marker">Е</mark><span>О</span><span>С</span></span><small>3 буквы</small></div>
+          <span class="leading-letter-arrow" aria-hidden="true">→</span>
+          <div><span class="leading-letter-tiles"><span>О</span><span>С</span></span><small>2 буквы</small></div>
+        </div>
+        <p>В трёхбуквенный список входит ЕОС.</p>
+      </div>
+    </div>
+  </section>
   <div class="example">
     <h3>Начало списка трёхбуквенных слов</h3>
     <ol class="word-list" aria-label="Первые шесть слов в порядке возрастания">
