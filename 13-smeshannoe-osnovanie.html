@@ -86,6 +86,18 @@ button:disabled{opacity:.55;cursor:default}
 .mixed-teaching-table :is(td,th):not(:first-child){text-align:center}
 .mixed-weight-illustration{max-width:50rem;margin:12px 0}
 .mixed-weight-illustration img{display:block;width:100%;height:auto}
+.mixed-correction-steps{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:stretch;gap:clamp(.25rem,1.5vw,.7rem);max-width:36rem;margin:.7rem 0;text-align:center
+}
+.mixed-correction-card{
+  min-width:0;padding:.5rem .25rem;border:1px solid #d6e4ff;border-radius:.55rem;background:var(--card)
+}
+.mixed-correction-card > span{display:block;color:var(--muted);font-size:.85rem;line-height:1.3}
+.mixed-correction-card .formula{margin:.2rem 0;font-size:clamp(1.12rem,4vw,1.28rem)}
+.mixed-correction-steps mark{padding:.02em .15em;border-radius:.2em;background:#ffedbe;color:#70470b}
+.mixed-correction-steps .is-corrected mark{background:#e7f4ee;color:#256154}
+.mixed-correction-arrow{align-self:center;color:#17447f;font-size:1.2rem;font-weight:700}
 .mixed-weight-path{max-width:40rem}
 .mixed-weight-path figcaption{font-weight:700;margin-bottom:.55rem}
 .mixed-weight-steps{
@@ -420,6 +432,27 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     </figure>
     <div class="formula">2 · 10 + 0 · 5 + 4 · 1 = 24</div>
     <p>Проверим границы. Наименьшая запись — (0, 0, 0). Наибольшая — (2, 1, 4), её значение равно 2 · 10 + 1 · 5 + 4 = 29. При счёте по единице мы получаем все значения от 0 до 29.</p>
+  </section>
+  <section class="note mixed-predict" id="mixed-digit-correction" aria-labelledby="mixed-digit-correction-title">
+    <h3 id="mixed-digit-correction-title">Исправь ошибку в записи</h3>
+    <p>Исправь запись (1, 2, 4) в основаниях (3, 2, 5), сохранив значение 24. Объясни, почему запись нужно исправить, хотя сумма по весам равна 24.</p>
+    <details>
+      <summary>Показать разбор</summary>
+      <p>В среднем разряде основание 2, поэтому там допустимы только цифры 0 и 1. Меняем две пятёрки на один десяток. В среднем разряде остаётся 0, а в левом теперь два десятка.</p>
+      <div class="mixed-correction-steps" role="group" aria-label="Перегруппировка с сохранением значения 24">
+        <div class="mixed-correction-card">
+          <span>До перегруппировки</span>
+          <p class="formula">(1, <mark>2</mark>, 4)</p>
+          <span>10 + 2 · 5 + 4 = 24</span>
+        </div>
+        <span class="mixed-correction-arrow" aria-hidden="true">→</span>
+        <div class="mixed-correction-card is-corrected">
+          <span>Допустимая запись</span>
+          <p class="formula">(<mark>2</mark>, <mark>0</mark>, 4)</p>
+          <span>2 · 10 + 4 = 24</span>
+        </div>
+      </div>
+    </details>
   </section>
   <details class="note mixed-predict">
     <summary>Веса и вклады в общем виде</summary>
