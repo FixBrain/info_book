@@ -66,25 +66,33 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-trail .repeated { border-color: var(--teal); background: var(--teal-light); }
 #multiply-demo :is(.wrap-equation, .wrap-equations, .wrap-trail span) { min-width: 0; overflow-wrap: anywhere; }
 .wrap-demo [role="status"] { margin-bottom: 0; font-weight: 600; }
+.expanded-key { color: #6b523b; font-size: .85rem; }
 .expanded-rows { width: 100%; table-layout: fixed; border-spacing: .3rem; margin: -.3rem 0 0; }
 .expanded-rows th:first-child { width: 42%; text-align: start; }
 .expanded-rows th, .expanded-rows td { padding: .3rem .28rem; text-align: center; border: 1px solid transparent; border-radius: .35rem; overflow-wrap: anywhere; }
 .expanded-rows thead th { background: #fffdfa; }
 .expanded-rows thead .formula { white-space: nowrap; }
+@media (max-width: 400px) {
+  .expanded-rows th:first-child { width: 39%; }
+  .expanded-rows thead .formula { padding-inline: 0; font-size: 1rem; }
+}
 .expanded-rows th[scope="row"] { font-size: .85rem; line-height: 1.3; }
 .expanded-rows td { font-weight: 700; }
-.expanded-rows [data-row="weights"] { --row-fill: #e8effa; --row-ink: #274b7c; }
-.expanded-rows [data-row="digits"] { --row-fill: #efe8f7; --row-ink: #62407c; }
-.expanded-rows [data-row="contributions"] { --row-fill: #f8ead1; --row-ink: #77501d; }
-.expanded-rows tbody :is(th, td) { background: var(--row-fill); color: var(--row-ink); }
-.expanded-rows [data-active] th { border-color: var(--row-ink); }
-.expanded-rows td[aria-current="step"] { border-color: var(--row-ink); box-shadow: inset 0 0 0 1px var(--row-ink); }
-.expanded-total { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .7rem; margin: .45rem 0 .65rem; padding: .45rem .6rem; border: 1px solid #93b3a7; border-radius: .45rem; background: var(--teal-light); color: #194b44; font-size: .88rem; }
+.expanded-rows [data-row="weights"], #expanded-demo [data-tone="weights"] { --value-fill: #e8effa; --value-ink: #274b7c; }
+.expanded-rows [data-row="digits"], #expanded-demo [data-tone="digits"] { --value-fill: #efe8f7; --value-ink: #62407c; }
+.expanded-rows [data-row="contributions"], #expanded-demo [data-tone="contributions"] { --value-fill: #f8ead1; --value-ink: #77501d; }
+.expanded-total, #expanded-demo [data-tone="sum"] { --value-fill: var(--teal-light); --value-ink: #194b44; }
+.expanded-rows tbody :is(th, td) { background: var(--value-fill); color: var(--value-ink); }
+.expanded-rows [data-active] th { border-color: var(--value-ink); }
+.expanded-value { display: inline-block; padding: 0 .14em; border-radius: .25rem; background: var(--value-fill); color: var(--value-ink); font-weight: 700; }
+#expanded-demo [data-source] { outline: 2px solid var(--value-ink); outline-offset: -2px; }
+#expanded-demo [data-result] { background: var(--value-ink); color: #fff; }
+.expanded-total { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .7rem; margin: .45rem 0 .65rem; padding: .45rem .6rem; border: 1px solid #93b3a7; border-radius: .45rem; background: var(--value-fill); color: var(--value-ink); font-size: .88rem; }
 .expanded-total[data-active] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
 .expanded-total b { white-space: nowrap; }
 .expanded-phase { margin: .7rem 0 .3rem; font-weight: 700; }
 #expanded-demo .wrap-canvas { height: 14.5rem; }
-#expanded-demo .wrap-equation { min-height: 3rem; }
+#expanded-demo .wrap-equation { min-height: 3rem; margin-bottom: .45rem; }
 #expanded-demo output { display: block; padding: .35rem .65rem; border-radius: .45rem; background: var(--teal-light); }
 .rule { padding: .6rem .8rem; border-inline-start: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 .45rem .45rem 0; }
 details { margin-top: .6rem; }
@@ -216,8 +224,14 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       <h3>Остаток по развёрнутой записи</h3>
       <p>Найдём остаток числа 431<sub>5</sub> при делении на 7. Каждый проход идёт справа налево.</p>
       <div id="expanded-interactive" hidden>
+        <p class="expanded-key">Рамка отмечает исходные данные. Заливка выделяет новый результат.</p>
         <table class="expanded-rows" aria-label="Остатки по разрядам числа 431 в пятеричной системе">
-          <thead><tr><th scope="col">Разряд</th><th class="formula" scope="col">4 · 5<sup>2</sup></th><th class="formula" scope="col">3 · 5<sup>1</sup></th><th class="formula" scope="col">1 · 5<sup>0</sup></th></tr></thead>
+          <thead><tr>
+            <th scope="col">Разряд</th>
+            <th class="formula" scope="col"><span class="expanded-value" data-tone="digits">4</span> · <span class="expanded-value" data-tone="weights">5<sup>2</sup></span></th>
+            <th class="formula" scope="col"><span class="expanded-value" data-tone="digits">3</span> · <span class="expanded-value" data-tone="weights">5<sup>1</sup></span></th>
+            <th class="formula" scope="col"><span class="expanded-value" data-tone="digits">1</span> · <span class="expanded-value" data-tone="weights">5<sup>0</sup></span></th>
+          </tr></thead>
           <tbody>
             <tr data-row="weights"><th scope="row">Остатки весов</th><td>—</td><td>—</td><td>—</td></tr>
             <tr data-row="digits"><th scope="row">Остатки цифр</th><td>—</td><td>—</td><td>—</td></tr>
@@ -230,11 +244,11 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
           <button id="expanded-reset" class="secondary" type="button">Сначала</button>
         </div>
         <p class="expanded-phase" id="expanded-phase">Находим остатки весов</p>
+        <div class="formula wrap-equation" id="expanded-equation"></div>
         <figure class="wrap-figure">
           <canvas class="wrap-canvas" id="expanded-canvas" aria-hidden="true"></canvas>
           <figcaption>Число на прямой — результат действия. Отметка касания — его остаток по модулю 7.</figcaption>
         </figure>
-        <div class="formula wrap-equation" id="expanded-equation"></div>
         <p id="expanded-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <output class="formula" id="expanded-result" aria-live="off" hidden></output>
       </div>
@@ -863,6 +877,7 @@ function setupExpandedDemo() {
   const result = demo.querySelector('#expanded-result');
   const next = demo.querySelector('#expanded-next');
   const reset = demo.querySelector('#expanded-reset');
+  const headers = [...demo.querySelectorAll('thead th.formula')].reverse();
   const rows = [...demo.querySelectorAll('[data-row]')].map(row => ({
     row,
     cells: [...row.cells].slice(1).reverse(),
@@ -903,6 +918,7 @@ function setupExpandedDemo() {
   const rowValues = [weightRemainders, digitRemainders, contributionRemainders];
   const passTitles = ['Находим остатки весов', 'Находим остатки цифр', 'Находим остатки вкладов', 'Накапливаем сумму'];
   const passButtons = ['Следующий шаг', 'К остаткам цифр', 'К вкладам', 'К сумме'];
+  const tones = ['weights', 'digits', 'contributions', 'sum'];
 
   let step = 0;
   let progress = 1;
@@ -974,9 +990,13 @@ function setupExpandedDemo() {
     dot(onLine(position), 4, progress === 1 ? theme.teal : theme.gold);
   }
 
-  function divisionLine(value) {
+  function colored(value, tone, mark = '') {
+    return `<span class="expanded-value" data-tone="${tone}"${mark ? ` data-${mark}` : ''}>${value}</span>`;
+  }
+
+  function divisionLine(value, tone, dividend = value, mark = 'result') {
     const remainder = value % modulus;
-    return `${value} = ${Math.floor(value / modulus)} · ${modulus} + <strong>${remainder}</strong>`;
+    return `${dividend} = ${Math.floor(value / modulus)} · ${modulus} + ${colored(remainder, tone, mark)}`;
   }
 
   const modulo = '<span class="term">(mod 7)</span>';
@@ -986,7 +1006,8 @@ function setupExpandedDemo() {
     const settled = progress === 1;
     const complete = settled && step === moves.length - 1;
     const remainder = to % modulus;
-    demo.dataset.phase = complete ? 'done' : ['weights', 'digits', 'contributions', 'sum'][pass];
+    const tone = tones[pass];
+    demo.dataset.phase = complete ? 'done' : tone;
     demo.dataset.operation = kind;
     demo.dataset.step = String(step);
     demo.dataset.moving = String(!settled);
@@ -994,13 +1015,28 @@ function setupExpandedDemo() {
     const summing = step >= sumStart;
     const sumsKnown = kind === 'sum' ? index + Number(settled) : 0;
     totalLabel.toggleAttribute('data-active', summing);
-    totalLabel.querySelector('b').textContent = summing ? [0, ...totals.slice(0, sumsKnown)].join(' → ') : '—';
+    const sumTrail = [0, ...totals.slice(0, sumsKnown)].map((value, position) => {
+      const source = kind === 'sum' && position === index;
+      const newResult = settled && position === sumsKnown;
+      return colored(value, 'sum', source ? 'source' : newResult ? 'result' : '');
+    });
+    totalLabel.querySelector('b').innerHTML = summing ? sumTrail.join(' → ') : '—';
+
+    for (const [rank, header] of headers.entries()) {
+      header.querySelector('[data-tone="weights"]').toggleAttribute('data-source', kind === 'weight' && rank === index);
+      header.querySelector('[data-tone="digits"]').toggleAttribute('data-source', kind === 'digit' && rank === index);
+    }
 
     for (const [rowIndex, { row, cells }] of rows.entries()) {
       row.toggleAttribute('data-active', rowIndex === pass);
       for (const [rank, cell] of cells.entries()) {
         const answerStep = rowSteps[rowIndex][rank];
         const known = step > answerStep || (step === answerStep && settled);
+        const source = (kind === 'weight' && rowIndex === 0 && rank === index - 1)
+          || (pass === 2 && rowIndex < 2 && rank === index)
+          || (kind === 'sum' && rowIndex === 2 && rank === index);
+        cell.toggleAttribute('data-source', source);
+        cell.toggleAttribute('data-result', step === answerStep && settled);
         const active = rank === index && (rowIndex === pass || (summing && rowIndex === 2));
         if (active) cell.setAttribute('aria-current', 'step');
         else cell.removeAttribute('aria-current');
@@ -1009,14 +1045,16 @@ function setupExpandedDemo() {
     }
 
     if (kind === 'weight') {
-      const power = index === 0 ? '5<sup>0</sup> = 1' : `5<sup>${index}</sup> = ${from} · 5 = ${to}`;
-      equation.innerHTML = `<div>${power}</div>${settled ? `<div>${divisionLine(to)}</div>` : ''}`;
+      const power = colored(`5<sup>${index}</sup>`, tone, 'source');
+      const expansion = index === 0 ? '' : `${colored(from, tone, 'source')} · ${colored(base, tone)} = `;
+      equation.innerHTML = `<div>${power} = ${expansion}${to}</div>${settled ? `<div>${divisionLine(to, tone)}</div>` : ''}`;
       status.textContent = settled ? `Вес ${weights[index]} даёт остаток ${remainder}.` : `Чтобы получить остаток следующего веса, умножаем ${from} на 5.`;
     } else if (kind === 'digit') {
-      equation.innerHTML = settled ? divisionLine(to) : `${to} &lt; ${modulus}`;
+      const digit = colored(to, tone, 'source');
+      equation.innerHTML = settled ? divisionLine(to, tone, digit) : `${digit} &lt; ${modulus}`;
       status.textContent = settled ? `Цифра ${to} меньше 7, поэтому её остаток равен ${remainder}.` : `Находим остаток цифры ${to}.`;
     } else if (kind === 'start-sum') {
-      equation.textContent = 'Сумма остатков = 0';
+      equation.innerHTML = `Сумма остатков = ${colored(0, tone, 'result')}`;
       status.textContent = 'Все остатки вкладов найдены. Прибавляем их справа налево, начиная с нуля.';
     } else {
       const digit = digits[index];
@@ -1026,24 +1064,28 @@ function setupExpandedDemo() {
       const product = products[index];
       const partial = contributionRemainders[index];
       const original = `${digit} · ${weight}`;
-      const reduced = `${digitRemainder} · ${weightRemainder}`;
-      const replacement = original === reduced ? '' : `<div>${original} ≡ ${reduced} ${modulo}</div>`;
+      const reduced = `${colored(digitRemainder, 'digits', 'source')} · ${colored(weightRemainder, 'weights', 'source')}`;
+      const replacement = digit === digitRemainder && weight === weightRemainder ? '' : `<div>${original} ≡ ${reduced} ${modulo}</div>`;
       if (kind === 'substitute') {
-        equation.innerHTML = `<div>${divisionLine(weight)}</div>` + (replacement || `<div>${digit} · 5<sup>${index}</sup> = ${reduced}</div>`);
+        equation.innerHTML = `<div>${divisionLine(weight, 'weights', weight, 'source')}</div>` + (replacement || `<div>${digit} · 5<sup>${index}</sup> = ${reduced}</div>`);
         status.textContent = `Берём из первых двух строк остаток цифры ${digitRemainder} и остаток веса ${weightRemainder}.`;
       } else if (kind === 'product') {
-        equation.innerHTML = replacement + `<div>${reduced} = ${product}</div>` + (settled ? `<div>${divisionLine(product)}</div>` : '');
+        equation.innerHTML = replacement + `<div>${reduced} = ${product}</div>` + (settled ? `<div>${divisionLine(product, tone)}</div>` : '');
         status.textContent = settled ? `Число ${product} даёт остаток ${partial}. Это остаток вклада цифры ${digit}.`
           : `Круг катится до произведения ${product}.`;
       } else {
-        equation.innerHTML = `${from} + ${partial}${settled ? ` ≡ <strong>${remainder}</strong> ${modulo}` : ''}`;
+        const addends = `${colored(from, 'sum', 'source')} + ${colored(partial, 'contributions', 'source')}`;
+        equation.innerHTML = addends + (settled ? ` ≡ ${colored(remainder, tone, 'result')} ${modulo}` : '');
         status.textContent = complete ? `Остаток числа 431 в пятеричной системе при делении на 7 равен ${remainder}.`
           : settled ? `Остаток накопленной суммы равен ${remainder}.` : `К остатку суммы ${from} прибавляем остаток вклада ${partial}.`;
       }
     }
 
     result.hidden = !complete;
-    if (complete) result.innerHTML = `431<sub>5</sub> ≡ ${contributionRemainders.join(' + ')} ≡ <strong>${remainder}</strong> ${modulo}`;
+    if (complete) {
+      const contributions = contributionRemainders.map(value => colored(value, 'contributions')).join(' + ');
+      result.innerHTML = `431<sub>5</sub> ≡ ${contributions} ≡ ${colored(remainder, 'sum', 'result')} ${modulo}`;
+    }
     next.setAttribute('aria-disabled', String(!settled || complete));
     const nextPass = moves[step + 1]?.pass;
     next.textContent = complete ? 'Готово' : settled && nextPass !== pass ? passButtons[nextPass] : 'Следующий шаг';
