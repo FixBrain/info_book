@@ -105,13 +105,14 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
 
   <section aria-labelledby="multiply-heading">
     <h2 id="multiply-heading">Как повторяются остатки при умножении</h2>
-    <p>Начинаем с 1 и каждый раз умножаем на одно и то же число. Чтобы найти следующую отметку, умножаем текущий остаток. Если уже встречали полученный остаток, все переходы с него повторятся.</p>
+    <p>Выбираем начальное значение и каждый раз умножаем на одно и то же число. Чтобы найти следующую отметку, умножаем текущий остаток. Если уже встречали полученный остаток, все переходы с него повторятся.</p>
     <div class="demo wrap-demo" id="multiply-demo">
       <h3>Два круга для одного умножения</h3>
       <p>Один круг катится по шкале полных чисел. Другой умножает остатки обоих множителей. В конце шага оба круга касаются своих шкал одной и той же отметкой.</p>
       <div class="wrap-controls" id="multiply-controls" hidden>
         <label>Множитель <select id="multiply-increment"></select></label>
         <label>Модуль <select id="multiply-modulus"><option value="">Выберите</option></select></label>
+        <label>Начальное значение <select id="multiply-start"></select></label>
         <button id="multiply-add" type="button" disabled>Умножить на 2</button>
         <button id="multiply-next" class="secondary" type="button" disabled>Найти период</button>
         <button id="multiply-reset" class="secondary" type="button" disabled>Сначала</button>
@@ -129,7 +130,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       </details>
       <details id="multiply-powers" hidden>
         <summary>Те же шаги в виде степеней</summary>
-        <p>На шаге 0 у нас единица. После <var>n</var> умножений на <var>a</var> получается <var>a</var><sup><var>n</var></sup>.</p>
+        <p>Если начать с <var>s</var>, то после <var>n</var> умножений на <var>a</var> получится <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При старте с 1 остаётся просто <var>a</var><sup><var>n</var></sup>.</p>
         <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
       </details>
     </div>
@@ -210,6 +211,6 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     </details>
   </section>
 </main>
-<script src="residue-animations.js?v=2" defer></script>
+<script src="residue-animations.js?v=3" defer></script>
 </body>
 </html>

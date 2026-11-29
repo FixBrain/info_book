@@ -878,7 +878,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 }
 </style>
 <link rel="stylesheet" href="residue-animations.css">
-<script src="residue-animations.js?v=2" defer></script>
+<script src="residue-animations.js?v=3" defer></script>
 </head>
 <body>
 <header class="top">
@@ -1085,6 +1085,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
       <div class="wrap-controls" id="multiply-controls" hidden>
         <label>Множитель <select id="multiply-increment"></select></label>
         <label>Модуль <select id="multiply-modulus"><option value="">Выберите</option></select></label>
+        <label>Начальное значение <select id="multiply-start"></select></label>
         <button id="multiply-add" type="button" disabled>Умножить на 2</button>
         <button id="multiply-next" class="secondary" type="button" disabled>Найти период</button>
         <button id="multiply-reset" class="secondary" type="button" disabled>Сначала</button>
@@ -1102,7 +1103,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
       </details>
       <details id="multiply-powers" hidden>
         <summary>Те же шаги в виде степеней</summary>
-        <p>На шаге 0 у нас единица. После <var>n</var> умножений на <var>a</var> получается <var>a</var><sup><var>n</var></sup>.</p>
+        <p>Если начать с <var>s</var>, то после <var>n</var> умножений на <var>a</var> получится <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При старте с 1 остаётся просто <var>a</var><sup><var>n</var></sup>.</p>
         <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
       </details>
     </div>

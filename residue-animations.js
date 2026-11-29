@@ -92,6 +92,7 @@ function setupResidueDemo(demoId, prefix, operation) {
   const control = (name) => demo.querySelector(`#${prefix}-${name}`);
   const stepInput = control('increment');
   const modulusInput = control('modulus');
+  const startInput = control('start');
   const add = control('add');
   const find = control('next');
   const reset = control('reset');
@@ -152,11 +153,12 @@ function setupResidueDemo(demoId, prefix, operation) {
   function readSettings() {
     const step = Number(stepInput.value);
     const modulus = Number(modulusInput.value);
-    const landings = [power ? 1 : multiply ? 1n : 0];
+    const initial = multiply ? Number(startInput?.value || 1) : 0;
+    const landings = [multiply && !power ? BigInt(initial) : initial];
     const jumps = [];
-    const current = { step, modulus, landings, jumps, repeatIndex: 0, end: 40, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
+    const current = { step, modulus, initial, landings, jumps, repeatIndex: 0, end: 40, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
     if (modulus) {
-      const seen = new Map([[multiply ? 1 : 0, 0]]);
+      const seen = new Map([[initial, 0]]);
       while (true) {
         appendJump(current);
         const remainder = remainderOf(landings.at(-1), modulus);
@@ -222,7 +224,8 @@ function setupResidueDemo(demoId, prefix, operation) {
   function powerLabel(value, step, exponent) {
     const text = String(value);
     if (text.length < 10) return text;
-    return exponentLabel(step, exponent);
+    const coefficient = state.initial === 1 ? '' : `${state.initial} · `;
+    return coefficient + exponentLabel(step, exponent);
   }
 
   function exponentLabel(base, exponent) {
@@ -429,7 +432,7 @@ function setupResidueDemo(demoId, prefix, operation) {
   }
 
   function showTrail(container, index, asPowers = false) {
-    const { step, modulus, landings, repeatIndex, firstRepeat } = state;
+    const { step, modulus, initial, landings, repeatIndex, firstRepeat } = state;
     const start = multiply || index > firstRepeat ? Math.max(0, index - 11) : 0;
     const chips = landings.slice(start, index + 1).map((value, offset) => {
       const position = start + offset;
@@ -438,7 +441,8 @@ function setupResidueDemo(demoId, prefix, operation) {
       if (asPowers) {
         const exponent = document.createElement('sup');
         exponent.textContent = position;
-        chip.append(step, exponent);
+        const coefficient = initial === 1 ? '' : `${initial} · `;
+        chip.append(coefficient + step, exponent);
       } else {
         chip.textContent = value;
       }
@@ -452,7 +456,7 @@ function setupResidueDemo(demoId, prefix, operation) {
   }
 
   function showLanding(index) {
-    const { step, modulus, landings, repeatIndex, firstRepeat } = state;
+    const { step, modulus, initial, landings, repeatIndex, firstRepeat } = state;
     state.landed = index;
     const number = landings[index];
     const remainder = remainderOf(number, modulus);
@@ -473,7 +477,8 @@ function setupResidueDemo(demoId, prefix, operation) {
       demo.dataset.repeatIndex = String(repeatIndex);
     } else if (multiply) {
       const periodNote = index > firstRepeat ? ` Длина периода — ${firstRepeat - repeatIndex}.` : '';
-      status.textContent = index ? `Шаг ${index}. Число ${step} в степени ${index} даёт остаток ${remainder}.${periodNote}` : `Начинаем с 1. Каждый шаг умножаем на ${step}.`;
+      const value = power ? `Число ${step} в степени ${index}` : `Число ${powerLabel(number, step, index)}`;
+      status.textContent = index ? `Шаг ${index}. ${value} даёт остаток ${remainder}.${periodNote}` : `Начинаем с ${initial}. Каждый шаг умножаем на ${step}.`;
     } else {
       const periodNote = index > firstRepeat ? ` Длина периода — ${firstRepeat}.` : '';
       status.textContent = index ? `Шаг ${index}. Круг коснулся числа ${number} отметкой ${remainder}.${periodNote}` : `Отметка 0 касается начала прямой. Каждый шаг прибавляет ${step}.`;
@@ -524,7 +529,7 @@ function setupResidueDemo(demoId, prefix, operation) {
       trail.hidden = false;
     }
     const introduction = power ? `Начинаем с ${state.step} в степени 0. Остаток — 1.`
-      : multiply ? `Начинаем с 1. Множитель ${state.step}.` : `Прямая от 0 до ${state.end}. Шаг +${state.step}.`;
+      : multiply ? `Начинаем с ${state.initial}. Множитель ${state.step}.` : `Прямая от 0 до ${state.end}. Шаг +${state.step}.`;
     status.textContent = introduction + (state.modulus ? ' Можно сделать один шаг или запустить поиск периода.' : ' Выберите модуль для круга.');
     draw();
   }
@@ -588,12 +593,25 @@ function setupResidueDemo(demoId, prefix, operation) {
     }
   });
   stepInput.addEventListener('change', showLine);
-  modulusInput.addEventListener('change', showLine);
+  function updateStartOptions() {
+    if (!startInput) return;
+    const modulus = Number(modulusInput.value);
+    const previous = Number(startInput.value || 1);
+    startInput.replaceChildren(...Array.from({ length: modulus }, (_, value) => new Option(value, value)));
+    startInput.disabled = !modulus;
+    if (modulus) startInput.value = String(previous < modulus ? previous : 1);
+  }
+  modulusInput.addEventListener('change', () => {
+    updateStartOptions();
+    showLine();
+  });
+  startInput?.addEventListener('change', showLine);
   reset.addEventListener('click', showLine);
   stepInput.append(...Array.from({ length: 10 }, (_, i) => new Option((multiply ? '' : '+') + (i + 1), i + 1)));
   modulusInput.append(...Array.from({ length: 11 }, (_, i) => new Option(i + 2, i + 2)));
   stepInput.value = '2';
   if (multiply) modulusInput.value = power ? '6' : '7';
+  updateStartOptions();
   control('controls').hidden = false;
   figure.hidden = false;
   showLine();
