@@ -62,6 +62,8 @@ li+li{margin-top:.35em}
   border:1px solid #dbe4f3;border-radius:.3rem;background:#f1f5fc
 }
 .leading-letter-tiles > .marker{background:#ffe3ab;border-color:#e6b654}
+#letter-order-check summary{cursor:pointer;color:#174a9c;font-weight:650}
+#letter-order-check .literal{padding:.12em .3em;border-radius:.3em;background:#e8f1ff;color:#174a9c}
 .worked-table{border-collapse:collapse;width:min(100%,34rem);margin:.65rem 0;table-layout:fixed;font-variant-numeric:tabular-nums}
 .worked-table caption{text-align:start;font-weight:700;margin-bottom:.35rem}
 .worked-table th,.worked-table td{padding:.36rem .4rem;border:1px solid #dbe2ed;text-align:center;overflow-wrap:anywhere}
@@ -176,6 +178,26 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <h3>Первое различие</h3>
     <p>Сравним <span class="literal">Л<span class="marker">Н</span>Ц</span> и <span class="literal">Л<span class="marker">О</span>Е</span>. Первые буквы совпали. На втором месте Н имеет значение 2, а О — 3. Значит, <b>ЛНЦ &lt; ЛОЕ</b>. В цифровой записи получаем 125<sub>6</sub> &lt; 130<sub>6</sub>.</p>
   </div>
+  <section class="note" id="letter-order-check" aria-labelledby="letter-order-check-title">
+    <h3 id="letter-order-check-title">Что окажется раньше</h3>
+    <p>Сравни «ЛЦ» и «Н» двумя способами. Какая запись идёт первой по алфавиту? А по возрастанию числовых значений?</p>
+    <details>
+      <summary>Свериться с ответом</summary>
+      <div class="leading-letter-panels">
+        <div class="leading-letter-panel">
+          <h4>В алфавитном порядке</h4>
+          <p><b class="literal">ЛЦ</b> → <b class="literal">Н</b></p>
+          <p>Первые буквы различаются. Л стоит в алфавите раньше Н.</p>
+        </div>
+        <div class="leading-letter-panel">
+          <h4>По возрастанию чисел</h4>
+          <p><b class="literal">Н</b> → <b class="literal">ЛЦ</b></p>
+          <p>Н обозначает 2<sub>6</sub> = 2, а ЛЦ — 15<sub>6</sub> = 11.</p>
+        </div>
+      </div>
+      <p>В списке слов одной длины первое различие слева определяет и алфавитный, и числовой порядок.</p>
+    </details>
+  </section>
 
   <h2>Как устроен список слов</h2>
   <p>Возьмём все цепочки заданной длины из выбранных букв. Буквы можно повторять, а первой может быть Е со значением 0.</p>
