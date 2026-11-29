@@ -40,41 +40,23 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .term { display: inline-block; }
 .example-grid { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .example-grid .example { margin: 0; }
-.demo {
-  display: grid;
-  align-items: center;
-  gap: .8rem 1.5rem;
-  border-color: var(--sand-line);
-  background: var(--sand);
-  color: var(--brown);
-}
-@media (min-width: 680px) {
-  .demo { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-}
-.ring-view { margin: 0; text-align: center; }
-.dial { position: relative; isolation: isolate; width: min(100%, 17.5rem); aspect-ratio: 1; margin-inline: auto; }
-.dial-track { position: absolute; inset: 12%; border: 2px solid #b9996e; border-radius: 50%; }
-.dial-arrow { position: absolute; inset: 12%; transform: rotate(var(--angle, 0deg)); transition: transform .38s ease-in-out; }
-.dial-arrow::before { content: ""; position: absolute; top: 10%; bottom: 50%; left: calc(50% - 2px); width: 4px; border-radius: 3px; background: var(--teal); }
-.dial-arrow::after { content: ""; position: absolute; left: calc(50% - 5px); top: 9%; width: 10px; height: 10px; border-top: 3px solid var(--teal); border-left: 3px solid var(--teal); transform: rotate(45deg); }
-.dial-arrow.restart { transition: none; }
-@media (prefers-reduced-motion: reduce) { .dial-arrow { transition: none; } }
-.dial-mark { position: absolute; display: grid; place-items: center; left: var(--x); top: var(--y); width: clamp(2.1rem, 10vw, 2.65rem); aspect-ratio: 1; transform: translate(-50%, -50%); border: 1px solid #c7a77c; border-radius: 50%; background: #fffaf2; font-weight: 750; }
-.dial-mark.visited { background: var(--teal-light); border-color: #6b9f91; }
-.dial-mark.current { color: #fff; background: var(--teal); border-color: var(--teal); }
-.ring-view figcaption { margin: .2rem 0 0; font-size: .9rem; }
-.ring-controls { min-width: 0; }
-.ring-settings, .ring-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .65rem; }
-.ring-settings { gap: .6rem 1rem; }
-.ring-settings label { display: grid; gap: .2rem; font-size: .88rem; font-weight: 650; }
-.ring-settings select, button { min-height: 2.65rem; border-radius: .42rem; padding: .3rem .65rem; font: inherit; }
-.ring-settings select { border: 1px solid #bfa581; background: #fffdfa; color: inherit; }
-button { border: 1px solid var(--teal); background: var(--teal); color: #fff; font-weight: 650; cursor: pointer; }
-button.secondary { background: #fffdfa; color: var(--teal); }
-.trail { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; min-height: 2rem; margin-block: .55rem 0; }
-.trail span { display: inline-grid; place-items: center; min-width: 1.8rem; padding: .05em .35em; border: 1px solid var(--sand-line); border-radius: .35rem; background: #fffdfa; font-variant-numeric: tabular-nums; font-weight: 650; }
-.trail span:last-child { color: var(--teal); background: var(--teal-light); border-color: #6b9f91; }
-#cycle-status { min-height: 3.2em; margin-bottom: 0; }
+.example, #residue-demo { border-color: var(--sand-line); background: var(--sand); color: var(--brown); }
+.wrap-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem .7rem; margin-bottom: .75rem; }
+.wrap-controls label { display: grid; gap: .2rem; font-size: .9rem; font-weight: 650; }
+.wrap-controls select, .wrap-controls button { min-height: 2.65rem; border-radius: .42rem; padding: .3rem .65rem; font: inherit; }
+.wrap-controls select { border: 1px solid #bfa581; background: #fffdfa; color: inherit; }
+.wrap-controls button { border: 1px solid var(--teal); background: var(--teal); color: #fff; font-weight: 650; cursor: pointer; }
+.wrap-controls button.secondary { background: #fffdfa; color: var(--teal); }
+.wrap-controls button:disabled { opacity: .54; cursor: default; }
+.wrap-figure { margin: 0; }
+.wrap-canvas { display: block; width: 100%; height: clamp(20rem, 48vw, 24rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
+[data-phase="line"] .wrap-canvas { height: 10.5rem; }
+.wrap-figure figcaption { margin-top: .35rem; font-size: .88rem; color: #6b523b; }
+.wrap-trail { display: flex; flex-wrap: wrap; gap: .28rem; margin-block: .55rem; }
+.wrap-trail span { padding: .09em .4em; border: 1px solid var(--sand-line); border-radius: .32rem; background: #fffdfa; font-variant-numeric: tabular-nums; }
+.wrap-trail b { color: var(--teal); }
+.wrap-trail span:last-child { border-color: #6b9f91; background: var(--teal-light); }
+#cycle-status { margin-bottom: 0; font-weight: 600; }
 .rule { padding: .6rem .8rem; border-inline-start: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 .45rem .45rem 0; }
 details { margin-top: .6rem; }
 summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer; }
@@ -104,35 +86,21 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     </div>
     <p>Если каждый раз прибавлять одно и то же число <var>d</var>, порядок остатков повторяется с самого начала. По модулю <var>m</var> за <var>m</var> шагов прибавится <var>m</var> · <var>d</var>, то есть целое число групп по <var>m</var>. Мы вернёмся к исходному остатку. Иногда цикл замыкается раньше, как у <strong>+2</strong> по модулю 6.</p>
 
-    <div class="demo" id="residue-demo" aria-label="Пошаговый счёт по модулю 6">
-      <figure class="ring-view">
-        <div class="dial" aria-hidden="true">
-          <div class="dial-track"></div>
-          <div class="dial-arrow" id="cycle-arrow"></div>
-          <span class="dial-mark visited current" style="--x:50%;--y:12%">0</span>
-          <span class="dial-mark" style="--x:83%;--y:31%">1</span>
-          <span class="dial-mark" style="--x:83%;--y:69%">2</span>
-          <span class="dial-mark" style="--x:50%;--y:88%">3</span>
-          <span class="dial-mark" style="--x:17%;--y:69%">4</span>
-          <span class="dial-mark" style="--x:17%;--y:31%">5</span>
-        </div>
-        <figcaption>Круг остатков по модулю 6</figcaption>
-      </figure>
-      <div class="ring-controls">
-        <h3>Счёт по кругу</h3>
-        <div id="cycle-controls" hidden>
-          <div class="ring-settings">
-            <label>Начальный остаток <select id="cycle-start"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-            <label>Шаг <select id="cycle-increment"><option value="1">+1</option><option value="2">+2</option></select></label>
-          </div>
-          <div class="ring-buttons">
-            <button id="cycle-next" type="button">Прибавить 1</button>
-            <button id="cycle-reset" class="secondary" type="button">Сначала</button>
-          </div>
-        </div>
-        <div class="trail" id="cycle-trail" aria-label="Остатки от начала"><span>0</span></div>
-        <p id="cycle-status" role="status" aria-live="polite" aria-atomic="true">Начальный остаток 0.</p>
+    <div class="demo" id="residue-demo">
+      <h3>Наматываем прямую на круг</h3>
+      <p>Выберите шаг и модуль. Модуль задаёт, сколько делений прямой помещается в одном обороте круга.</p>
+      <div class="wrap-controls" id="cycle-controls" hidden>
+        <label>Шаг <select id="cycle-increment"></select></label>
+        <label>Модуль <select id="cycle-modulus"><option value="">Выберите</option></select></label>
+        <button id="cycle-next" type="button" disabled>Намотать на круг</button>
+        <button id="cycle-reset" class="secondary" type="button" disabled>К прямой</button>
       </div>
+      <figure class="wrap-figure" id="cycle-figure" hidden>
+        <canvas class="wrap-canvas" id="cycle-canvas" aria-hidden="true"></canvas>
+        <figcaption>Стрелки соединяют концы шагов. Период найден, когда стрелка впервые приводит к уже отмеченному остатку.</figcaption>
+      </figure>
+      <div class="wrap-trail" id="cycle-trail" aria-label="Числа и их остатки"></div>
+      <p id="cycle-status" role="status" aria-live="polite" aria-atomic="true">При шаге +2 по модулю 6 числа 0, 2, 4, 6 дают остатки 0, 2, 4, 0. Период равен 3.</p>
     </div>
   </section>
 
@@ -162,68 +130,305 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
 <script>
 (() => {
   const demo = document.querySelector('#residue-demo');
-  const start = demo.querySelector('#cycle-start');
-  const increment = demo.querySelector('#cycle-increment');
-  const next = demo.querySelector('#cycle-next');
+  const stepInput = demo.querySelector('#cycle-increment');
+  const modulusInput = demo.querySelector('#cycle-modulus');
+  const play = demo.querySelector('#cycle-next');
   const reset = demo.querySelector('#cycle-reset');
-  const arrow = demo.querySelector('#cycle-arrow');
+  const figure = demo.querySelector('#cycle-figure');
+  const canvas = demo.querySelector('#cycle-canvas');
   const trail = demo.querySelector('#cycle-trail');
   const status = demo.querySelector('#cycle-status');
-  const marks = Array.from(demo.querySelectorAll('.dial-mark'));
-  const modulus = marks.length;
-  const trailLength = 7;
-  let tick = 0;
-  let firstReturn = 0;
-  const visited = new Set();
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-  function draw(restarting) {
-    const initial = Number(start.value);
-    const stride = Number(increment.value);
-    const sum = initial + stride * tick;
-    const remainder = sum % modulus;
-    visited.add(remainder);
-    if (tick > 0 && remainder === initial && firstReturn === 0) firstReturn = tick;
+  const theme = { ink: '#553b25', teal: '#256359', gold: '#ae8657', pale: '#d9c6ac', paper: '#fffdfa' };
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const fullTurn = 2 * Math.PI;
+  const top = -Math.PI / 2;
+  const jumpDuration = 560;
+  const ease = (x) => x * x * (3 - 2 * x);
+  let state;
+  let frame = 0;
+  let previousTime;
 
-    marks.forEach((mark, index) => {
-      mark.classList.toggle('visited', visited.has(index));
-      mark.classList.toggle('current', index === remainder);
-    });
-    arrow.classList.toggle('restart', restarting);
-    arrow.style.setProperty('--angle', (sum * 360 / modulus) + 'deg');
-
-    const trailStart = Math.max(0, tick - trailLength + 1);
-    const residueTrail = [];
-    for (let index = trailStart; index <= tick; index++) {
-      const chip = document.createElement('span');
-      chip.textContent = (initial + stride * index) % modulus;
-      residueTrail.push(chip);
+  function readSettings() {
+    const step = Number(stepInput.value);
+    const modulus = Number(modulusInput.value);
+    const landings = [0];
+    if (modulus) {
+      const seen = new Set([0]);
+      for (let number = step; ; number += step) {
+        const remainder = number % modulus;
+        landings.push(number);
+        if (seen.has(remainder)) break;
+        seen.add(remainder);
+      }
     }
-    trail.setAttribute('aria-label', trailStart > 0 ? 'Последние остатки по шагам' : 'Остатки от начала');
-    trail.replaceChildren(...residueTrail);
-    if (trailStart > 0) trail.prepend('… ');
-    status.textContent = tick === 0
-      ? 'Начальный остаток ' + initial + '.'
-      : 'Шаг ' + tick + '. Число ' + sum + ', остаток ' + remainder + '.';
-    if (firstReturn === tick && tick > 0) status.append(' Вернулись к началу цикла.');
-    next.textContent = 'Прибавить ' + stride;
+    const end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
+    return { step, modulus, landings, end, elapsed: 0, phase: 'line' };
   }
 
-  function restart() {
-    tick = 0;
-    firstReturn = 0;
-    visited.clear();
-    draw(true);
+  function point(x, y) {
+    return { x, y };
   }
 
-  start.addEventListener('change', restart);
-  increment.addEventListener('change', restart);
-  reset.addEventListener('click', restart);
-  next.addEventListener('click', () => {
-    tick += 1;
-    draw(false);
+  function write(text, p, color, size, bold = false) {
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = (bold ? '700 ' : '500 ') + size + 'px system-ui, sans-serif';
+    ctx.fillText(text, p.x, p.y);
+  }
+
+  function stroke(points, color, width, arrow = false) {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    if (!arrow) return;
+    const tip = points.at(-1);
+    const tail = points.at(-2);
+    const direction = Math.atan2(tip.y - tail.y, tip.x - tail.x);
+    const length = Math.min(7, Math.max(3, Math.hypot(tip.x - points[0].x, tip.y - points[0].y) * .46));
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    for (const sign of [-1, 1]) {
+      const angle = direction + sign * .5;
+      ctx.lineTo(tip.x - length * Math.cos(angle), tip.y - length * Math.sin(angle));
+      if (sign < 0) ctx.moveTo(tip.x, tip.y);
+    }
+    ctx.stroke();
+  }
+
+  function dot(p, radius, fill, border) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, fullTurn);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const { step, modulus, landings, end, elapsed, phase } = state;
+    const folded = phase !== 'line';
+    const period = landings.length - 1;
+    const progress = Math.min(period, elapsed / jumpDuration);
+    const completed = Math.floor(progress);
+    const fraction = progress - completed;
+    const head = progress * step;
+    const padding = 17;
+    const axisY = 65;
+    const axis = (number) => point(padding + number * (width - padding * 2) / end, axisY);
+    const radius = Math.min(104, (height - 157) / 2, (width - 76) / 2);
+    const circle = point(width / 2, height - 40 - radius);
+    const onCircle = (number, distance = radius) => {
+      const angle = top + (number % modulus) / modulus * fullTurn;
+      return point(circle.x + distance * Math.cos(angle), circle.y + distance * Math.sin(angle));
+    };
+
+    function arcOnLine(start, finish, t) {
+      const left = axis(start);
+      const right = axis(finish);
+      const rise = Math.min(30, 8 + (right.x - left.x) * .24);
+      return point(left.x + (right.x - left.x) * t, axisY - 4 * rise * t * (1 - t));
+    }
+
+    function chord(start, finish, t) {
+      const from = onCircle(start);
+      const to = onCircle(finish);
+      if (start % modulus === finish % modulus) {
+        const angle = -Math.PI / 2 + t * fullTurn;
+        return point(from.x + 12 * Math.cos(angle), from.y + 27 + 12 * Math.sin(angle));
+      }
+      const distance = Math.hypot(to.x - from.x, to.y - from.y);
+      const unit = point((to.x - from.x) / distance, (to.y - from.y) / distance);
+      const extra = period === 2 ? 4 : 0;
+      const length = 13 + (distance - 26) * t;
+      return point(from.x + unit.x * length - unit.y * extra, from.y + unit.y * length + unit.x * extra);
+    }
+
+    const fade = folded ? .48 : 1;
+    ctx.globalAlpha = fade;
+    stroke([axis(0), axis(end)], theme.gold, 1.6, true);
+    const labelEvery = end > 70 ? 20 : width >= 560 ? 5 : 10;
+    for (let number = 0; number <= end; number++) {
+      const at = axis(number);
+      const labelled = number === end || (number % labelEvery === 0 && end - number >= labelEvery / 2);
+      stroke([point(at.x, at.y - 2), point(at.x, at.y + (labelled ? 7 : 3))], theme.gold, labelled ? 1.1 : .7);
+      if (labelled) write(number, point(at.x, at.y + 19), theme.ink, 12);
+    }
+    ctx.globalAlpha = 1;
+    if (folded) {
+      stroke([axis(0), axis(head)], theme.gold, 2.4);
+      dot(axis(head), 3, theme.gold);
+      if (phase === 'done') write(landings.at(-1), point(axis(head).x, axisY - 40), theme.ink, 14, true);
+    }
+    for (let start = 0; start + step <= end; start += step) {
+      if (folded && start < completed * step) continue;
+      const points = Array.from({ length: 17 }, (_, i) => arcOnLine(start, start + step, i / 16));
+      const active = folded && start === completed * step && completed < period;
+      ctx.globalAlpha = folded ? active ? .28 * (1 - fraction) : .21 : .93;
+      stroke(points, theme.teal, folded ? 1.25 : 1.55, true);
+      ctx.globalAlpha = 1;
+    }
+
+    if (!folded) {
+      for (let number = 0; number <= end; number += step) {
+        const at = axis(number);
+        dot(at, 2.7, theme.teal);
+        if (number > 0 && axis(step).x - axis(0).x >= 22) write(number, point(at.x, at.y - 43), theme.teal, 12, true);
+      }
+      const preview = [0, step, step * 2, step * 3].join(' → ');
+      write(preview + ' → …', point(width / 2, axisY + 61), theme.teal, 15, true);
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.arc(circle.x, circle.y, radius, 0, fullTurn);
+    ctx.strokeStyle = theme.pale;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(circle.x, circle.y, radius, top, top + Math.min(head / modulus, 1) * fullTurn);
+    ctx.strokeStyle = theme.gold;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    for (let index = 0; index <= completed && index < period; index++) {
+      const amount = index < completed ? 1 : ease(fraction);
+      if (!amount) continue;
+      const start = landings[index];
+      const finish = landings[index + 1];
+      const points = Array.from({ length: 17 }, (_, i) => {
+        const t = i / 16;
+        const line = arcOnLine(start, finish, t);
+        const ring = chord(start, finish, t);
+        return point(line.x + (ring.x - line.x) * amount, line.y + (ring.y - line.y) * amount);
+      });
+      const latest = index === (phase === 'done' ? period - 1 : completed);
+      ctx.globalAlpha = phase === 'done' && !latest ? .65 : 1;
+      stroke(points, theme.teal, latest ? 2.6 : 2.1, true);
+      ctx.globalAlpha = 1;
+    }
+    const visited = new Set(landings.slice(0, completed + 1).map(number => number % modulus));
+    const current = landings[completed] % modulus;
+    for (let remainder = 0; remainder < modulus; remainder++) {
+      const at = onCircle(remainder);
+      const highlight = remainder === current;
+      dot(at, remainder === 0 ? 12 : 10, highlight ? theme.teal : visited.has(remainder) ? '#dcefe8' : theme.paper, highlight ? theme.teal : theme.gold);
+      write(remainder, at, highlight ? '#fffdfa' : theme.ink, 12, true);
+    }
+    if (phase === 'playing' || phase === 'paused') dot(onCircle(head, radius + 13), 3.5, theme.gold);
+    write('Модуль ' + modulus, point(circle.x, height - 14), theme.ink, 13, true);
+  }
+
+  function showLanding(index) {
+    const { step, modulus, landings, phase } = state;
+    const number = landings[index];
+    const chips = landings.slice(0, index + 1).map(value => {
+      const chip = document.createElement('span');
+      const result = document.createElement('b');
+      result.textContent = value % modulus;
+      chip.append(value + ' → ', result);
+      return chip;
+    });
+    trail.replaceChildren(...chips);
+    trail.hidden = false;
+    if (index === landings.length - 1) {
+      status.textContent = 'Первый повтор на шаге ' + index + '. Числа 0 и ' + number + ' дают остаток 0. Период — ' + index + (index === 1 ? ' шаг.' : index < 5 ? ' шага.' : ' шагов.');
+      demo.dataset.period = String(index);
+    } else if (phase !== 'paused') {
+      status.textContent = index ? 'Шаг ' + index + '. Число ' + number + ' даёт остаток ' + number % modulus + '.' : 'Начинаем с числа 0. Его остаток — 0. Каждый шаг прибавляет ' + step + '.';
+    }
+  }
+
+  function setPhase(phase) {
+    state.phase = phase;
+    demo.dataset.phase = phase;
+    reset.disabled = phase === 'line';
+    play.disabled = !state.modulus;
+    play.textContent = { line: 'Намотать на круг', playing: 'Пауза', paused: 'Продолжить', done: 'Повторить' }[phase];
+  }
+
+  function showLine() {
+    cancelAnimationFrame(frame);
+    state = readSettings();
+    delete demo.dataset.period;
+    demo.dataset.end = String(state.end);
+    setPhase('line');
+    trail.hidden = true;
+    trail.replaceChildren();
+    status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Намотайте её на круг по модулю ' + state.modulus + '.' : 'Выберите модуль, чтобы намотать её на круг.');
+    draw();
+  }
+
+  function animate(time) {
+    const duration = (state.landings.length - 1) * jumpDuration;
+    const oldStep = Math.floor(state.elapsed / jumpDuration);
+    state.elapsed = Math.min(duration, state.elapsed + (previousTime === undefined ? 0 : Math.min(45, time - previousTime)));
+    previousTime = time;
+    const step = Math.floor(state.elapsed / jumpDuration);
+    if (step !== oldStep) showLanding(step);
+    if (state.elapsed === duration) setPhase('done');
+    draw();
+    if (state.phase === 'playing') frame = requestAnimationFrame(animate);
+  }
+
+  play.addEventListener('click', () => {
+    if (state.phase === 'playing') {
+      cancelAnimationFrame(frame);
+      setPhase('paused');
+      return;
+    }
+    if (state.phase !== 'paused') {
+      state.elapsed = 0;
+      delete demo.dataset.period;
+      setPhase('playing');
+      showLanding(0);
+    } else {
+      setPhase('playing');
+    }
+    if (reduceMotion.matches) {
+      state.elapsed = (state.landings.length - 1) * jumpDuration;
+      setPhase('done');
+      showLanding(state.landings.length - 1);
+      draw();
+      return;
+    }
+    previousTime = undefined;
+    frame = requestAnimationFrame(animate);
   });
-  restart();
+  stepInput.addEventListener('change', showLine);
+  modulusInput.addEventListener('change', showLine);
+  reset.addEventListener('click', showLine);
+  stepInput.append(...Array.from({ length: 10 }, (_, i) => new Option('+' + (i + 1), i + 1)));
+  modulusInput.append(...Array.from({ length: 11 }, (_, i) => new Option(i + 2, i + 2)));
+  stepInput.value = '2';
   demo.querySelector('#cycle-controls').hidden = false;
+  figure.hidden = false;
+  showLine();
+  new ResizeObserver(draw).observe(canvas);
 })();
 </script>
 </body>
