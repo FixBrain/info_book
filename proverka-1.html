@@ -35,6 +35,16 @@ fieldset:disabled .choice{cursor:default}
 .feedback{font-size:14px;overflow-wrap:anywhere}
 .correct{color:#236637}
 .incorrect{color:#8b4430}
+.conversion-diagnostic{margin:.85rem 0;padding:.65rem;border:1px solid #d7e2f0;border-radius:9px;background:#f7f9fc}
+.conversion-diagnostic h3{margin:0;color:#172441;font-size:1rem}
+.conversion-chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.35rem;margin:.5rem 0;text-align:center}
+.conversion-term{min-width:0;padding:.2rem .1rem;border:1px solid #d8e2f0;border-radius:5px;background:#fff;font-size:clamp(.87rem,2.8vw,1.08rem);overflow-wrap:anywhere}
+.conversion-chain .incorrect{color:#69440b}
+.conversion-term.incorrect{background:#fff3df;border-color:#f0cf91}
+.conversion-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.45rem}
+.conversion-step{min-width:0;padding:.45rem .55rem;border:1px solid #efd09a;border-radius:6px;background:#fff7e7;color:#654314;font-size:.88rem;overflow-wrap:anywhere}
+.conversion-step.correct{border-color:#bbd8ca;background:#eef8f3;color:#245749}
+.conversion-step p{margin:.15rem 0 0}
 .task-score{font-weight:650}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
 button{font:inherit;font-weight:650;color:#164aad;background:#eaf0ff;border:1px solid #d5e1ff;border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer}
@@ -269,6 +279,7 @@ function makeAssessmentTasks(random, compareEquality = true) {
       title: 'Перевод между основаниями',
       prompt: `Вычислите значение исходной записи с помощью развёрнутой суммы. Дайте промежуточный ответ в десятичной системе, затем запишите то же число в основании ${to}.`,
       context: `<p>${notation(format(sharedValue, from), from)} → <b>?<sub>10</sub></b> → <b>?<sub>${to}</sub></b></p>`,
+      conversion: { source: format(sharedValue, from), from, to },
       parts: [
         text('Значение в десятичной системе', sharedValue),
         text(`Запись в основании ${to}`, format(sharedValue, to), {normalization: 'record'}),
@@ -400,6 +411,70 @@ function assessmentRandom(seed) {
     return node;
   }
 
+  function conversionFeedback(task, result) {
+    if (!task.conversion || result.correct.every(Boolean)) return null;
+    const { to } = task.conversion;
+    const [firstCorrect, finalCorrect] = result.correct;
+    const [enteredDecimal, enteredRecord] = result.answers.map(answer => typeof answer === 'string' ? answer.trim() : '');
+    const decimal = normalize(enteredDecimal, 'integer');
+    const expectedDecimal = task.parts[0].expected;
+    const decimalValid = decimal !== null && !decimal.startsWith('-');
+    const first = firstCorrect
+      ? { title: 'Первый шаг верен', note: `Получили ${expectedDecimal} в десятичной системе.`, correct: true }
+      : { title: 'Первый шаг нужно исправить', note: decimalValid
+        ? `Пересчитайте развёрнутую сумму. Десятичное значение исходной записи равно ${expectedDecimal}.`
+        : `Запишите целое неотрицательное число. Десятичное значение исходной записи равно ${expectedDecimal}.` };
+
+    const record = normalize(enteredRecord, 'record');
+    const expectedFromDecimal = decimalValid ? BigInt(decimal).toString(to).toUpperCase() : null;
+    const sameValue = record.replace(/^0+(?=.)/, '') === expectedFromDecimal;
+    let second;
+    if (finalCorrect) {
+      second = { title: 'Итоговая запись верна', note: decimalValid
+        ? `При переводе вашего промежуточного числа ${decimal} получилось бы ${expectedFromDecimal} в основании ${to}.`
+        : 'Чтобы связать оба шага, впишите верное десятичное значение.', correct: true };
+    } else if (!record) {
+      second = { title: 'Во втором поле нет ответа', note: `Запишите результат перевода в основании ${to}.` };
+    } else if (!decimalValid) {
+      second = { title: 'Начните с первого шага', note: 'Запишите промежуточное значение, чтобы можно было проверить второй переход.' };
+    } else if (sameValue && !firstCorrect) {
+      second = { title: `Второй шаг выполнен верно для ${decimal}`, note: `Эта запись в основании ${to} передаёт ваше промежуточное число.`, correct: true };
+    } else if (sameValue) {
+      second = { title: 'Значение записи верно', note: `Уберите ведущие нули. Запись в основании ${to} — ${expectedFromDecimal}.` };
+    } else {
+      second = { title: 'Проверьте второй шаг', note: `Число ${decimal} в основании ${to} записывается как ${expectedFromDecimal}.` };
+    }
+    return { enteredDecimal, enteredRecord, consistent: [firstCorrect, decimalValid ? sameValue : null], steps: [first, second] };
+  }
+
+  function renderConversionFeedback(task, feedback) {
+    const { source, from, to } = task.conversion;
+    const panel = element('div', 'conversion-diagnostic');
+    panel.append(element('h3', '', 'Разбор перевода по шагам'));
+    const chain = element('div', 'conversion-chain');
+    const terms = [[source, from], [feedback.enteredDecimal, 10], [feedback.enteredRecord, to]];
+    for (const [index, [record, base]] of terms.entries()) {
+      if (index) {
+        const correct = feedback.consistent[index - 1];
+        const arrow = element('span', correct === null ? '' : correct ? 'correct' : 'incorrect', '→');
+        arrow.setAttribute('aria-hidden', 'true');
+        chain.append(arrow);
+      }
+      const term = element('b', index === 1 && !feedback.consistent[0] ? 'conversion-term incorrect' : 'conversion-term', record || '—');
+      term.append(element('sub', '', String(base)));
+      chain.append(term);
+    }
+    panel.append(chain);
+    const steps = element('div', 'conversion-steps');
+    for (const step of feedback.steps) {
+      const block = element('div', step.correct ? 'conversion-step correct' : 'conversion-step');
+      block.append(element('strong', '', step.title), element('p', '', step.note));
+      steps.append(block);
+    }
+    panel.append(steps);
+    return panel;
+  }
+
   function renderPart(part, taskIndex, partIndex) {
     const field = element('fieldset', `part part-${part.kind}`);
     field.dataset.part = partIndex + 1;
@@ -460,6 +535,8 @@ function assessmentRandom(seed) {
       section.append(field);
     });
     if (progress.completedAt) {
+      const feedback = conversionFeedback(task, result);
+      if (feedback) section.append(renderConversionFeedback(task, feedback));
       section.append(element('p', 'task-score', `За задание — ${result.points} из ${result.max}.`));
     }
     return section;
@@ -512,6 +589,11 @@ function assessmentRandom(seed) {
         lines.push(`  ${part.label}`, `  Ваш ответ — ${asText(part, answers[partIndex])}.`,
           `  Верный ответ — ${expectedAnswer(part)}.`);
       });
+      const feedback = conversionFeedback(task, results[index]);
+      if (feedback) {
+        lines.push('  Разбор перевода по шагам');
+        for (const step of feedback.steps) lines.push(`  ${step.title}. ${step.note}`);
+      }
     });
     return lines.join('\r\n') + '\r\n';
   }
