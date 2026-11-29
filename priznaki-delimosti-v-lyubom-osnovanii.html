@@ -34,6 +34,17 @@ summary { cursor:pointer; font-weight:650; }
 .selfcheck details + details { border-top:1px solid #cdeccf; padding-top:.55rem; margin-top:.55rem; }
 .residue-practice details + h3 { margin-top:1.15rem; }
 .formula { margin:.55em 0; text-align:center; overflow-wrap:anywhere; font:clamp(1.03rem,4vw,1.3rem)/1.5 Cambria,Georgia,serif; }
+.remainder-checks {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));
+  gap:.55rem;list-style:none;padding:0;margin:.7rem 0
+}
+.remainder-checks li {
+  min-width:0;padding:.55rem .35rem;border:1px solid #beded0;border-radius:.5rem;
+  background:#eff8f3;color:#245b4b;text-align:center
+}
+.remainder-checks li:last-child { background:#fff0ce;border-color:#efd194;color:#70480f; }
+.remainder-checks .formula { display:block;margin:0; }
+.remainder-checks span { display:block;font-size:.9rem; }
 .source-note { color:var(--muted); font-size:.9rem; }
 .pager { border-top:1px solid var(--line); padding-top:.75rem; margin-top:1.6rem; }
 </style>
@@ -204,6 +215,16 @@ summary { cursor:pointer; font-weight:650; }
     </div>
     <svg class="branch-lines" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M250 1V13H750V1M500 13V37M494 30L500 37L506 30" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="merge" aria-hidden="true">↓</div><div class="overall">Кратно 24</div>
     <p class="coprime">У 3 и 8 общий делитель только 1.</p></section></div>
+    <section class="example" id="non-coprime-example" aria-labelledby="non-coprime-title">
+      <h3 id="non-coprime-title">Зачем проверять взаимную простоту</h3>
+      <p>Возьмём число 24 и делители 6 и 8. Их произведение равно 48.</p>
+      <ul class="remainder-checks" role="list" aria-label="Делим 24 на 6, 8 и 48">
+        <li><strong class="formula">24 : 6 = 4</strong><span>Остаток 0</span></li>
+        <li><strong class="formula">24 : 8 = 3</strong><span>Остаток 0</span></li>
+        <li><strong class="formula">24 = 0 · 48 + 24</strong><span>Остаток 24</span></li>
+      </ul>
+      <p>У 6 и 8 есть общий делитель 2, поэтому условие о взаимной простоте здесь нарушено.</p>
+    </section>
   </details>
   <details class="note" id="block-divisibility">
     <summary id="block-divisibility-title">Делимость по блокам цифр</summary>
