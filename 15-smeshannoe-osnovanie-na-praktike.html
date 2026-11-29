@@ -84,6 +84,32 @@ button:disabled{opacity:.55;cursor:default}
 .pixel-methods h4{margin:0;font-size:16px;line-height:1.35}
 .pixel-methods .formula{margin:.35em 0}
 .pixel-methods p:last-child{margin-bottom:0}
+.pixel-methods .mixed-worked-transfer,.pixel-methods .mixed-worked-remainder{padding:.02em .2em;border-radius:.2em}
+.pixel-methods .mixed-worked-transfer{background:#e8f1ff;color:#163d82}
+.pixel-methods .mixed-worked-remainder{background:#fff0bd;color:#533500}
+.pixel-index-figure{
+  max-width:34rem;margin:1rem auto 0;padding:clamp(.5rem,2.5vw,.9rem);
+  border:1px solid #d6e0ef;border-radius:.7rem;background:#fff
+}
+.pixel-index-figure figcaption{font-weight:700;color:#1d3975}
+.pixel-index-figure p{margin:.5rem 0}
+.pixel-index-grid{
+  width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;
+  margin:.5rem 0;font-size:clamp(.78rem,3vw,.94rem);line-height:1.25;font-variant-numeric:tabular-nums
+}
+.pixel-index-grid .local-row{width:20%}
+.pixel-index-grid .global-row{width:22%}
+.pixel-index-grid :is(th,td){padding:.34rem 0;border:0;border-radius:.3rem;background:transparent;text-align:center}
+.pixel-index-grid th,.pixel-index-grid .pixel-row-index{color:var(--muted);font-weight:650}
+.pixel-index-grid td:not(.pixel-row-index){background:#f1f4f8;border:1px solid #dde4ee}
+.pixel-index-grid .pixel-row-index{border-inline-start:1px solid #d6e0ef}
+.pixel-index-grid td.pixel-before{background:#e4efff;border-color:#afc8ef;color:#194483}
+.pixel-index-grid .pixel-axis-selected{background:#ffedbe;color:#704009}
+.pixel-index-grid .pixel-global-selected{background:#dceaff;color:#194483}
+.pixel-index-grid td.pixel-selected{
+  border-color:#193f9b;background:#2458b4;color:#fff;font-weight:800
+}
+.pixel-index-figure .pixel-index-key{margin-bottom:0;color:var(--muted);font-size:.9rem}
 @media screen and (max-width:540px){
   .mixed-worked-table :is(th,td){padding-inline:.12em}
   .clock-addition-table,.clock-table-note{display:none}
@@ -332,37 +358,55 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <p>Представим короткую последовательность из 3 кадров, по 4 строки и 5 столбцов в каждом. Храним пиксели подряд. Сначала идут все столбцы первой строки, затем следующей строки, а после последней строки начинается новый кадр.</p>
   <p>Кадры, строки и столбцы нумеруем с нуля. Три координаты имеют соответственно 3, 4 и 5 допустимых значений. Вес столбца равен 1, строки — 5, а кадра — 4 · 5 = 20. Всего имеется 3 · 4 · 5 = 60 пикселей с индексами от 0 до 59.</p>
   <section class="example">
-    <h3>Семь позиций вперёд</h3>
+    <h3>Пятнадцать позиций вперёд</h3>
     <p>Начинаем с координат (1, 2, 3). Это второй кадр, третья строка и четвёртый столбец. По весам получаем 1 · 20 + 2 · 5 + 3 = 33. Та же запись по Горнеру даёт (1 · 4 + 2) · 5 + 3 = 33.</p>
-    <p>Переходим на 7 позиций вперёд и получаем индекс 33 + 7 = 40. Делим его на основания разрядов справа налево.</p>
+    <p>Переходим на 15 позиций вперёд и получаем индекс <strong>33 + 15 = 48</strong>. Делим его на основания разрядов справа налево.</p>
     <div class="table-wrap">
       <table class="mixed-worked-table" id="mixed-pixel-division">
-        <caption>Координаты по индексу 40</caption>
+        <caption>Координаты по индексу 48</caption>
         <thead>
           <tr><th scope="col" aria-label="Делимое">Делим</th><th scope="col" aria-label="Делитель">На</th><th scope="col">Частное</th><th scope="col">Остаток</th><th scope="col">Разряд</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">40</th><td>5</td><td class="mixed-worked-transfer">8 <span aria-hidden="true">↓</span></td><td class="mixed-worked-remainder">0</td><td>Столбец</td></tr>
-          <tr><th scope="row" class="mixed-worked-transfer">8</th><td>4</td><td class="mixed-worked-transfer">2 <span aria-hidden="true">↓</span></td><td class="mixed-worked-remainder">0</td><td>Строка</td></tr>
+          <tr><th scope="row">48</th><td>5</td><td class="mixed-worked-transfer">9 <span aria-hidden="true">↓</span></td><td class="mixed-worked-remainder">3</td><td>Столбец</td></tr>
+          <tr><th scope="row" class="mixed-worked-transfer">9</th><td>4</td><td class="mixed-worked-transfer">2 <span aria-hidden="true">↓</span></td><td class="mixed-worked-remainder">1</td><td>Строка</td></tr>
           <tr><th scope="row" class="mixed-worked-transfer">2</th><td>3</td><td>0</td><td class="mixed-worked-remainder">2</td><td>Кадр</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Голубым отмечены частные, которые становятся делимыми в следующей строке. Первое частное <b>8</b> — это индекс строки во всей последовательности. В каждом кадре четыре строки, поэтому в третьем кадре индексы строк идут от 8 до 11. Делим 8 на 4 и получаем кадр 2 и строку 0 внутри кадра.</p>
-    <p>Жёлтым отмечены остатки. Читаем их снизу вверх и получаем <strong>(2, 0, 0)</strong>, первый пиксель третьего кадра.</p>
+    <p>Голубым отмечены частные, которые становятся делимыми в следующей строке. Первое частное <b>9</b> — индекс строки во всей последовательности. В каждом кадре четыре строки, поэтому делим 9 на 4.</p>
+    <p>Жёлтым отмечены остатки. Читаем их снизу вверх и получаем <strong>(2, 1, 3)</strong>.</p>
     <div class="pixel-methods">
       <div>
         <h4>Сразу выделяем целые кадры</h4>
-        <p class="formula">40 = 2 · 20 + 0<br>0 = 0 · 5 + 0</p>
-        <p>Вес кадра равен 20. Перед пикселем два полных кадра. Смещение внутри кадра делим на вес строки 5. Получаем строку 0 и столбец 0.</p>
+        <p class="formula">48 = 2 · 20 + <span class="mixed-worked-transfer">8</span><br><span class="mixed-worked-transfer">8</span> = 1 · 5 + <span class="mixed-worked-remainder">3</span></p>
+        <p>Перед пикселем два полных кадра. Делим смещение 8 внутри кадра на длину строки 5. Получаем строку 1 и столбец 3.</p>
       </div>
       <div>
         <h4>Сначала выделяем целые строки</h4>
-        <p class="formula">40 = 8 · 5 + 0<br>8 = 2 · 4 + 0</p>
-        <p>Из восьми полных строк собираются два полных кадра. Первый остаток даёт столбец, второй даёт строку внутри кадра.</p>
+        <p class="formula">48 = <span class="mixed-worked-transfer">9</span> · 5 + <span class="mixed-worked-remainder">3</span><br><span class="mixed-worked-transfer">9</span> = 2 · 4 + <span class="mixed-worked-remainder">1</span></p>
+        <p>Перед пикселем девять полных строк и три пикселя. Из девяти строк собираются два полных кадра и ещё одна строка.</p>
       </div>
     </div>
-    <p>Оба способа дают одни координаты. Проверка по весам даёт <b>2 · 20 + 0 · 5 + 0 = 40</b>.</p>
+    <figure class="pixel-index-figure" id="pixel-index-48" aria-labelledby="pixel-index-48-caption">
+      <figcaption id="pixel-index-48-caption">Пиксель 48 в кадре 2</figcaption>
+      <p>У первых двух кадров индексы пикселей от 0 до 39. Здесь показан третий кадр.</p>
+      <table class="pixel-index-grid" aria-label="Индексы пикселей в кадре 2">
+        <colgroup><col class="local-row"></colgroup><colgroup span="5"></colgroup><colgroup><col class="global-row"></colgroup>
+        <thead>
+          <tr><th scope="col" rowspan="2">Строка<br>в кадре</th><th scope="colgroup" colspan="5">Столбец</th><th scope="col" rowspan="2">Строка<br>во всех кадрах</th></tr>
+          <tr><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col" class="pixel-axis-selected">3</th><th scope="col">4</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">0</th><td class="pixel-before">40</td><td class="pixel-before">41</td><td class="pixel-before">42</td><td class="pixel-before">43</td><td class="pixel-before">44</td><td class="pixel-row-index">8</td></tr>
+          <tr><th scope="row" class="pixel-axis-selected">1</th><td class="pixel-before">45</td><td class="pixel-before">46</td><td class="pixel-before">47</td><td class="pixel-selected"><strong>48</strong></td><td>49</td><td class="pixel-row-index pixel-global-selected">9</td></tr>
+          <tr><th scope="row">2</th><td>50</td><td>51</td><td>52</td><td>53</td><td>54</td><td class="pixel-row-index">10</td></tr>
+          <tr><th scope="row">3</th><td>55</td><td>56</td><td>57</td><td>58</td><td>59</td><td class="pixel-row-index">11</td></tr>
+        </tbody>
+      </table>
+      <p class="pixel-index-key">Восемь голубых клеток перед 48 показывают смещение внутри кадра. Жёлтые метки дают строку 1 и столбец 3. Эта же строка имеет индекс 9 во всей последовательности.</p>
+    </figure>
+    <p>Оба способа дают координаты <strong>(2, 1, 3)</strong>. Проверка по весам даёт <b>2 · 20 + 1 · 5 + 3 = 48</b>.</p>
   </section>
 
   <section class="note mixed-predict">
