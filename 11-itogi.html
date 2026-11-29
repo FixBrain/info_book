@@ -43,20 +43,40 @@ a{color:#1647a8}
 .division-step span{padding:.14em .35em}
 .division-step .divisor,.division-step .quotient{border-left:1px solid #745634;text-align:center}
 .division-step .divisor,.division-step .subtract{border-bottom:1px solid #745634}
-.division-step .quotient{background:#e4effb;color:#17447f;font-weight:700}
-.division-step .remainder{background:#fce9b5;color:#634015;font-weight:700}
+.division-step .quotient,.division-three-uses .quotient{background:#e4effb;color:#17447f;font-weight:700}
+.division-step .remainder,.division-three-uses .remainder{background:#fce9b5;color:#634015;font-weight:700}
 .division-link{display:flex;gap:.55em;align-items:center;justify-content:center;color:#17447f;font-size:.8rem}
 .division-answer{padding:.35em .5em;border-radius:8px;background:#fce9b5;width:fit-content;margin:.55em auto 0}
+.division-three-uses{
+  margin:1rem 0 0;padding:clamp(.65rem,2.5vw,1rem);
+  border:1px solid #d6e4ff;border-radius:12px;background:#edf4ff
+}
+.division-three-uses figcaption{font-size:1.05rem;font-weight:700}
+.division-three-uses .formula{font-size:clamp(1.25rem,4vw,1.65rem);font-weight:700;margin:.25em 0 .8em}
+.division-three-uses :is(.quotient,.remainder){padding:0 .15em;border-radius:.2em}
+.division-uses{
+  list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.55rem;margin:0;padding:0
+}
+.division-uses li{
+  position:relative;min-width:0;padding:.55rem .6rem;border:1px solid #d7e2f0;
+  border-radius:8px;background:var(--card);font-size:.92rem
+}
+.division-use-arrow{position:absolute;bottom:100%;inset-inline:0;color:#3e62a0;text-align:center}
+.division-uses h3{margin:0;font-size:inherit;line-height:1.4}
+.division-uses p{margin:.2em 0 0}
 .carry-example{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
 .summary-extra{margin-top:12px}
 .pager{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:28px;gap:10px}
 .pager a{text-decoration:none;background:#eef2ff;padding:10px 16px;border-radius:9px;font-size:15px}
 @media(max-width:600px){
-  .summary-grid{grid-template-columns:minmax(0,1fr)}
+  .summary-grid,.division-uses{grid-template-columns:minmax(0,1fr)}
+  .division-use-arrow{display:none}
+  .division-three-uses .formula{margin-bottom:.45em}
 }
 @media print{
   header.top,.pager{display:none}
-  .summary-card,.summary-figures figure{break-inside:avoid}
+  .summary-card,.summary-figures figure,.division-three-uses{break-inside:avoid}
 }
 
 html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height) + 1rem)}
@@ -186,6 +206,27 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
         <div class="carry-example formula"><span>1301 = 12 × 108 + 5</span><span>0 ≤ 5 &lt; 12</span></div>
       </div>
     </div>
+    <figure class="division-three-uses" id="division-three-uses" aria-labelledby="division-three-uses-title">
+      <figcaption id="division-three-uses-title">Одно деление — три задачи</figcaption>
+      <p class="formula">27 = <span class="quotient">5</span> · 5 + <span class="remainder">2</span></p>
+      <ul class="division-uses" role="list">
+        <li>
+          <span class="division-use-arrow" aria-hidden="true">↓</span>
+          <h3><a href="delenie-v-pozitsionnoy-sisteme.html#meaning">Найти частное и остаток</a></h3>
+          <p>Собрали <span class="quotient">5</span> полных групп по пять. Осталось <span class="remainder">2</span> единицы.</p>
+        </li>
+        <li>
+          <span class="division-use-arrow" aria-hidden="true">↓</span>
+          <h3><a href="#division-title">Перевести в основание 5</a></h3>
+          <p>Пишем <span class="remainder">2</span> в младший разряд и дальше делим частное <span class="quotient">5</span> на 5.</p>
+        </li>
+        <li>
+          <span class="division-use-arrow" aria-hidden="true">↓</span>
+          <h3><a href="09a-kratnost-i-ostatki.html#multiples">Проверить кратность 5</a></h3>
+          <p>Остаток <span class="remainder">2</span>. Для кратности нужен остаток 0, значит, 27 не кратно 5.</p>
+        </li>
+      </ul>
+    </figure>
   </section>
 
   <section aria-labelledby="properties-title">
