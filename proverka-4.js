@@ -2,7 +2,7 @@
 
 const assessmentConfig = {
   id: 'properties-v1',
-  title: 'Проверочная работа 4. Свойства чисел',
+  title: 'Проверочная работа 3. Свойства чисел',
   max: 20,
   makeTasks: makePropertiesTasks,
 };

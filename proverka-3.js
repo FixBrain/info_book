@@ -180,7 +180,7 @@ function makeThirdBlockTasks(random) {
 
 const assessmentConfig = {
   id: "proverka-3",
-  title: "Проверочная работа 3. Слова, часы и пиксели",
+  title: "Проверочная работа 4. Слова, часы и пиксели",
   max: 14,
   makeTasks: makeThirdBlockTasks,
 };
