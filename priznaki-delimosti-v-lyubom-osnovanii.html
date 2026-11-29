@@ -45,6 +45,17 @@ summary { cursor:pointer; font-weight:650; }
 .remainder-checks li:last-child { background:#fff0ce;border-color:#efd194;color:#70480f; }
 .remainder-checks .formula { display:block;margin:0; }
 .remainder-checks span { display:block;font-size:.9rem; }
+.method-choice-answers {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.25rem),1fr));
+  gap:.55rem;margin:.55rem 0 0
+}
+.method-choice-answers > article {
+  min-width:0;padding:.65rem .7rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card)
+}
+.method-choice-answers h4 { margin:0;color:#193f76; }
+.method-choice-answers .formula { text-align:start; }
+.method-choice-answers mark { padding:0 .22em;border-radius:.24em;background:#ffedbe;color:#674209; }
+.method-choice-answers p:last-child { margin-bottom:0; }
 .source-note { color:var(--muted); font-size:.9rem; }
 .pager { border-top:1px solid var(--line); padding-top:.75rem; margin-top:1.6rem; }
 </style>
@@ -90,7 +101,35 @@ summary { cursor:pointer; font-weight:650; }
     <li>Если старшие веса дают <b>0</b>, проверяем только <a href="#base-divisors">младшие цифры</a>.</li>
     <li>Если все веса дают <b>1</b>, <a href="#base-minus-one">складываем цифры</a>.</li>
     <li>Если веса сравнимы с <b>1 и −1</b> по очереди, <a href="#base-plus-one">чередуем знаки</a>.</li>
+    <li>В остальных случаях <a href="09a-kratnost-i-ostatki.html#expanded-demo">заменяем каждый вес его остатком</a> и складываем вклады.</li>
   </ul>
+  <section class="example" id="remainder-method-choice" aria-labelledby="remainder-method-choice-title">
+    <h3 id="remainder-method-choice-title">Как найти остаток числа 231<sub>5</sub></h3>
+    <p>Найдите остатки при делении на <b>4</b>, <b>25</b> и <b>7</b>. Для каждого делителя выберите способ по весам 25, 5 и 1. Какой способ будет самым коротким?</p>
+    <details>
+      <summary>Свериться с разбором</summary>
+      <div class="method-choice-answers">
+        <article>
+          <h4>Делитель 4</h4>
+          <p>Все три веса дают остаток 1. Складываем цифры.</p>
+          <p class="formula">2 + 3 + 1 = 6 = 1 · 4 + 2</p>
+          <p>Остаток <mark>2</mark>.</p>
+        </article>
+        <article>
+          <h4>Делитель 25</h4>
+          <p>Вес 25 даёт остаток 0. Считаем значение двух младших цифр.</p>
+          <p class="formula">31<sub>5</sub> = 3 · 5 + 1 = 16</p>
+          <p>Остаток <mark>16</mark>, потому что 16 меньше 25.</p>
+        </article>
+        <article>
+          <h4>Делитель 7</h4>
+          <p>Веса 25, 5 и 1 дают остатки 4, 5 и 1. Считаем с этими весами.</p>
+          <p class="formula">2 · 4 + 3 · 5 + 1 = 24 = 3 · 7 + 3</p>
+          <p>Остаток <mark>3</mark>.</p>
+        </article>
+      </div>
+    </details>
+  </section>
   <section aria-labelledby="base-divisors">
     <h3 id="base-divisors">Делители основания <i>N</i></h3>
     <p>Если <i>m</i> делит основание <i>N</i>, то все веса, начиная с <i>N</i>, кратны <i>m</i>. У единиц вес 1, поэтому <b>достаточно найти остаток младшей цифры</b>.</p>
