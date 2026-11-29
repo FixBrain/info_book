@@ -47,7 +47,7 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-controls select { border: 1px solid #bfa581; background: #fffdfa; color: inherit; }
 .wrap-controls button { border: 1px solid var(--teal); background: var(--teal); color: #fff; font-weight: 650; cursor: pointer; }
 .wrap-controls button.secondary { background: #fffdfa; color: var(--teal); }
-.wrap-controls button:disabled { opacity: .54; cursor: default; }
+.wrap-controls button:is(:disabled, [aria-disabled="true"]) { opacity: .54; cursor: default; }
 .wrap-figure { margin: 0; }
 .wrap-canvas { display: block; width: 100%; height: clamp(16.5rem, 26vw, 18rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
 [data-phase="line"] .wrap-canvas { height: 10.5rem; }
@@ -92,12 +92,13 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       <div class="wrap-controls" id="cycle-controls" hidden>
         <label>Шаг <select id="cycle-increment"></select></label>
         <label>Модуль <select id="cycle-modulus"><option value="">Выберите</option></select></label>
-        <button id="cycle-next" type="button" disabled>Прокатить круг</button>
-        <button id="cycle-reset" class="secondary" type="button" disabled>К прямой</button>
+        <button id="cycle-add" type="button" disabled>Прибавить 2</button>
+        <button id="cycle-next" class="secondary" type="button" disabled>Найти период</button>
+        <button id="cycle-reset" class="secondary" type="button" disabled>Сначала</button>
       </div>
       <figure class="wrap-figure" id="cycle-figure" hidden>
         <canvas class="wrap-canvas" id="cycle-canvas" aria-hidden="true"></canvas>
-        <figcaption>В конце каждого шага стрелка внутри круга соединяет две отметки касания. При первом повторе отметки круг останавливается.</figcaption>
+        <figcaption>После каждого шага круг останавливается, а стрелка соединяет отметки касания. Поиск периода заканчивается при первом возврате к остатку 0.</figcaption>
       </figure>
       <div class="wrap-trail" id="cycle-trail" aria-label="Числа и их остатки"></div>
       <p id="cycle-status" role="status" aria-live="polite" aria-atomic="true">При шаге +2 по модулю 6 числа 0, 2, 4, 6 дают остатки 0, 2, 4, 0. Период равен 3.</p>
@@ -132,7 +133,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   const demo = document.querySelector('#residue-demo');
   const stepInput = demo.querySelector('#cycle-increment');
   const modulusInput = demo.querySelector('#cycle-modulus');
-  const play = demo.querySelector('#cycle-next');
+  const add = demo.querySelector('#cycle-add');
+  const find = demo.querySelector('#cycle-next');
   const reset = demo.querySelector('#cycle-reset');
   const figure = demo.querySelector('#cycle-figure');
   const canvas = demo.querySelector('#cycle-canvas');
@@ -146,10 +148,11 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   const fullTurn = 2 * Math.PI;
   const startHold = 430;
   const chordDuration = 220;
-  const landingHold = 240;
+  const landingHold = 700;
   const ease = (x) => x * x * (3 - 2 * x);
   let state;
   let frame = 0;
+  let timer = 0;
   let previousTime;
 
   function readSettings() {
@@ -167,7 +170,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     }
     const end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
     const rollDuration = modulus ? Math.max(940, Math.ceil(step / modulus * 720)) : 0;
-    return { step, modulus, landings, end, rollDuration, elapsed: 0, phase: 'line' };
+    const interval = rollDuration + chordDuration + landingHold;
+    return { step, modulus, landings, end, rollDuration, interval, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
   }
 
   function point(x, y) {
@@ -220,17 +224,15 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   }
 
   function timeline() {
-    const { elapsed, landings, rollDuration } = state;
+    const { elapsed, landings, rollDuration, interval } = state;
     const period = landings.length - 1;
-    const interval = rollDuration + chordDuration + landingHold;
-    const duration = startHold + period * interval - landingHold;
     const time = Math.max(0, elapsed - startHold);
     const index = Math.min(period - 1, Math.floor(time / interval));
     const part = time - index * interval;
     const advance = ease(Math.min(1, part / rollDuration));
     const distance = landings[index] + state.step * advance;
     const connection = Math.max(0, Math.min(1, (part - rollDuration) / chordDuration));
-    return { duration, index, distance, connection };
+    return { index, distance, connection };
   }
 
   function drawJump(left, right, color, direction = -1) {
@@ -377,7 +379,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   }
 
   function showLanding(index) {
-    const { step, modulus, landings, phase } = state;
+    const { step, modulus, landings } = state;
+    state.landed = index;
     const number = landings[index];
     const chips = landings.slice(0, index + 1).map(value => {
       const chip = document.createElement('span');
@@ -391,7 +394,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     if (index === landings.length - 1) {
       status.textContent = 'Первый повтор на шаге ' + index + '. Круг снова коснулся прямой отметкой 0 у числа ' + number + '. Период — ' + index + (index === 1 ? ' шаг.' : index < 5 ? ' шага.' : ' шагов.');
       demo.dataset.period = String(index);
-    } else if (phase !== 'paused') {
+    } else {
       status.textContent = index ? 'Шаг ' + index + '. Круг коснулся числа ' + number + ' отметкой ' + number % modulus + '.' : 'Отметка 0 касается начала прямой. Каждый шаг прибавляет ' + step + '.';
     }
   }
@@ -399,59 +402,89 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   function setPhase(phase) {
     state.phase = phase;
     demo.dataset.phase = phase;
+    const busy = phase === 'playing';
+    const finished = !state.modulus || phase === 'done';
     reset.disabled = phase === 'line';
-    play.disabled = !state.modulus;
-    play.textContent = { line: 'Прокатить круг', playing: 'Пауза', paused: 'Продолжить', done: 'Повторить' }[phase];
+    add.disabled = find.disabled = finished;
+    add.setAttribute('aria-disabled', String(finished || busy));
+    find.setAttribute('aria-disabled', String(finished || (busy && state.mode === 'step')));
+    add.textContent = 'Прибавить ' + state.step;
+    find.textContent = busy && state.mode === 'period' ? 'Пауза' : phase === 'paused' ? 'Продолжить поиск' : 'Найти период';
+  }
+
+  function cancelPlayback() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
   }
 
   function showLine() {
-    cancelAnimationFrame(frame);
+    cancelPlayback();
     state = readSettings();
     delete demo.dataset.period;
     demo.dataset.end = String(state.end);
     setPhase('line');
     trail.hidden = true;
     trail.replaceChildren();
-    status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Прокатите круг по модулю ' + state.modulus + '.' : 'Выберите модуль для круга.');
+    status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Можно сделать один шаг или запустить поиск периода.' : 'Выберите модуль для круга.');
     draw();
   }
 
+  function finishTime(index) {
+    return startHold + index * state.interval - landingHold;
+  }
+
+  function finishPlayback() {
+    setPhase(state.landed === state.landings.length - 1 ? 'done' : 'ready');
+  }
+
   function animate(time) {
-    const before = timeline();
-    const duration = before.duration;
+    const duration = finishTime(state.target);
     state.elapsed = Math.min(duration, state.elapsed + (previousTime === undefined ? 0 : Math.min(45, time - previousTime)));
     previousTime = time;
-    const after = timeline();
-    if (before.connection < 1 && after.connection === 1) showLanding(after.index + 1);
-    if (state.elapsed === duration) setPhase('done');
+    const { index, connection } = timeline();
+    if (connection === 1 && index + 1 > state.landed) showLanding(index + 1);
+    if (state.elapsed === duration) finishPlayback();
     draw();
     if (state.phase === 'playing') frame = requestAnimationFrame(animate);
   }
 
-  play.addEventListener('click', () => {
-    if (state.phase === 'playing') {
-      cancelAnimationFrame(frame);
-      setPhase('paused');
-      return;
+  function advanceWithoutMotion() {
+    const index = state.landed + 1;
+    state.elapsed = finishTime(index);
+    showLanding(index);
+    if (index === state.target) finishPlayback();
+    draw();
+    if (state.phase === 'playing') timer = setTimeout(advanceWithoutMotion, landingHold);
+  }
+
+  function startPlayback(mode) {
+    if (!state.modulus || state.phase === 'playing' || state.phase === 'done') return;
+    const fromStart = state.phase === 'line';
+    // A click after a completed manual step starts the next roll immediately.
+    if (state.landed && (state.phase === 'ready' || mode === 'step')) {
+      state.elapsed = Math.max(state.elapsed, startHold + state.landed * state.interval);
     }
-    if (state.phase !== 'paused') {
-      state.elapsed = 0;
-      delete demo.dataset.period;
-      setPhase('playing');
-      showLanding(0);
-    } else {
-      setPhase('playing');
-    }
+    state.mode = mode;
+    state.target = mode === 'step' ? state.landed + 1 : state.landings.length - 1;
+    setPhase('playing');
+    if (fromStart) showLanding(0);
     if (reduceMotion.matches) {
-      state.elapsed = timeline().duration;
-      setPhase('done');
-      showLanding(state.landings.length - 1);
-      draw();
+      advanceWithoutMotion();
       return;
     }
     draw();
     previousTime = undefined;
     frame = requestAnimationFrame(animate);
+  }
+
+  add.addEventListener('click', () => startPlayback('step'));
+  find.addEventListener('click', () => {
+    if (state.phase === 'playing' && state.mode === 'period') {
+      cancelPlayback();
+      setPhase('paused');
+    } else {
+      startPlayback('period');
+    }
   });
   stepInput.addEventListener('change', showLine);
   modulusInput.addEventListener('change', showLine);
