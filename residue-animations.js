@@ -88,6 +88,7 @@ function canvasDrawing(ctx) {
 function setupResidueDemo(demoId, prefix, operation) {
   const multiply = operation !== 'addition';
   const power = operation === 'power';
+  const twin = operation === 'multiply';
   const demo = document.getElementById(demoId);
   const control = (name) => demo.querySelector(`#${prefix}-${name}`);
   const stepInput = control('increment');
@@ -113,6 +114,8 @@ function setupResidueDemo(demoId, prefix, operation) {
   const startHold = 430;
   const chordDuration = 220;
   const landingHold = 700;
+  const remainderHold = 450;
+  const transferDuration = 580;
   const ease = (x) => x * x * (3 - 2 * x);
   let state;
   let frame = 0;
@@ -146,7 +149,8 @@ function setupResidueDemo(demoId, prefix, operation) {
     const shown = Number(difference - skipped);
     const rollDuration = Math.max(940, Math.ceil(Math.max(shown, Math.abs(to - from)) / modulus * 720));
     const offset = previousJump ? previousJump.offset + previousJump.to - from : 0;
-    jumps.push({ from, to, offset, startTime, finishTime: startTime + rollDuration + chordDuration, rollDuration, number, next, skipped, shown });
+    const finishTime = startTime + rollDuration + chordDuration + (twin ? remainderHold + transferDuration : 0);
+    jumps.push({ from, to, offset, startTime, finishTime, rollDuration, number, next, skipped, shown });
     landings.push(next);
   }
 
@@ -176,12 +180,14 @@ function setupResidueDemo(demoId, prefix, operation) {
   function timeline() {
     const { elapsed, jumps } = state;
     const index = Math.max(0, jumps.findLastIndex(({ startTime }) => elapsed >= startTime));
-    const { from, to, offset, rollDuration, startTime } = jumps[index];
+    const { from, to, offset, rollDuration, startTime, finishTime } = jumps[index];
     const part = Math.max(0, elapsed - startTime);
     const advance = ease(Math.min(1, part / rollDuration));
     const distance = from + (to - from) * advance;
     const connection = Math.max(0, Math.min(1, (part - rollDuration) / chordDuration));
-    return { index, distance, connection, from, to, offset, advance, arrived: part >= rollDuration };
+    const reading = twin && part >= rollDuration + chordDuration;
+    const transfer = reading ? Math.max(0, Math.min(1, (elapsed - finishTime + transferDuration) / transferDuration)) : 0;
+    return { index, distance, connection, from, to, offset, advance, arrived: part >= rollDuration, reading, transfer, landed: elapsed >= finishTime };
   }
 
   function drawOverview(width, y, currentJump = null) {
@@ -236,7 +242,9 @@ function setupResidueDemo(demoId, prefix, operation) {
     const { step, modulus, landings, repeatIndex, firstRepeat, end, phase } = state;
     const motion = timeline();
     let { distance, from, to } = motion;
-    const { index, connection, offset, advance, arrived } = motion;
+    const { index, connection, offset, advance, arrived, transfer } = motion;
+    const reading = motion.reading && !full;
+    const residue = to % modulus;
     const y = height - 63;
     const radius = Math.min(Math.max(Math.min(48, width * .13), modulus * 6.7), width * .21, (y - 72) / 2);
     // One full turn travels exactly modulus divisions along the magnified line.
@@ -248,6 +256,7 @@ function setupResidueDemo(demoId, prefix, operation) {
     let scaleStart = 0;
     let scaleEnd = end;
     let tickValue = (tick) => tick;
+    let scaleOpacity = 1;
     if (full) {
       const jump = state.jumps[index];
       const travel = advance * jump.shown;
@@ -264,6 +273,14 @@ function setupResidueDemo(demoId, prefix, operation) {
       tickValue = (tick) => base + BigInt(tick);
     } else if (multiply) {
       scaleEnd = Math.max(to + 2, Math.ceil((camera + width - origin) / unit) + 1);
+      if (reading && residue !== to) {
+        // Relabel by a multiple of the modulus at the halfway point, without moving the wheel.
+        scaleOpacity = Math.abs(1 - transfer * 2);
+        if (transfer >= .5) {
+          scaleStart = to - residue;
+          tickValue = (tick) => tick - scaleStart;
+        }
+      }
     }
     const onLine = (number) => point(origin + number * unit - camera, y);
     const center = point(onLine(distance).x, y - radius);
@@ -287,7 +304,11 @@ function setupResidueDemo(demoId, prefix, operation) {
         : `${from} × ${step % modulus} = ${to}`;
       write(operation, point(width / 2, 41), theme.teal, 16, true);
       if (full && jump.skipped) write('Полные обороты пропущены', point(width / 2, 60), theme.ink, 11);
-      if (power && connection === 1) {
+      if (reading) {
+        const note = transfer === 1 ? `Следующий шаг с ${residue}`
+          : to === residue ? `Остаток — ${residue}` : `${to} ≡ ${residue} (mod ${modulus})`;
+        write(note, point(width / 2, 60), theme.teal, 12, true);
+      } else if (power && connection === 1) {
         write(`Остаток ${exponentLabel(step, index + 1)} — ${to % modulus}`, point(width / 2, 60), theme.teal, 12, true);
       } else if (!full && step !== step % modulus) {
         write(`${step} ≡ ${step % modulus} (mod ${modulus})`, point(width / 2, 60), theme.ink, 11);
@@ -306,25 +327,27 @@ function setupResidueDemo(demoId, prefix, operation) {
     for (let number = first; number <= last; number++) {
       const at = onLine(number);
       const highlighted = number === from || number === to;
-      if (multiply) ctx.globalAlpha = Math.min(1, Math.max(0, Math.min(at.x, width - at.x) / 22));
+      if (multiply) ctx.globalAlpha = scaleOpacity * Math.min(1, Math.max(0, Math.min(at.x, width - at.x) / 22));
       stroke([point(at.x, y - 3), point(at.x, y + 6)], theme.gold, 1.1);
       const tick = tickValue(number);
       const label = full ? shortNumber(tick) : tick;
       const spacing = Math.max(1, Math.ceil((String(label).length * 7 + 6) / unit));
       const canLabel = highlighted || (!full && !multiply) || remainderOf(tick, spacing) === 0;
       const inset = multiply ? Math.max(13, String(label).length * 4) : 13;
-      if (canLabel && at.x >= inset && at.x <= width - inset) write(label, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
+      if (canLabel && !(reading && number === to && transfer >= .5) && at.x >= inset && at.x <= width - inset) {
+        write(label, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
+      }
     }
     ctx.globalAlpha = 1;
 
-    if (multiply) {
+    if (multiply && !reading) {
       const visibleEnd = onLine(to).x;
       const visibleStart = onLine(from).x;
       if (from !== to && Math.max(visibleStart, visibleEnd) >= 0 && Math.min(visibleStart, visibleEnd) <= width) {
         drawJump(point(Math.max(-42, Math.min(width + 42, visibleStart)), y + 28),
           point(Math.max(-42, Math.min(width + 42, visibleEnd)), y + 28), theme.teal, 1);
       }
-    } else {
+    } else if (!multiply) {
       for (let start = Math.floor(first / step) * step; start <= last && start + step <= end; start += step) {
         ctx.globalAlpha = start === from ? 1 : .25;
         drawJump(point(onLine(start).x, y + 28), point(onLine(start + step).x, y + 28), theme.teal, 1);
@@ -356,9 +379,21 @@ function setupResidueDemo(demoId, prefix, operation) {
 
     const currentContact = arrived ? to : from;
     const previousContact = arrived ? from : multiply ? undefined : landings[index - 1];
-    if (previousContact !== undefined && Math.abs(onLine(previousContact).x - width / 2) <= width / 2) dot(onLine(previousContact), 3.2, theme.teal);
+    if (!reading && previousContact !== undefined && Math.abs(onLine(previousContact).x - width / 2) <= width / 2) dot(onLine(previousContact), 3.2, theme.teal);
     if (onTick && currentContact === nearestTick) dot(onLine(currentContact), 4.4, theme.teal);
     if (phase === 'done') dot(onLine(to), 5.4, theme.teal);
+    if (reading) {
+      const contact = onLine(to);
+      const rimLabel = onRim(residue, -13);
+      dot(rimLabel, 9.8, theme.teal, '#b98139');
+      write(residue, rimLabel, theme.paper, 11, true);
+      // The result passes from the rim to its axis label at the shared point of contact.
+      if (transfer > 0) {
+        const label = point(contact.x, rimLabel.y + (29 * ease(transfer)));
+        dot(label, 9.8, theme.teal);
+        write(residue, label, theme.paper, 11, true);
+      }
+    }
   }
 
   function draw() {
@@ -374,7 +409,7 @@ function setupResidueDemo(demoId, prefix, operation) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    if (operation === 'multiply' && state.modulus) {
+    if (twin && state.modulus) {
       const stacked = matchMedia('(max-width: 680px)').matches;
       const panelWidth = stacked ? width : width / 2;
       const panelHeight = stacked ? height / 2 : height;
@@ -542,8 +577,8 @@ function setupResidueDemo(demoId, prefix, operation) {
     const duration = state.jumps[state.target - 1].finishTime;
     state.elapsed = Math.min(duration, state.elapsed + (previousTime === undefined ? 0 : Math.min(45, time - previousTime)));
     previousTime = time;
-    const { index, connection } = timeline();
-    if (connection === 1 && index + 1 > state.landed) showLanding(index + 1);
+    const { index, landed } = timeline();
+    if (landed && index + 1 > state.landed) showLanding(index + 1);
     if (state.elapsed === duration) finishPlayback();
     draw();
     if (state.phase === 'playing') frame = requestAnimationFrame(animate);
