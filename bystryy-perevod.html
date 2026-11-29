@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Правило быстрого перевода — Числа и системы счисления</title>
+<style>
+:root{--accent:#2563eb;--link:#1647a8;--ink:#1f2430;--muted:#515c6e;--line:#d6e4fb;--bg:#f7f8fa;--paper:#fff;--example:#f0f6ff;--sand:#fcf8ee;--sand-line:#ead4a7;--mint:#e2f1e8;--mint-line:#91bba1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main,.chapter-menu{width:min(100%,56rem);margin-inline:auto;padding-inline:1rem}
+main{padding-block:1.4rem 3rem}
+.top{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line)}
+.chapter-menu summary{display:flex;justify-content:space-between;align-items:center;gap:.55rem;min-height:3rem;padding:.35rem 0;list-style:none;font-size:.95rem}
+.chapter-menu summary::-webkit-details-marker{display:none}
+.chapter-menu summary::before{content:"";width:.45em;height:.45em;border-inline-end:2px solid;border-bottom:2px solid;transform:rotate(-45deg);flex:none}
+.chapter-menu[open] summary::before{transform:rotate(45deg)}
+.chapter-menu summary small{margin-inline-start:auto;color:var(--muted);font-weight:500;text-align:end}
+.chapter-menu nav,.pager{display:flex;flex-wrap:wrap;gap:.25rem .8rem;padding-block:.55rem}
+.chapter-menu nav a,.pager a{padding:.25rem .4rem}
+.chapter-menu nav{max-height:60vh;max-height:60svh;overflow:auto;overscroll-behavior:contain}
+.chapter-menu nav a{border-radius:.45rem;color:var(--muted);text-decoration:none;font-size:.9rem}
+.chapter-menu nav a:hover{background:var(--example);color:var(--link)}
+.chapter-menu nav a[aria-current]{background:var(--accent);color:var(--paper)}
+a{color:var(--link);text-underline-offset:.16em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3{line-height:1.25}
+h1{margin:0 0 .45rem;font-size:clamp(1.7rem,5.4vw,2.15rem)}
+h2{margin:1.7rem 0 .55rem;padding-inline-start:.55rem;border-inline-start:4px solid var(--accent);font-size:1.3rem}
+h3{margin:0 0 .35rem;font-size:1.05rem}
+p{margin:.55em 0}
+.lead{color:var(--muted);font-size:1.06rem}
+.formula{font:clamp(1.1rem,4vw,1.45rem)/1.45 Cambria,"Times New Roman",serif;text-align:center;overflow-wrap:normal}
+.formula span,.number{white-space:nowrap}
+.formula sub,.formula sup,.number sub{line-height:0}
+.card,.diagram,.demo{margin:.75rem 0;padding:clamp(.7rem,3vw,1.1rem);border:1px solid var(--line);border-radius:.85rem;background:var(--example)}
+.card p:first-child,.diagram p:first-child{margin-top:0}
+.card p:last-child,.diagram figcaption:last-child,.demo p:last-child{margin-bottom:0}
+.diagram,.demo{background:var(--sand);border-color:var(--sand-line)}
+figcaption,.hint,.source-note{margin-top:.7rem;color:var(--muted);font-size:.92rem}
+figcaption{text-align:center}
+.mapping{display:grid;grid-template-columns:repeat(var(--groups),minmax(0,1fr));gap:clamp(.32rem,2vw,.65rem);max-width:28rem;margin:.6rem auto}
+.mapping-unit{min-width:0;display:grid;justify-items:center;gap:.2rem;text-align:center}
+.block,.digit{display:inline-grid;grid-auto-flow:column;align-items:center;min-height:2.55rem;padding:.2rem .34rem;border:1px solid #b3caed;border-radius:.55rem;background:#e9f1fe;font:700 clamp(1.05rem,4.7vw,1.4rem)/1.1 ui-monospace,monospace;color:#193c76}
+.block b{display:grid;place-items:center;min-width:1.1ch;padding:.26em .27em}
+.block b+b{border-inline-start:1px solid #b3caed}
+.block .pad,.track .pad{color:#5e6676;background:#fff;border:1px dashed #7e8797;border-radius:.25rem}
+.digit{min-width:2.55rem;justify-content:center;border-color:var(--mint-line);background:var(--mint);color:#204e3b}
+.map-arrow{color:#526379;font-size:1.25rem;line-height:1}
+.map-label{color:var(--muted);font-size:.81rem}
+.right-edge{margin:.25rem 0;text-align:right;color:var(--muted);font-size:.92rem}
+.diagram-body{max-width:19rem;margin-inline:auto;padding-inline-end:.25rem;border-inline-end:2px solid #596780}
+.block-weights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;max-width:30rem;margin:.5rem auto 0;text-align:center}
+.weight-block{padding:.5rem .25rem;border:1px solid #b3caed;border-radius:.55rem;background:var(--paper)}
+.weight-block b,.weight-block small{display:block}
+.weight-block .formula{display:block;margin:.25rem 0}
+.rule{background:var(--mint);border-color:var(--mint-line)}
+.range-test{margin:.65rem 0;padding-inline-start:1.3rem}
+.range-test li+li{margin-top:.25rem}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.22rem;max-width:24rem;margin:.36rem auto .75rem;padding-inline-end:.27rem;border-inline-end:2px solid #596780}
+.track-label{max-width:24rem;margin:.45rem auto .2rem}
+.track .slot,.track .stripe{grid-row:1;min-width:0}
+.track .stripe{min-height:2.35rem;border:1px solid #9eb9ec;border-radius:.42rem;background:#e9f1fe}
+.track .stripe.alt{border-color:#b7a1da;background:#f0eaff}
+.track .slot{z-index:0;display:grid;place-items:center;align-self:center;width:100%;min-height:1.65rem;font:700 clamp(1rem,5vw,1.28rem)/1 ui-monospace,monospace}
+.track .block-label{display:grid;justify-items:center;gap:.12rem}
+.track .block-label.source{grid-row:1}
+.track .block-label.result{grid-row:2}
+.track .block-label strong{padding:.22rem .5rem;border-radius:.4rem;font:700 clamp(1rem,4vw,1.22rem)/1.15 ui-monospace,monospace;white-space:nowrap}
+.track .source strong{border:1px solid #9eb9ec;background:#e9f1fe;color:#193c76}
+.track .source.alt strong{border-color:#b7a1da;background:#f0eaff;color:#422b70}
+.track .result strong{border:1px solid var(--mint-line);background:var(--mint);color:#204e3b}
+.track .block-label .map-arrow{font-size:1rem}
+.track.with-source .slot,.track.with-source .stripe{grid-row:2}
+.regroup-stage{padding-block:.25rem}
+.regroup-stage + .regroup-stage{border-top:1px solid var(--sand-line)}
+.conversion-form{display:flex;flex-wrap:wrap;gap:.5rem .8rem}
+.conversion-form label{display:grid;gap:.2rem;align-content:start;font-weight:650}
+.conversion-form input,.conversion-form select{width:100%;min-height:2.55rem;padding:.35rem .5rem;border:1px solid #a8b9d3;border-radius:.5rem;background:var(--paper);color:var(--ink);font:inherit}
+.conversion-form input{width:calc(12ch + 1.1rem);font-family:ui-monospace,monospace}
+.conversion-form input[aria-invalid=true]{border-color:#a73326}
+.conversion-result .formula,.conversion-stage .conversion-intermediate{overflow-wrap:anywhere}
+.conversion-feedback{min-height:1.6em}
+.conversion-feedback.error{color:#a73326}
+.conversion-pairs{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.conversion-pairs .block b{min-width:0;padding:.22em .23em}
+.conversion-stage{margin-top:.75rem;padding:.65rem 0;border-top:1px solid var(--sand-line)}
+.conversion-stage p{margin:0 0 .5rem}
+.conversion-stage .hint{margin:.5rem 0 0}
+.details{margin:.55rem 0;padding:.45rem .7rem;border:1px solid var(--sand-line);border-radius:.65rem;background:var(--sand)}
+summary{cursor:pointer;color:var(--link);font-weight:650}
+.pager{justify-content:space-between;margin-top:1.5rem;border-top:1px solid var(--line)}
+.source-note ul{margin:.45rem 0;padding-inline-start:1.25rem}
+.source-note li+li{margin-top:.45rem}
+@media(max-width:430px){.map-label{font-size:.75rem}.pager{display:grid}}
+@media print{.top,.pager{display:none}.card,.diagram,.demo{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <details class="chapter-menu">
+    <summary><span>Главы учебника</span><small>Глава 13</small></summary>
+    <nav class="menu" aria-label="Главы учебника">
+      <a href="index.html">Оглавление</a>
+      <a href="01-chto-takoe-chislo.html">1. Что такое число</a>
+      <a href="02-razryady.html">2. Термины</a>
+      <a href="03-sravnenie.html">3. Сравнение чисел</a>
+      <a href="03-osnovaniya.html">4. Разные основания</a>
+      <a href="04-razvernutaya-zapis.html">5. Перевод в десятичную систему счисления</a>
+      <a href="05-perevod-iz-desyatichnoy.html">6. Из десятичной</a>
+      <a href="06a-perevod-mezhdu-sistemami.html">7. Перевод между системами</a>
+      <a href="07-slozhenie-i-vychitanie.html">8. Сложение</a>
+      <a href="08-vychitanie.html">9. Вычитание</a>
+      <a href="spravka-pismennyy-schet.html">9А. Как записывают сложение и вычитание</a>
+      <a href="umnozhenie-v-pozitsionnoy-sisteme.html">10. Умножение</a>
+      <a href="umnozhenie-vruchnuyu.html">10А. Ручные способы умножения</a>
+      <a href="delenie-v-pozitsionnoy-sisteme.html">11. Деление</a>
+      <a href="delenie-vruchnuyu.html">11А. Ручные способы деления</a>
+      <a href="proverka-2.html">Проверочная работа 2</a>
+      <a href="08-svoystva-chisel.html">12. Разрядность и диапазоны</a>
+      <a href="bystryy-perevod.html" aria-current="page">13. Правило быстрого перевода</a>
+      <a href="09a-kratnost-i-ostatki.html">14. Кратность и остатки</a>
+      <a href="proverka-4.html">Проверочная работа 3</a>
+      <a href="09-alternativnye-alfavity.html">15. Альтернативные алфавиты</a>
+      <a href="10-numeratsiya-slov.html">16. Сравнение и нумерация слов</a>
+      <a href="13-smeshannoe-osnovanie.html">17. Числа со смешанным основанием</a>
+      <a href="14-slova-nomera-sdvigi.html">18. Слова, номера и сдвиги</a>
+      <a href="15-smeshannoe-osnovanie-na-praktike.html">19. Часы и пиксели</a>
+      <a href="proverka-3.html">Проверочная работа 4</a>
+      <a href="11-itogi.html">Памятка</a>
+    </nav>
+  </details>
+</header>
+<main>
+<h1>13. Правило быстрого перевода</h1>
+<p class="lead">Как записать <span class="number">102<sub>3</sub></span> в основании 9? Так как 9 = 3², достаточно объединить троичные цифры в пары. Значение числа при этом сохраняется. Разберём правило на неотрицательных целых числах.</p>
+
+<section aria-labelledby="to-larger">
+  <h2 id="to-larger">Один разряд вместо двух</h2>
+  <p>В двух троичных разрядах помещаются записи от <span class="number">00<sub>3</sub></span> до <span class="number">22<sub>3</sub></span>. Они дают ровно девять значений, от 0 до 8. Каждое такое значение можно записать одной цифрой в основании 9.</p>
+  <p>Разбиваем <span class="number">102<sub>3</sub></span> на пары <strong>справа налево</strong>. Справа остаётся полная пара 02. К одиночной 1 слева дописываем ноль и получаем 01. Значение каждой пары считаем по её весам 3 и 1.</p>
+  <figure class="diagram">
+    <div class="diagram-body">
+      <p class="right-edge">← Собираем пары от правого края</p>
+      <div class="mapping" style="--groups:2">
+        <div class="mapping-unit">
+          <span class="block"><b class="pad" aria-label="добавленный ноль">0</b><b>1</b></span>
+          <span class="map-label">0 · 3 + 1</span><span class="map-arrow" aria-hidden="true">↓</span><strong class="digit">1</strong>
+        </div>
+        <div class="mapping-unit">
+          <span class="block"><b>0</b><b>2</b></span>
+          <span class="map-label">0 · 3 + 2</span><span class="map-arrow" aria-hidden="true">↓</span><strong class="digit">2</strong>
+        </div>
+      </div>
+    </div>
+    <figcaption>Пунктиром отмечен дописанный ноль. Цифры результата читаем слева направо.</figcaption>
+  </figure>
+  <p class="formula">102<sub>3</sub> = 12<sub>9</sub></p>
+</section>
+
+<section aria-labelledby="explain">
+  <h2 id="explain">Почему работают пары</h2>
+  <p>В правой паре веса 3 и 1. В левой каждый вес в 9 раз больше. Если вынести 9 за скобку, в левой паре снова останутся веса 3 и 1.</p>
+  <div class="card">
+    <div class="block-weights" role="group" aria-label="Разложение пары по её весам">
+      <div class="weight-block">
+        <b>Левая пара 01</b>
+        <small>Веса после добавления нуля 27 и 9</small>
+        <span class="formula">(0 · 3 + 1) · <strong>9</strong></span>
+      </div>
+      <div class="weight-block">
+        <b>Правая пара 02</b>
+        <small>Веса в исходной записи 3 и 1</small>
+        <span class="formula">(0 · 3 + 2) · <strong>1</strong></span>
+      </div>
+    </div>
+    <p class="formula">102<sub>3</sub> = 1 · 9 + 2 · 1 = 12<sub>9</sub></p>
+    <p>Значения пар 1 и 2 стали цифрами с весами 9 и 1. Здесь левая пара показывает число полных девяток, а правая даёт остаток при делении на 9.</p>
+  </div>
+  <div class="card rule">
+    <h3>Правило группировки</h3>
+    <p>Пусть <em>b</em> — меньшее основание, а <em>B</em> — большее. Для прямой замены нужны <strong>ровно <em>B</em> блоков одной длины <em>k</em></strong>. Тогда каждому значению от 0 до <em>B</em> − 1 соответствует один блок и одна цифра в новом основании.</p>
+    <p>Из <em>b</em> цифр можно составить <em>b</em><sup><em>k</em></sup> блоков длины <em>k</em>, включая блоки с нулями в начале. Поэтому правило работает при <strong><em>B</em> = <em>b</em><sup><em>k</em></sup></strong>, где <em>k</em> — целое число.</p>
+    <p>Из <em>b</em> в <em>B</em> собираем блоки справа налево и заменяем каждый одной цифрой. Если нужно, дополняем крайний левый блок нулями слева. Из <em>B</em> в <em>b</em> заменяем каждую цифру блоком полной длины.</p>
+  </div>
+  <details class="details">
+    <summary>Почему для группировки нужно <em>B</em> = <em>b</em><sup><em>k</em></sup></summary>
+    <p>Проверим, можно ли напрямую сгруппировать двоичные цифры для перевода в основание 10. Нужно покрыть ровно десять значений от 0 до 9.</p>
+    <ul class="range-test">
+      <li><strong>Три бита</strong> дают 8 значений, от 0 до 7. Для цифр 8 и 9 блоков не хватает.</li>
+      <li><strong>Четыре бита</strong> дают 16 значений, от 0 до 15. Для блоков со значениями от 10 до 15 нет отдельных десятичных цифр.</li>
+    </ul>
+    <p>Длина блока должна быть целым числом. При увеличении длины число комбинаций растёт, поэтому подходящей длины для перехода из 2 в 10 нет.</p>
+    <p>Когда <span class="number"><em>B</em> = <em>b</em><sup><em>k</em></sup></span>, значения блоков идут от 0 до <span class="number"><em>b</em><sup><em>k</em></sup> − 1 = <em>B</em> − 1</span>. Посмотрим, почему при замене блоков сохраняется значение всего числа.</p>
+    <p>Внутри блока веса равны <span class="number">1, <em>b</em>, …, <em>b</em><sup><em>k</em>−1</sup></span>, если считать справа налево.</p>
+    <p>Пронумеруем блоки справа налево с нуля. У блока с номером <em>j</em> выносим за скобку его младший вес <span class="number"><em>b</em><sup><em>kj</em></sup> = (<em>b</em><sup><em>k</em></sup>)<sup><em>j</em></sup> = <em>B</em><sup><em>j</em></sup></span>. В скобках остаётся значение блока <em>d</em><sub><em>j</em></sub>. Получается развёрнутая запись в основании <em>B</em>.</p>
+    <p class="formula"><em>x</em> = <em>d</em><sub><em>m</em></sub><em>B</em><sup><em>m</em></sup> + … + <em>d</em><sub>1</sub><em>B</em> + <em>d</em><sub>0</sub></p>
+  </details>
+</section>
+
+<section aria-labelledby="to-smaller">
+  <h2 id="to-smaller">Разворачиваем каждую цифру</h2>
+  <p>Переведём <span class="number">305<sub>8</sub></span> в двоичную систему. Так как 8 = 2³, каждой восьмеричной цифре отводим три двоичных разряда с весами 4, 2 и 1.</p>
+  <figure class="diagram">
+    <div class="mapping" style="--groups:3">
+      <div class="mapping-unit"><strong class="digit">3</strong><span class="map-arrow" aria-hidden="true">↓</span><span class="block"><b class="pad" aria-label="ведущий ноль всей записи">0</b><b>1</b><b>1</b></span><span class="map-label">0 · 4 + 2 + 1</span></div>
+      <div class="mapping-unit"><strong class="digit">0</strong><span class="map-arrow" aria-hidden="true">↓</span><span class="block"><b>0</b><b>0</b><b>0</b></span><span class="map-label">Три нуля</span></div>
+      <div class="mapping-unit"><strong class="digit">5</strong><span class="map-arrow" aria-hidden="true">↓</span><span class="block"><b>1</b><b>0</b><b>1</b></span><span class="map-label">4 + 0 · 2 + 1</span></div>
+    </div>
+    <figcaption>Соединяем три блока слева направо. Убираем только самый первый ноль.</figcaption>
+  </figure>
+  <p class="formula">305<sub>8</sub> = 11000101<sub>2</sub></p>
+  <p>Средний блок 000 сохраняем целиком. Он удерживает три позиции между старшим и младшим блоками. Если вся запись состоит из нулей, оставляем один ноль.</p>
+</section>
+
+<section aria-labelledby="common-base">
+  <h2 id="common-base">Перевод через общее основание</h2>
+  <p>Восьмёрка и шестнадцать — степени двойки, 8 = 2³ и 16 = 2⁴. Поэтому можно раскрыть восьмеричные цифры тройками, а затем собрать ту же двоичную запись в четвёрки.</p>
+  <div class="demo" id="regroup-example">
+    <h3>Из 57<sub>8</sub> в шестнадцатеричную систему</h3>
+    <div class="regroup-stage">
+      <p class="track-label"><strong>Две восьмеричные цифры раскрываем в тройки</strong></p>
+      <div class="track with-source" role="img" aria-label="Восьмеричная цифра 5 раскрывается в двоичный блок 101. Восьмеричная цифра 7 раскрывается в блок 111">
+        <span class="block-label source" style="grid-column:3/6"><strong>5</strong><span class="map-arrow" aria-hidden="true">↓</span></span>
+        <span class="block-label source alt" style="grid-column:6/9"><strong>7</strong><span class="map-arrow" aria-hidden="true">↓</span></span>
+        <span class="stripe" style="grid-column:3/6"></span><span class="stripe alt" style="grid-column:6/9"></span>
+        <span class="slot" style="grid-column:3">1</span><span class="slot" style="grid-column:4">0</span><span class="slot" style="grid-column:5">1</span>
+        <span class="slot" style="grid-column:6">1</span><span class="slot" style="grid-column:7">1</span><span class="slot" style="grid-column:8">1</span>
+      </div>
+      <p class="hint">Вертикальная черта отмечает правый край записи.</p>
+    </div>
+    <div class="regroup-stage">
+      <p class="track-label"><strong>От того же края отсчитываем по четыре цифры</strong></p>
+      <div class="track" role="img"
+           aria-label="Блок 0010 даёт шестнадцатеричную цифру 2. Блок 1111 даёт значение 15, которому соответствует шестнадцатеричная цифра F">
+        <span class="stripe" style="grid-column:1/5"></span><span class="stripe alt" style="grid-column:5/9"></span>
+        <span class="slot pad" style="grid-column:1">0</span><span class="slot pad" style="grid-column:2">0</span>
+        <span class="slot" style="grid-column:3">1</span><span class="slot" style="grid-column:4">0</span><span class="slot" style="grid-column:5">1</span>
+        <span class="slot" style="grid-column:6">1</span><span class="slot" style="grid-column:7">1</span><span class="slot" style="grid-column:8">1</span>
+        <span class="block-label result" style="grid-column:1/5"><span class="map-arrow" aria-hidden="true">↓</span><strong>2</strong></span>
+        <span class="block-label result" style="grid-column:5/9"><span class="map-arrow" aria-hidden="true">↓</span><strong>15 (F)</strong></span>
+      </div>
+      <p class="hint">Двоичные цифры остались на своих местах. Сменились границы блоков, а слева появились два дополняющих нуля.</p>
+    </div>
+    <div class="regroup-stage">
+      <p>Каждую четвёрку читаем по весам 8, 4, 2 и 1. Первая даёт 2. Вторая даёт 8 + 4 + 2 + 1 = 15, то есть цифру F.</p>
+      <p class="formula">57<sub>8</sub> = 2F<sub>16</sub></p>
+    </div>
+  </div>
+  <p>Так можно переводить между двумя основаниями, если оба являются целыми степенями общего основания. Например, <span class="number">9 = 3²</span> и <span class="number">27 = 3³</span> позволяют переводить через троичную запись.</p>
+  <p>Если подходящего общего основания нет, используем <a href="06a-perevod-mezhdu-sistemami.html">общий способ перевода</a>.</p>
+</section>
+
+<section aria-labelledby="conversion-title">
+  <h2 id="conversion-title">Интерактивный перевод</h2>
+  <div class="demo" id="quick-conversion">
+    <noscript><p>Для выбора оснований и построения схемы включите JavaScript.</p></noscript>
+    <div data-conversion-ui hidden>
+      <div class="conversion-form">
+        <label>Из основания <select id="conversion-from"></select></label>
+        <label>В основание <select id="conversion-to"></select></label>
+        <label>Исходная запись <input id="conversion-digits" type="text" value="132" maxlength="12" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="conversion-input-hint"></label>
+      </div>
+      <p class="hint" id="conversion-input-hint">До 12 цифр. В основаниях больше 10 цифры со значениями от 10 обозначаются латинскими буквами A, B, C и так далее.</p>
+      <div class="conversion-result">
+        <p class="conversion-feedback" role="status"></p>
+        <div data-conversion-steps></div>
+        <p class="formula" data-conversion-answer></p>
+        <p data-conversion-fallback hidden>Для этой пары подойдёт <a href="06a-perevod-mezhdu-sistemami.html">общий способ перевода</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="check">
+  <h2 id="check">Самопроверка</h2>
+  <p>Сначала решите задачу, затем откройте разбор.</p>
+  <details class="details">
+    <summary>Переведите <span class="number">1201<sub>3</sub></span> в основание 9. Нужен ли дополнительный ноль?</summary>
+    <p>Длина уже делится на два. Получаем пары 12 и 01. Они дают 1 · 3 + 2 = 5 и 0 · 3 + 1 = 1. Ответ <strong>51<sub>9</sub></strong>.</p>
+  </details>
+  <details class="details">
+    <summary>При переводе <span class="number">407<sub>8</sub></span> записали <span class="number">1000111<sub>2</sub></span>. Как исправить результат?</summary>
+    <p>Цифра 0 занимает три двоичных разряда. Заменяем 4, 0 и 7 на блоки 100, 000 и 111. Ответ <strong>100000111<sub>2</sub></strong>.</p>
+  </details>
+  <details class="details">
+    <summary>Переведите <span class="number">23<sub>8</sub></span> в основание 16 через двоичную запись</summary>
+    <p>Две тройки 010 и 011 дают двоичную запись 10011. Группируем справа по четыре и получаем 0001 и 0011. Ответ <strong>13<sub>16</sub></strong>.</p>
+  </details>
+  <details class="details">
+    <summary>Где хватит одной группировки — при переводе из 2 в 16, из 3 в 12 или из 8 в 16?</summary>
+    <p>Из 2 в 16 переводим сразу, потому что 16 = 2⁴. Из 8 в 16 сначала переходим к основанию 2. Для перевода из 3 в 12 используем общий способ, потому что 12 кратно 3, но целой степенью 3 не является.</p>
+  </details>
+</section>
+
+<details class="details source-note">
+  <summary>Методические источники</summary>
+  <ul>
+    <li>Евгений Джобс, «Системы счисления. Свойства чисел и арифметика», с. 12 и 15. Развёрнутая запись объясняет новое основание, а таблица двоичных троек позволяет переводить в обе стороны.</li>
+    <li>Менезес, ван Оршот и Ванстоун формулируют общий переход через сумму внутри блока и учитывают разную длину старшего блока. <a href="https://cacr.uwaterloo.ca/hac/about/chap14.pdf#page=4">Handbook of Applied Cryptography, факт 14.5</a>.</li>
+    <li>Мартин Дюрст разбирает переход между степенями общего основания. Дуглас Джонс показывает такой перевод через основание 3. <a href="https://www.sw.it.aoyama.ac.jp/2026/Math1/lecture2.html">Aoyama Gakuin University</a> · <a href="https://homepage.cs.uiowa.edu/~dwjones/ternary/hept.shtml">University of Iowa</a>.</li>
+    <li>В NUS группировка, дополнение нулями и замена блоков показаны отдельными строками. На слайдах Tsung-Che Chiang из NTNU стрелки связывают блоки с отдельными цифрами. На схеме восьмеричного и шестнадцатеричного перевода скобки по обе стороны двоичной строки показывают, как меняются границы. <a href="https://www.comp.nus.edu.sg/~adi-yoga/CS2100/notes/ch03c.html">National University of Singapore</a> · <a href="https://web.ntnu.edu.tw/~tcchiang/IntroCS/1_Number%20Systems.pdf#page=19">National Taiwan Normal University, слайд 37</a>.</li>
+    <li>В заданиях ASU нужно определить, когда группировка допустима, и проверить её на одном числе при двух размерах блока. <a href="https://math.asu.edu/sites/g/files/litvpz216/files/2024-09/11.Integer_Representation.pdf#page=3">Arizona State University, с. 3–4</a>.</li>
+  </ul>
+</details>
+
+<nav class="pager" aria-label="Предыдущая и следующая страницы">
+  <a href="08-svoystva-chisel.html">← 12. Разрядность и диапазоны</a>
+  <a href="09a-kratnost-i-ostatki.html">14. Кратность и остатки →</a>
+</nav>
+</main>
+<script>
+(() => {
+  const widget = document.getElementById('quick-conversion');
+  const from = document.getElementById('conversion-from');
+  const to = document.getElementById('conversion-to');
+  const input = document.getElementById('conversion-digits');
+  const feedback = widget.querySelector('.conversion-feedback');
+  const stages = widget.querySelector('[data-conversion-steps]');
+  const answer = widget.querySelector('[data-conversion-answer]');
+  const fallback = widget.querySelector('[data-conversion-fallback]');
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const selectableBases = [2, 3, 4, 5, 8, 9, 16, 25, 27];
+  for (const base of selectableBases) {
+    from.add(new Option(base, base));
+    to.add(new Option(base, base));
+  }
+  from.value = '4';
+  to.value = '8';
+
+  function powerLength(base, value) {
+    let exponent = 0;
+    while (value > 1 && value % base === 0) {
+      value /= base;
+      exponent += 1;
+    }
+    return value === 1 ? exponent : 0;
+  }
+
+  function commonBase(source, target) {
+    for (let base = Math.min(source, target) - 1; base >= 2; base -= 1) {
+      if (powerLength(base, source) && powerLength(base, target)) return base;
+    }
+    return 0;
+  }
+
+  function powerEquality(value, base, exponent) {
+    return '<span class="number">' + value + ' = ' + base + '<sup>' + exponent + '</sup></span>';
+  }
+
+  function expand(digits, base, length) {
+    return Array.from(digits, (digit) => ({
+      digit,
+      block: alphabet.indexOf(digit).toString(base).toUpperCase().padStart(length, '0'),
+    }));
+  }
+
+  function group(digits, base, length) {
+    const padding = (length - digits.length % length) % length;
+    const padded = '0'.repeat(padding) + digits;
+    const pairs = [];
+    for (let start = 0; start < padded.length; start += length) {
+      const block = padded.slice(start, start + length);
+      pairs.push({ digit: alphabet[parseInt(block, base)], block, padding: start === 0 ? padding : 0 });
+    }
+    return pairs;
+  }
+
+  function renderStage(title, pairs, expanding) {
+    const stage = document.createElement('div');
+    stage.className = 'conversion-stage';
+    const tiles = pairs.map(({digit, block, padding}) => {
+      const cells = Array.from(block, (char, index) =>
+        index < padding ? '<b class="pad">' + char + '</b>' : '<b>' + char + '</b>').join('');
+      const blockTile = '<span class="block">' + cells + '</span>';
+      const value = alphabet.indexOf(digit);
+      const resultText = !expanding && value >= 10 ? value + ' (' + digit + ')' : digit;
+      const digitTile = '<strong class="digit">' + resultText + '</strong>';
+      const top = expanding ? digitTile : blockTile;
+      const bottom = expanding ? blockTile : digitTile;
+      const label = expanding ? 'Цифра ' + digit + ' заменяется блоком ' + block : 'Блок ' + block + ' даёт ' + resultText;
+      return '<div class="mapping-unit" role="img" aria-label="' + label + '">' + top + '<span class="map-arrow" aria-hidden="true">↓</span>' + bottom + '</div>';
+    }).join('');
+    const paddingNote = pairs[0].padding ? '<p class="hint">Пунктиром отмечены нули, добавленные слева.</p>' : '';
+    stage.innerHTML = '<p><strong>' + title + '</strong></p><div class="conversion-pairs">' + tiles + '</div>' + paddingNote;
+    stages.append(stage);
+    return stage;
+  }
+
+  function renderConversion() {
+    const source = Number(from.value);
+    const target = Number(to.value);
+    const digits = input.value.trim().replace(/[a-z]/g, (letter) => letter.toUpperCase());
+    const allowedDigits = alphabet.slice(0, source);
+    const invalid = Array.from(digits).find((digit) => !allowedDigits.includes(digit));
+    const tooLong = digits.length > input.maxLength;
+    input.setAttribute('aria-invalid', Boolean(invalid || tooLong));
+    feedback.classList.toggle('error', Boolean(invalid || tooLong));
+    stages.replaceChildren();
+    answer.textContent = '';
+    fallback.hidden = true;
+    if (!digits || invalid || tooLong) {
+      if (invalid) {
+        feedback.textContent = 'Знак «' + invalid + '» не входит в алфавит основания ' + source + '.';
+      } else {
+        feedback.textContent = tooLong ? 'Введите до 12 цифр.' : 'Введите исходное число.';
+      }
+      return;
+    }
+
+    const groupLength = powerLength(source, target);
+    const expandLength = powerLength(target, source);
+    let result = digits;
+    if (source === target) {
+      feedback.textContent = 'Основания совпадают. Запись уже в нужной системе.';
+    } else if (groupLength) {
+      feedback.innerHTML = 'Собираем блоки. ' + powerEquality(target, source, groupLength) + '.';
+      const pairs = group(digits, source, groupLength);
+      renderStage('Справа налево выделяем блоки по ' + groupLength + ' и заменяем каждый блок цифрой', pairs, false);
+      result = pairs.map(({digit}) => digit).join('');
+    } else if (expandLength) {
+      feedback.innerHTML = 'Раскрываем цифры. ' + powerEquality(source, target, expandLength) + '.';
+      const pairs = expand(digits, target, expandLength);
+      renderStage('Заменяем каждую цифру блоком длины ' + expandLength, pairs, true);
+      result = pairs.map(({block}) => block).join('');
+    } else {
+      const base = commonBase(source, target);
+      if (!base) {
+        feedback.textContent = 'Основания ' + source + ' и ' + target + ' не являются целыми степенями одного основания.';
+        fallback.hidden = false;
+        return;
+      }
+      const sourceLength = powerLength(base, source);
+      const targetLength = powerLength(base, target);
+      feedback.innerHTML = 'Переходим через основание ' + base + '. ' + powerEquality(source, base, sourceLength) + ', ' + powerEquality(target, base, targetLength) + '.';
+      const expanded = expand(digits, base, sourceLength);
+      const expandedRow = renderStage('Раскрываем цифры в блоки длины ' + sourceLength + ' в основании ' + base, expanded, true);
+      const intermediate = expanded.map(({block}) => block).join('');
+      expandedRow.insertAdjacentHTML('beforeend', '<p class="hint conversion-intermediate">Соединяем блоки и получаем ' + intermediate + '<sub>' + base + '</sub>.</p>');
+      const regrouped = group(intermediate, base, targetLength);
+      renderStage('В той же записи от правого края собираем новые блоки по ' + targetLength + ' и заменяем каждый блок цифрой', regrouped, false);
+      result = regrouped.map(({digit}) => digit).join('');
+    }
+
+    const normalized = result.replace(/^0+(?=.)/, '');
+    if (normalized !== result) {
+      const note = document.createElement('p');
+      note.textContent = 'Убираем незначащие нули в начале результата.';
+      stages.append(note);
+    }
+    answer.innerHTML = digits + '<sub>' + source + '</sub> = ' + normalized + '<sub>' + target + '</sub>';
+  }
+
+  from.addEventListener('change', renderConversion);
+  to.addEventListener('change', renderConversion);
+  input.addEventListener('input', renderConversion);
+  widget.querySelector('[data-conversion-ui]').hidden = false;
+  renderConversion();
+})();
+</script>
+</body>
+</html>

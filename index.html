@@ -70,23 +70,24 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
       <a href="03-osnovaniya.html">4. Разные основания</a>
       <a href="04-razvernutaya-zapis.html">5. Перевод в десятичную систему счисления</a>
       <a href="05-perevod-iz-desyatichnoy.html">6. Из десятичной</a>
-      <a href="06a-perevod-mezhdu-sistemami.html">6А. Перевод между системами</a>
-      <a href="07-slozhenie-i-vychitanie.html">7. Сложение</a>
-      <a href="08-vychitanie.html">8. Вычитание</a>
-      <a href="umnozhenie-v-pozitsionnoy-sisteme.html">9. Умножение</a>
-      <a href="umnozhenie-vruchnuyu.html">Ручные способы умножения</a>
-      <a href="delenie-v-pozitsionnoy-sisteme.html">9А. Деление</a>
-      <a href="delenie-vruchnuyu.html">Ручные способы деления</a>
-      <a href="spravka-pismennyy-schet.html">Справка. Письменный счёт</a>
+      <a href="06a-perevod-mezhdu-sistemami.html">7. Перевод между системами</a>
+      <a href="07-slozhenie-i-vychitanie.html">8. Сложение</a>
+      <a href="08-vychitanie.html">9. Вычитание</a>
+      <a href="spravka-pismennyy-schet.html">9А. Как записывают сложение и вычитание</a>
+      <a href="umnozhenie-v-pozitsionnoy-sisteme.html">10. Умножение</a>
+      <a href="umnozhenie-vruchnuyu.html">10А. Ручные способы умножения</a>
+      <a href="delenie-v-pozitsionnoy-sisteme.html">11. Деление</a>
+      <a href="delenie-vruchnuyu.html">11А. Ручные способы деления</a>
       <a href="proverka-2.html">Проверочная работа 2</a>
-      <a href="08-svoystva-chisel.html">10. Разрядность и диапазоны</a>
-      <a href="09a-kratnost-i-ostatki.html">11. Кратность и остатки</a>
+      <a href="08-svoystva-chisel.html">12. Разрядность и диапазоны</a>
+      <a href="bystryy-perevod.html">13. Правило быстрого перевода</a>
+      <a href="09a-kratnost-i-ostatki.html">14. Кратность и остатки</a>
       <a href="proverka-4.html">Проверочная работа 3</a>
-      <a href="09-alternativnye-alfavity.html">12. Альтернативные алфавиты</a>
-      <a href="10-numeratsiya-slov.html">13. Сравнение и нумерация слов</a>
-      <a href="13-smeshannoe-osnovanie.html">14. Числа со смешанным основанием</a>
-      <a href="14-slova-nomera-sdvigi.html">15. Слова, номера и сдвиги</a>
-      <a href="15-smeshannoe-osnovanie-na-praktike.html">16. Часы и пиксели</a>
+      <a href="09-alternativnye-alfavity.html">15. Альтернативные алфавиты</a>
+      <a href="10-numeratsiya-slov.html">16. Сравнение и нумерация слов</a>
+      <a href="13-smeshannoe-osnovanie.html">17. Числа со смешанным основанием</a>
+      <a href="14-slova-nomera-sdvigi.html">18. Слова, номера и сдвиги</a>
+      <a href="15-smeshannoe-osnovanie-na-praktike.html">19. Часы и пиксели</a>
       <a href="proverka-3.html">Проверочная работа 4</a>
       <a href="11-itogi.html">Памятка</a>
     </nav>
@@ -94,7 +95,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 </header>
 <main>
   <h1>Числа и системы счисления</h1>
-  <p class="lead">Начните с записи, сравнения и перевода чисел. Затем освойте четыре арифметических действия. В третьем разделе разберите диапазоны, остатки и признаки делимости, а в четвёртом примените разрядную запись к словам, часам и пикселям.</p>
+  <p class="lead">Начните с записи, сравнения и перевода чисел. Затем освойте четыре арифметических действия. В третьем разделе разберите диапазоны, быстрый перевод, остатки и признаки делимости. В четвёртом примените разрядную запись к словам, часам и пикселям.</p>
   <nav class="route-links" aria-label="Части учебника">
     <a href="#records-title">1. Запись и перевод</a>
     <a href="#arithmetic-title">2. Арифметика</a>
@@ -137,13 +138,13 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
         <p>Как построить запись числа в новом основании делением с остатком или подбором цифр по весам.</p>
       </a>
       <a class="toc" href="06a-perevod-mezhdu-sistemami.html">
-        <span class="num">6А</span>
+        <span class="num">7</span>
         <h3>Перевод между системами счисления</h3>
         <p>Как перевести число через десятичную систему и увидеть тот же переход на палочках, перегруппировав их.</p>
       </a>
       <a class="toc-check" href="proverka-1.html">
         <h3>Проверочная работа 1</h3>
-        <p>Самостоятельная работа по главам 1–6А</p>
+        <p>Самостоятельная работа по главам 1–7</p>
       </a>
     </div>
   </section>
@@ -152,36 +153,39 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <h2 id="arithmetic-title">2. Арифметика</h2>
     <div class="grid">
       <a class="toc" href="07-slozhenie-i-vychitanie.html">
-        <span class="num">7</span>
+        <span class="num">8</span>
         <h3>Сложение столбиком</h3>
         <p>Перенос в старший разряд, таблица сложения и работа с числами с запятой.</p>
       </a>
       <a class="toc" href="08-vychitanie.html">
-        <span class="num">8</span>
+        <span class="num">9</span>
         <h3>Вычитание столбиком</h3>
         <p>Заём и размен, вычитание по таблице сложения и через запятую.</p>
       </a>
+      <a class="toc" href="spravka-pismennyy-schet.html">
+        <span class="num">9А</span>
+        <h3>Как записывают сложение и вычитание</h3>
+        <p>Примеры из открытых учебных материалов разных стран.</p>
+      </a>
       <a class="toc" id="multiplication-title" href="umnozhenie-v-pozitsionnoy-sisteme.html">
-        <span class="num">9</span>
+        <span class="num">10</span>
         <h3>Умножение в позиционной системе</h3>
         <p>Таблица умножения, переносы и нули справа. Пошаговый столбик и задачи с проверкой.</p>
       </a>
       <a class="toc" href="umnozhenie-vruchnuyu.html">
+        <span class="num">10А</span>
         <h3>Ручные способы умножения</h3>
         <p>Столбик, решётка, пересекающиеся штрихи и счётные инструменты. Разложения для счёта вручную.</p>
       </a>
       <a class="toc" id="division-title" href="delenie-v-pozitsionnoy-sisteme.html">
-        <span class="num">9А</span>
+        <span class="num">11</span>
         <h3>Деление в позиционной системе</h3>
         <p>Список кратных, цифры частного и остаток. Пошаговый столбик и задачи с проверкой.</p>
       </a>
       <a class="toc" href="delenie-vruchnuyu.html">
+        <span class="num">11А</span>
         <h3>Ручные способы деления</h3>
         <p>Способы выбирать кратные и вести рабочую запись в разных учебных традициях.</p>
-      </a>
-      <a class="toc-check" href="spravka-pismennyy-schet.html">
-        <h3>Как записывают сложение и вычитание</h3>
-        <p>Примеры из открытых учебных материалов разных стран.</p>
       </a>
       <a class="toc-check" href="proverka-2.html">
         <h3>Проверочная работа 2. Арифметика</h3>
@@ -194,13 +198,18 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <h2 id="properties-title">3. Свойства чисел</h2>
     <div class="grid">
       <a class="toc" href="08-svoystva-chisel.html">
-        <span class="num">10</span>
+        <span class="num">12</span>
         <h3>Разрядность и диапазоны</h3>
         <p>Какие числа помещаются в заданное число разрядов и как посчитать целые между двумя границами.</p>
       </a>
+      <a class="toc" href="bystryy-perevod.html">
+        <span class="num">13</span>
+        <h3>Правило быстрого перевода</h3>
+        <p>Как объединять и раскрывать блоки цифр, если основания связаны степенями.</p>
+      </a>
       <section class="divisibility-toc" aria-labelledby="divisibility-toc-title">
-        <h3 id="divisibility-toc-title"><span class="num">11</span> Кратность и остатки</h3>
-        <nav class="divisibility-nav" aria-label="Части главы 11">
+        <h3 id="divisibility-toc-title"><span class="num">14</span> Кратность и остатки</h3>
+        <nav class="divisibility-nav" aria-label="Части главы 14">
           <a href="09a-kratnost-i-ostatki.html">
             <span class="divisibility-part-number">Часть 1</span>
             <strong>Остатки и кольцо вычетов</strong>
@@ -229,33 +238,33 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <h2 id="applications-title">4. Слова, часы и пиксели</h2>
     <div class="grid">
       <a class="toc" href="09-alternativnye-alfavity.html">
-        <span class="num">12</span>
+        <span class="num">15</span>
         <h3>Альтернативные алфавиты</h3>
         <p>Как задавать порядок символов и записывать числа с помощью выбранного алфавита.</p>
       </a>
       <a class="toc" href="10-numeratsiya-slov.html">
-        <span class="num">13</span>
+        <span class="num">16</span>
         <h3>Сравнение и нумерация слов</h3>
         <p>Как сравнивать слова по порядку символов и находить их номера в упорядоченном списке.</p>
       </a>
       <a class="toc" href="13-smeshannoe-osnovanie.html">
-        <span class="num">14</span>
+        <span class="num">17</span>
         <h3>Числа со смешанным основанием</h3>
         <p>Веса, переносы и перевод чисел, когда у соседних разрядов разные основания.</p>
       </a>
       <a class="toc" href="14-slova-nomera-sdvigi.html">
-        <span class="num">15</span>
+        <span class="num">18</span>
         <h3>Слова, номера и сдвиги</h3>
         <p>Как найти слово по номеру, вычислить его место и перейти вперёд по списку.</p>
       </a>
       <a class="toc" href="15-smeshannoe-osnovanie-na-praktike.html">
-        <span class="num">16</span>
+        <span class="num">19</span>
         <h3>Смешанное основание на практике</h3>
         <p>Как работают часы и как из координат пикселя получить его индекс.</p>
       </a>
       <a class="toc-check" href="proverka-3.html">
         <h3>Проверочная работа 4. Слова, часы и пиксели</h3>
-        <p>Задания по главам 12–16.</p>
+        <p>Задания по главам 15–19.</p>
       </a>
     </div>
   </section>
