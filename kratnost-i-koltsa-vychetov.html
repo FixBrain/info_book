@@ -52,6 +52,9 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-canvas { display: block; width: 100%; height: clamp(16.5rem, 26vw, 18rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
 [data-phase="line"] .wrap-canvas { height: 10.5rem; }
 .wrap-figure figcaption { margin-top: .35rem; font-size: .88rem; color: #6b523b; }
+.wrap-equation { padding: .35rem .65rem; border: 1px solid var(--sand-line); border-radius: .45rem; background: #fffdfa; }
+.wrap-equation strong, .wrap-equations strong { color: var(--teal); }
+.wrap-equations { margin-block: .45rem 0; padding-inline-start: 1.55rem; }
 .wrap-trail { display: flex; flex-wrap: wrap; gap: .28rem; margin-block: .55rem; }
 .wrap-trail span { padding: .09em .4em; border: 1px solid var(--sand-line); border-radius: .32rem; background: #fffdfa; font-variant-numeric: tabular-nums; }
 .wrap-trail b { color: var(--teal); }
@@ -98,10 +101,15 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       </div>
       <figure class="wrap-figure" id="cycle-figure" hidden>
         <canvas class="wrap-canvas" id="cycle-canvas" aria-hidden="true"></canvas>
-        <figcaption>После каждого шага круг останавливается, а стрелка соединяет отметки касания. Поиск периода заканчивается при первом возврате к остатку 0.</figcaption>
+        <figcaption>После каждого шага круг останавливается, а стрелка соединяет отметки касания. Знак ≡ связывает выражения, которые дают одинаковый остаток при делении на указанный модуль.</figcaption>
       </figure>
+      <p class="formula wrap-equation" id="cycle-equation" hidden></p>
       <div class="wrap-trail" id="cycle-trail" aria-label="Числа и их остатки"></div>
       <p id="cycle-status" role="status" aria-live="polite" aria-atomic="true">При шаге +2 по модулю 6 числа 0, 2, 4, 6 дают остатки 0, 2, 4, 0. Период равен 3.</p>
+      <details id="cycle-calculations" hidden>
+        <summary>Вычисления по шагам</summary>
+        <ol class="formula wrap-equations" id="cycle-equations"></ol>
+      </details>
     </div>
   </section>
 
@@ -138,6 +146,9 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   const reset = demo.querySelector('#cycle-reset');
   const figure = demo.querySelector('#cycle-figure');
   const canvas = demo.querySelector('#cycle-canvas');
+  const equation = demo.querySelector('#cycle-equation');
+  const calculations = demo.querySelector('#cycle-calculations');
+  const equations = demo.querySelector('#cycle-equations');
   const trail = demo.querySelector('#cycle-trail');
   const status = demo.querySelector('#cycle-status');
   const ctx = canvas.getContext('2d');
@@ -378,6 +389,29 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     else drawRolling(width, height);
   }
 
+  function showEquation(index) {
+    const { step, modulus, landings } = state;
+    const previous = landings[index - 1];
+    const sum = `${previous} + ${step}`;
+    const reducedSum = `${previous % modulus} + ${step % modulus}`;
+    const expression = document.createElement('span');
+    const result = document.createElement('strong');
+    const notation = document.createElement('span');
+    result.textContent = landings[index] % modulus;
+    notation.className = 'term';
+    notation.textContent = `(mod ${modulus})`;
+    expression.append(sum);
+    if (reducedSum !== sum) expression.append(' ≡ ', reducedSum);
+    expression.append(' ≡ ', result, ' ', notation);
+    equation.replaceChildren(expression);
+    equation.hidden = false;
+
+    const item = document.createElement('li');
+    item.append(expression.cloneNode(true));
+    equations.append(item);
+    calculations.hidden = index < 2;
+  }
+
   function showLanding(index) {
     const { step, modulus, landings } = state;
     state.landed = index;
@@ -391,6 +425,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     });
     trail.replaceChildren(...chips);
     trail.hidden = false;
+    if (index) showEquation(index);
     if (index === landings.length - 1) {
       status.textContent = 'Первый повтор на шаге ' + index + '. Круг снова коснулся прямой отметкой 0 у числа ' + number + '. Период — ' + index + (index === 1 ? ' шаг.' : index < 5 ? ' шага.' : ' шагов.');
       demo.dataset.period = String(index);
@@ -425,6 +460,11 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     setPhase('line');
     trail.hidden = true;
     trail.replaceChildren();
+    equation.hidden = true;
+    equation.replaceChildren();
+    calculations.hidden = true;
+    calculations.open = false;
+    equations.replaceChildren();
     status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Можно сделать один шаг или запустить поиск периода.' : 'Выберите модуль для круга.');
     draw();
   }
