@@ -424,7 +424,7 @@ function setupResidueDemo(demoId, prefix, operation) {
       }
       const separator = stacked ? [point(0, panelHeight), point(width, panelHeight)] : [point(panelWidth, 0), point(panelWidth, height)];
       stroke(separator, theme.pale, 1);
-    } else if (state.phase !== 'line' || (power && state.modulus)) drawRolling(width, height);
+    } else if (state.modulus) drawRolling(width, height);
     else if (multiply) write('Выберите модуль', point(width / 2, height / 2), theme.ink, 15, true);
     else drawOverview(width, 65);
   }
@@ -546,6 +546,7 @@ function setupResidueDemo(demoId, prefix, operation) {
     delete demo.dataset.period;
     delete demo.dataset.repeatIndex;
     demo.dataset.end = String(state.end);
+    demo.toggleAttribute('data-has-modulus', Boolean(state.modulus));
     setPhase('line');
     trail.hidden = true;
     trail.replaceChildren();
@@ -565,7 +566,8 @@ function setupResidueDemo(demoId, prefix, operation) {
     }
     const introduction = power ? `Начинаем с ${state.step} в степени 0. Остаток — 1.`
       : multiply ? `Начинаем с ${state.initial}. Множитель ${state.step}.` : `Прямая от 0 до ${state.end}. Шаг +${state.step}.`;
-    status.textContent = introduction + (state.modulus ? ' Можно сделать один шаг или запустить поиск периода.' : ' Выберите модуль для круга.');
+    const ready = multiply ? ' Можно сделать один шаг или запустить поиск периода.' : ' Круг стоит на нулевой отметке.';
+    status.textContent = introduction + (state.modulus ? ready : ' Выберите модуль для круга.');
     draw();
   }
 
@@ -645,7 +647,7 @@ function setupResidueDemo(demoId, prefix, operation) {
   stepInput.append(...Array.from({ length: 10 }, (_, i) => new Option((multiply ? '' : '+') + (i + 1), i + 1)));
   modulusInput.append(...Array.from({ length: 11 }, (_, i) => new Option(i + 2, i + 2)));
   stepInput.value = '2';
-  if (multiply) modulusInput.value = power ? '6' : '7';
+  modulusInput.value = twin ? '7' : '6';
   updateStartOptions();
   control('controls').hidden = false;
   figure.hidden = false;

@@ -45,7 +45,7 @@ a { color: #174a9c; text-underline-offset: .16em; }
 details { margin-top: .6rem; }
 summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer; }
 </style>
-<link rel="stylesheet" href="residue-animations.css">
+<link rel="stylesheet" href="residue-animations.css?v=2">
 </head>
 <body>
 <nav aria-label="Навигация по учебнику"><a href="index.html">Оглавление</a> · <a href="09a-kratnost-i-ostatki.html">Глава «Кратность и остатки»</a></nav>
@@ -73,7 +73,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
 
     <div class="demo wrap-demo" id="residue-demo">
       <h3>Катим круг по числовой прямой</h3>
-      <p>Выберите шаг и модуль. За один оборот круг прокатывается на столько делений, сколько указано в модуле. Когда период найден, можно и дальше прибавлять по одному шагу.</p>
+      <p>Круг начинает с нулевой отметки. Выберите шаг и модуль. За один оборот круг проходит столько делений, сколько указано в модуле. Когда период найден, можно и дальше прибавлять по одному шагу.</p>
       <div class="wrap-controls" id="cycle-controls" hidden>
         <label>Шаг <select id="cycle-increment"></select></label>
         <label>Модуль <select id="cycle-modulus"><option value="">Выберите</option></select></label>
@@ -216,6 +216,6 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     </details>
   </section>
 </main>
-<script src="residue-animations.js?v=4" defer></script>
+<script src="residue-animations.js?v=5" defer></script>
 </body>
 </html>

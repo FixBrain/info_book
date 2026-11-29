@@ -30,7 +30,7 @@
 .wrap-controls button:is(:disabled, [aria-disabled="true"]) { opacity: .54; cursor: default; }
 .wrap-figure { margin: 0; }
 .wrap-canvas { display: block; width: 100%; height: clamp(16.5rem, 26vw, 18rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
-#residue-demo[data-phase="line"] .wrap-canvas { height: 10.5rem; }
+#residue-demo:not([data-has-modulus]) .wrap-canvas { height: 10.5rem; }
 #multiply-demo .wrap-canvas { height: 17.5rem; }
 @media (max-width: 680px) {
   #multiply-demo .wrap-canvas { height: 31rem; }
