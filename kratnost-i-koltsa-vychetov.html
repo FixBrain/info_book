@@ -166,7 +166,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       }
     }
     const end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
-    const rollDuration = modulus ? Math.max(780, Math.ceil(step / modulus * 600)) : 0;
+    const rollDuration = modulus ? Math.max(940, Math.ceil(step / modulus * 720)) : 0;
     return { step, modulus, landings, end, rollDuration, elapsed: 0, phase: 'line' };
   }
 
