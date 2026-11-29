@@ -48,6 +48,36 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .steps li + li { margin-top: .4em; }
 .sharing { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .7rem; }
 .sharing .example { margin-block: .45rem; }
+.sharing-trays { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .65rem; }
+.sharing-tray {
+  --stick-count: 4;
+  display: grid; place-items: center; width: 2.85rem; min-height: 3rem;
+  border: 1px solid #dec9a8; border-radius: .45rem; background: #faf0dd;
+}
+.sharing-sticks {
+  --stick-width: .31rem;
+  --stick-gap: .12rem;
+  --stick-pitch: calc(var(--stick-width) + var(--stick-gap));
+  position: relative; display: block; width: calc(var(--stick-count) * var(--stick-pitch) - var(--stick-gap)); height: 1.8rem;
+  background:
+    linear-gradient(90deg, #d27752, #f4a176 .1rem, #d66a43 var(--stick-width), transparent var(--stick-width)) left top / var(--stick-pitch) .17rem repeat-x,
+    linear-gradient(90deg, #a13d24, #e88453 .11rem, #bc4626 var(--stick-width), transparent var(--stick-width)) left top / var(--stick-pitch) 100% repeat-x;
+}
+.sharing-bundles .sharing-tray { --stick-count: 5; background: #fcf7ec; }
+.sharing-bundles .sharing-tray .sharing-sticks::after {
+  content: ""; position: absolute; top: 50%; inset-inline: -.11rem; height: .3rem;
+  border-radius: .14rem; background: #256692; box-shadow: inset 0 .07rem #5099bc;
+}
+.sharing-answer {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem;
+  padding-top: .45rem; border-top: 1px solid var(--line); color: #174a9c;
+}
+.sharing-remainder {
+  --stick-count: 3;
+  display: inline-flex; align-items: center; gap: .35rem; padding: .12rem .4rem;
+  border: 1px solid #efdcb9; border-radius: .4rem; background: #fbefdb; color: #684524; font-size: .83rem;
+}
+.sharing-remainder .sharing-sticks { --stick-width: .23rem; height: .95rem; }
 .chunks, .multiples { display: grid; gap: .4rem; list-style: none; padding: 0; margin: .65rem 0; }
 .chunks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chunks li, .multiples li { display: grid; justify-items: center; align-content: start; text-align: center; padding: .4em .15em; border-radius: .5rem; background: var(--blue-light); }
@@ -153,8 +183,35 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
     <h2 id="meaning-heading">Полные группы и остаток</h2>
     <p>У нас 23 палочки. Запись <strong>23 : 5</strong> может отвечать на два разных вопроса.</p>
     <div class="sharing">
-      <div class="example"><h3>Сколько в каждой группе?</h3><p>Раздаём палочки пятерым поровну. Каждый получит по 4 палочки, ещё 3 останутся.</p></div>
-      <div class="example"><h3>Сколько полных групп?</h3><p>Собираем пучки по 5 палочек. Получится 4 пучка и 3 отдельные палочки.</p></div>
+      <div class="example">
+        <h3>Сколько получит каждый?</h3>
+        <p>Раздаём палочки пятерым поровну.</p>
+        <div class="sharing-trays" aria-hidden="true">
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+        </div>
+        <div class="sharing-answer">
+          <strong>По 4 палочки</strong>
+          <span class="sharing-remainder"><span class="sharing-sticks" aria-hidden="true"></span>Остаток 3</span>
+        </div>
+      </div>
+      <div class="example sharing-bundles">
+        <h3>Сколько получится пучков?</h3>
+        <p>Собираем пучки по 5 палочек.</p>
+        <div class="sharing-trays" aria-hidden="true">
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+          <span class="sharing-tray"><span class="sharing-sticks"></span></span>
+        </div>
+        <div class="sharing-answer">
+          <strong>4 пучка</strong>
+          <span class="sharing-remainder"><span class="sharing-sticks" aria-hidden="true"></span>Остаток 3</span>
+        </div>
+      </div>
     </div>
     <p class="rule"><strong>Делимое = делитель × частное + остаток.</strong> Работаем с целыми неотрицательными числами. Делитель положителен, а остаток больше или равен нулю и меньше делителя. Если остаток достигает делителя, из него можно собрать ещё одну полную группу.</p>
     <p>Например, равенство <span class="term">23 = 5 × 3 + 8</span> верно. Но из 8 палочек собирается ещё пятёрка, поэтому при делении получаем <span class="term"><strong>23 = 5 × 4 + 3</strong></span>.</p>
