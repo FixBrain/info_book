@@ -591,24 +591,6 @@ main summary{cursor:pointer;font-weight:650}
     .ns09-embed #s11 .overall{max-width:380px;margin:0 auto;text-align:center;background:#dceee3;border:2px solid #78a890;border-radius:18px;padding:18px;font-size:30px;font-weight:750}
     .ns09-embed #s11 .coprime{text-align:center;margin:18px 0 0;font-size:18px;line-height:1.55}
     @media(max-width:620px){.ns09-embed #s11 .tests{grid-template-columns:1fr;gap:15px}.ns09-embed #s11 .test{padding:17px}.ns09-embed #s11 .test:before{content:'↓';display:block;margin:-4px 0 8px;color:#a37c4f;font-size:26px}.ns09-embed #s11 .branch-lines{display:none}}
-.ns09-embed #s12 .block-panel{background:#fffcf4;border:1.5px solid #d8c3a3;border-radius:20px;padding:22px;margin:0 0 22px;text-align:center}
-    .ns09-embed #s12 .block-panel h3{font-size:22px;margin:0 0 18px}
-    .ns09-embed #s12 .block-layout{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:9px 8px;align-items:center;max-width:520px;margin:auto}
-    .ns09-embed #s12 .weight{font-size:18px;font-weight:650;color:#876b51}
-    .ns09-embed #s12 .block{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid #ba986c;border-radius:12px;overflow:hidden;background:#fff3ce}
-    .ns09-embed #s12 .block b{font-size:clamp(26px,4.5vw,42px);padding:9px 4px;border-right:1px solid #ddc6a1;font-variant-numeric:tabular-nums}
-    .ns09-embed #s12 .block b:last-child{border-right:0}
-    .ns09-embed #s12 .block .zero{color:#a26312;background:#f5df9e}
-    .ns09-embed #s12 .separator{font-size:44px;color:#916c42;line-height:1}
-    .ns09-embed #s12 .split-direction{font-size:16px;color:#8b7055;display:flex;justify-content:center;align-items:center;gap:10px;line-height:1.4;margin:12px 0 20px}
-    .ns09-embed #s12 .split-direction span{font-size:29px;line-height:1}
-    .ns09-embed #s12 .equations{display:flex;flex-direction:column;gap:9px;align-items:center;font-size:clamp(20px,3.1vw,29px);line-height:1.5;font-weight:650}
-    .ns09-embed #s12 .equations>span{max-width:100%}
-    .ns09-embed #s12 .answer{display:inline-block;margin:18px 0 0;padding:10px 20px;border-radius:13px;background:#deeee3;border:1.5px solid #80aa93;font-size:24px;font-weight:750}
-    .ns09-embed #s12 .result-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:460px;margin:auto}
-    .ns09-embed #s12 .result-map>span{border:1px solid #c9ae82;border-radius:12px;padding:11px 5px;background:#f8edcf;font-size:22px;white-space:nowrap}
-    .ns09-embed #s12 .result-map strong{color:#3c8174}
-    @media(max-width:380px){.ns09-embed #s12 .block-panel{padding:15px 12px}.ns09-embed #s12 .weight{font-size:16px}.ns09-embed #s12 .result-map{gap:6px}.ns09-embed #s12 .result-map>span{font-size:18px;padding:10px 2px}}
 .ns09-embed #s13 .s13-pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
         .ns09-embed #s13 .s13-panel{min-width:0;padding:15px;background:#fffaf0;border:1.5px solid #d0b99c;border-radius:19px}
         .ns09-embed #s13 .s13-panel h3{text-align:center;font-size:31px;margin:2px 0 16px}
@@ -814,9 +796,6 @@ main .ns09-embed #s03 .s03-finish .result{margin-top:8px;padding:7px 12px}
 .divisibility-block h3, .divisibility-block [id] { scroll-margin-top: 5rem; }
 .divisibility-block > h3 { margin-top: 1.6rem; }
 .divisibility-block .math-inline { display: inline-block; }
-.decimal-rules { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: .7rem; margin-block: 1rem; }
-.decimal-rules .example { margin: 0; }
-.decimal-rules .example p:last-child { margin-bottom: 0; }
 .residue-practice details + h3{margin-top:1.15rem}
 @media screen{
   main .ns09-embed{max-width:var(--picture-width-limit);margin-inline:auto;container-type:inline-size}
@@ -915,7 +894,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <p>Делители и результаты вычислений записаны в десятичной системе. Основания других записей указаны нижним индексом.</p>
   <nav class="residue-jumps" aria-label="Три блока главы">
     <a href="#general-remainders">Общий способ</a>
-    <a href="#decimal-rules">Десятичная запись</a>
+    <a href="priznaki-delimosti-v-desyatichnoy.html">Десятичная запись</a>
     <a href="#any-base-rules">Любое основание</a>
   </nav>
   <section class="divisibility-block" aria-labelledby="general-remainders">
@@ -1300,44 +1279,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 
   <section class="divisibility-block" aria-labelledby="decimal-rules">
     <h2 id="decimal-rules">2. Признаки делимости в десятичной системе</h2>
-    <p>Применим общий способ к весам <span class="math-inline">1, 10, 100, 1000, …</span>. Если их остатки имеют простой вид, часть вычислений можно пропустить.</p>
-    <div class="decimal-rules">
-      <article class="example">
-        <h3>Последняя цифра. Делители 2, 5 и 10</h3>
-        <p>Все веса, кроме единиц, кратны 10, а значит, и каждому из этих делителей. Остаток числа совпадает с остатком последней цифры.</p>
-        <p><b>Пример.</b> У 1375 остатки 1 по модулю 2, 0 по модулю 5 и 5 по модулю 10. Достаточно проверить цифру 5.</p>
-      </article>
-      <article class="example">
-        <h3>Две или три младшие цифры. Делители 4, 25, 8 и 125</h3>
-        <p>Для 4 и 25 подходит вес 100, поэтому проверяем две младшие цифры. Для 8 и 125 подходит вес 1000, поэтому берём три младшие цифры.</p>
-        <p><b>Пример.</b> В 12&#8239;536 последние две цифры дают 36, а последние три — 536. Число кратно 4 и 8, потому что 36 делится на 4, а 536 — на 8. По обоим окончаниям также видно, что делители 25 и 125 не подходят.</p>
-      </article>
-      <article class="example">
-        <h3>Сумма цифр. Делители 3 и 9</h3>
-        <p>Число 10 даёт остаток 1 по обоим модулям. Его степени тоже дают 1, поэтому остаётся сложить цифры.</p>
-        <p><b>Пример.</b> У числа 561 сумма цифр равна 12. Оно делится на 3 и даёт остаток 3 при делении на 9.</p>
-      </article>
-      <article class="example">
-        <h3>Чередование знаков. Делитель 11</h3>
-        <p>По модулю 11 имеем 10 ≡ −1. Веса справа налево можно заменить на 1, −1, 1, −1 и так далее.</p>
-        <p><b>Пример.</b> Для 352 получаем 2 − 5 + 3 = 0. Значит, 352 делится на 11.</p>
-      </article>
-    </div>
-    <p><b>Два условия вместе.</b> Для делимости на 6 сначала проверяем чётность, затем делимость на 3. Например, 126 оканчивается на 6, а сумма цифр равна 9. Так как 2 и 3 взаимно просты, число делится на 6.</p>
-    <details class="note" id="decimal-blocks">
-      <summary id="decimal-blocks-title">Делимость по блокам. Примеры для 7, 11, 13 и 37</summary>
-      <p>Разбиваем запись на тройки цифр справа налево. Вес соседнего блока равен 1000. По модулю 37 он сравним с 1, а по модулям 7, 11 и 13 — с −1, поскольку 1001 = 7 · 11 · 13.</p>
-    <div class="ns09-embed"><section class="illustration" id="s12" aria-labelledby="decimal-blocks-title"><article class="block-panel"><h3>Делитель 37</h3><div class="block-layout">
-              <span class="weight">Вес 1000</span><span></span><span class="weight">Вес 1</span>
-              <span class="block"><b class="">1</b><b class="">2</b><b class="">3</b></span><span class="separator" aria-hidden="true">|</span><span class="block"><b class="zero">0</b><b class="">2</b><b class="">5</b></span>
-              </div><p class="split-direction"><span aria-hidden="true">←</span> Разбиваем справа налево</p>
-              <div class="equations"><span>1000 = 27 · 37 + 1</span><span>123 + 25 = 148</span><span>148 = 4 · 37</span></div><div class="answer">Остаток 0</div></article><article class="block-panel"><h3>Делители 7, 11 и 13</h3><div class="block-layout">
-              <span class="weight">Вес 1000</span><span></span><span class="weight">Вес 1</span>
-              <span class="block"><b class="">1</b><b class="">2</b><b class="">3</b></span><span class="separator" aria-hidden="true">|</span><span class="block"><b class="">2</b><b class="">0</b><b class="">0</b></span>
-              </div><p class="split-direction"><span aria-hidden="true">←</span> Разбиваем справа налево</p>
-              <div class="equations"><span>1000 = 1001 − 1</span><span>200 − 123 = 77</span></div><p class="caption">Делитель → остаток</p><div class="result-map"><span><b>7</b>→<strong>0</strong></span><span><b>11</b>→<strong>0</strong></span><span><b>13</b>→<strong>12</strong></span></div></article></section></div>
-
-    </details>
+    <p>Посмотрим, как остатки весов 1, 10, 100, 1000 и дальше дают знакомые признаки. <a href="priznaki-delimosti-v-desyatichnoy.html">Открыть отдельную страницу с примерами</a>.</p>
   </section>
 
   <section class="divisibility-block" aria-labelledby="any-base-rules">
@@ -1473,7 +1415,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <summary id="block-divisibility-title">Делимость по блокам цифр</summary>
     <p>Объединим по <i>k</i> цифр справа налево. Веса блоков — 1, <i>N</i><sup><i>k</i></sup>, (<i>N</i><sup><i>k</i></sup>)<sup>2</sup> и так далее. Если <i>m</i> делит <i>N</i><sup><i>k</i></sup> − 1, складываем значения блоков. Если <i>m</i> делит <i>N</i><sup><i>k</i></sup> + 1, чередуем знаки, начиная с плюса справа.</p>
     <p>Например, в основании 4 по модулю 5 веса двухзначных блоков сравнимы с 1, потому что 4<sup>2</sup> = 16 = 3 · 5 + 1. У 3213<sub>4</sub> складываем значения блоков 32<sub>4</sub> и 13<sub>4</sub>. Получаем 14 + 7 = 21, остаток 1.</p>
-    <p><a href="#decimal-blocks">Схемы с десятичными примерами</a></p>
+    <p><a href="priznaki-delimosti-v-desyatichnoy.html#decimal-blocks">Схемы с десятичными примерами</a></p>
   </details>
 
   <section class="selfcheck residue-practice" aria-labelledby="residue-practice-title">
@@ -1538,7 +1480,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   </section>
 
   <p class="source-note">В основе главы — раздел «Четность числа» из методички Евгения Джобса «Системы счисления» (с. 18–19) и разделы о степенных рядах и кратности основанию из методички «Системы счисления. Свойства чисел и арифметика» (с. 11, 13–14).</p>
-  <p class="source-note">Признаки делимости в произвольном основании и их расширения на блоки цифр разобраны в § 7.2 книги Самера Сеража <a href="https://www.math.aau.at/OeMO/Downloads/datei/1207/download" lang="en">Rigorous Elementary</a>. Выводы через остатки для десятичной системы можно сверить с <a href="https://nrich.maths.org/articles/divisibility-tests">разбором NRICH</a>.</p>
+  <p class="source-note">Признаки делимости в произвольном основании и их расширения на блоки цифр разобраны в § 7.2 книги Самера Сеража <a href="https://www.math.aau.at/OeMO/Downloads/datei/1207/download" lang="en">Rigorous Elementary</a>. Десятичные примеры и источники собраны на <a href="priznaki-delimosti-v-desyatichnoy.html#sources">отдельной странице</a>.</p>
   <nav class="pager" aria-label="Соседние главы">
     <a href="08-svoystva-chisel.html">← 9. Разрядность и диапазоны</a>
     <a href="proverka-2.html">Проверочная работа 2 →</a>

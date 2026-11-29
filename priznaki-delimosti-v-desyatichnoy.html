@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Признаки делимости в десятичной системе</title>
+<style>
+:root { --accent:#2563eb; --bg:#f7f8fa; --card:#fff; --line:#d6e4ff; --ink:#1f2430; --muted:#5b6472; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:4.5rem; }
+body { margin:0; font:1rem/1.6 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+main, .top nav { width:min(100%, 56rem); margin-inline:auto; padding-inline:1rem; }
+main { padding-block:1.25rem 3rem; }
+.top { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); }
+.top nav, .jumps, .pager { display:flex; flex-wrap:wrap; gap:.3rem .9rem; }
+.top nav { padding-block:.65rem; font-size:.9rem; }
+a { color:#1647a8; text-underline-offset:.16em; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+h1,h2,h3 { line-height:1.25; }
+h1 { margin:0 0 .45rem; font-size:clamp(1.65rem,5.3vw,2.15rem); }
+h2 { margin:1.7rem 0 .55rem; border-inline-start:4px solid var(--accent); padding-inline-start:.6rem; font-size:1.31rem; }
+h3 { margin:0 0 .35rem; font-size:1.05rem; }
+p { margin:.55em 0; }
+.lead { color:var(--muted); font-size:1.06rem; }
+.jumps a { padding:.25rem .55rem; color:#1647a8; background:#eef2ff; border-radius:.5rem; text-decoration:none; }
+.examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:.75rem; }
+.example { border:1px solid var(--line); border-radius:.75rem; padding:clamp(.75rem,3vw,1.1rem); background:#f0f6ff; min-width:0; }
+.example p:last-child { margin-bottom:0; }
+.math { display:inline-block; }
+.formula { text-align:center; font:clamp(1.03rem,4vw,1.3rem)/1.5 Cambria,Georgia,serif; }
+.rule-list { margin:.55rem 0; padding-inline-start:1.3rem; }
+.rule-list li + li { margin-top:.25rem; }
+details { margin:.65rem 0; padding:.5rem .75rem; border:1px solid #e8d5b1; border-radius:.65rem; background:#fff8ec; }
+summary { cursor:pointer; color:#1647a8; font-weight:650; }
+#s12 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:.75rem; }
+#s12 .block-panel { margin:0; }
+.pager { border-top:1px solid var(--line); padding-top:.75rem; margin-top:1.6rem; }
+.ns09-embed #s12 .block-panel{background:#fffcf4;border:1.5px solid #d8c3a3;border-radius:20px;padding:22px;margin:0 0 22px;text-align:center}
+.ns09-embed #s12 .block-panel h3{font-size:22px;margin:0 0 18px}
+.ns09-embed #s12 .block-layout{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:9px 8px;align-items:center;max-width:520px;margin:auto}
+.ns09-embed #s12 .weight{font-size:18px;font-weight:650;color:#876b51}
+.ns09-embed #s12 .block{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid #ba986c;border-radius:12px;overflow:hidden;background:#fff3ce}
+.ns09-embed #s12 .block b{font-size:clamp(26px,4.5vw,42px);padding:9px 4px;border-right:1px solid #ddc6a1;font-variant-numeric:tabular-nums}
+.ns09-embed #s12 .block b:last-child{border-right:0}
+.ns09-embed #s12 .block .zero{color:#a26312;background:#f5df9e}
+.ns09-embed #s12 .separator{font-size:44px;color:#916c42;line-height:1}
+.ns09-embed #s12 .split-direction{font-size:16px;color:#8b7055;display:flex;justify-content:center;align-items:center;gap:10px;line-height:1.4;margin:12px 0 20px}
+.ns09-embed #s12 .split-direction span{font-size:29px;line-height:1}
+.ns09-embed #s12 .equations{display:flex;flex-direction:column;gap:9px;align-items:center;font-size:clamp(20px,3.1vw,29px);line-height:1.5;font-weight:650}
+.ns09-embed #s12 .equations>span{max-width:100%}
+.ns09-embed #s12 .answer{display:inline-block;margin:18px 0 0;padding:10px 20px;border-radius:13px;background:#deeee3;border:1.5px solid #80aa93;font-size:24px;font-weight:750}
+.ns09-embed #s12 .result-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:460px;margin:auto}
+.ns09-embed #s12 .result-map>span{border:1px solid #c9ae82;border-radius:12px;padding:11px 5px;background:#f8edcf;font-size:22px;white-space:nowrap}
+.ns09-embed #s12 .result-map strong{color:#3c8174}
+@media(max-width:380px){.ns09-embed #s12 .block-panel{padding:15px 12px}.ns09-embed #s12 .weight{font-size:16px}.ns09-embed #s12 .result-map{gap:6px}.ns09-embed #s12 .result-map>span{font-size:18px;padding:10px 2px}}
+.ns09-embed #s12 .block-panel { margin:0; padding:clamp(.55rem,2vw,1.1rem); }
+</style>
+</head>
+<body>
+<header class="top"><nav aria-label="Навигация по учебнику">
+  <a href="index.html">Оглавление</a>
+  <a href="09a-kratnost-i-ostatki.html#decimal-rules">9А. Кратность и остатки</a>
+</nav></header>
+<main>
+  <h1>Признаки делимости в десятичной системе</h1>
+  <p class="lead">Признак делимости позволяет проверить, равен ли остаток нулю. Посмотрим, как свойства весов 1, 10, 100, 1000 и следующих степеней десяти упрощают эту проверку.</p>
+  <nav class="jumps" aria-label="Разделы страницы">
+    <a href="#decimal-rules">Основные признаки</a>
+    <a href="#decimal-blocks">Блоки цифр</a>
+    <a href="#last-digit-transform">Отделение последней цифры</a>
+    <a href="#sources">Источники</a>
+  </nav>
+
+  <section aria-labelledby="decimal-rules">
+    <h2 id="decimal-rules">Основные признаки</h2>
+    <div class="examples">
+      <article class="example">
+        <h3>Последняя цифра</h3>
+        <p>Веса десятков, сотен и всех старших разрядов кратны 10. Для делителей 10 остаток числа совпадает с остатком его последней цифры.</p>
+        <ul class="rule-list">
+          <li><b>На 2</b> делятся числа, которые оканчиваются на 0, 2, 4, 6 или 8.</li>
+          <li><b>На 5</b> делятся числа, которые оканчиваются на 0 или 5.</li>
+          <li><b>На 10</b> делятся числа, которые оканчиваются на 0.</li>
+        </ul>
+        <p><b>Пример.</b> 1375 делится на 5. При делении на 2 остаток равен 1, при делении на 10 — 5.</p>
+      </article>
+      <article class="example">
+        <h3>Несколько младших цифр</h3>
+        <p>Число 100 кратно 4 и 25. Для этих делителей достаточно проверить число из <b>двух</b> последних цифр. Число 1000 кратно 8 и 125. Для них берём <b>три</b> последние цифры.</p>
+        <p><b>Пример.</b> В записи 12&#8239;536 окончания 36 и 536 делятся на 4 и на 8 соответственно. У числа 47&#8239;125 последние две цифры дают 25, а последние три — 125. Число делится на оба делителя.</p>
+        <p>При делении на <b>10<sup><i>k</i></sup></b> последние <i>k</i> цифр уже дают сам остаток. Для делимости это окончание должно состоять из нулей. Например, 32&#8239;400 делится на 100, а при делении на 1000 даёт остаток 400.</p>
+      </article>
+      <article class="example">
+        <h3>Сумма цифр</h3>
+        <p>Число 10 даёт остаток 1 по модулям 3 и 9. Его степени тоже дают 1, поэтому достаточно сложить цифры и проверить полученную сумму.</p>
+        <p><b>Пример.</b> У числа 561 сумма цифр равна 12. Число делится на <b>3</b> и даёт остаток 3 при делении на <b>9</b>.</p>
+      </article>
+      <article class="example">
+        <h3>Чередование знаков</h3>
+        <p>По модулю 11 число 10 сравнимо с −1. Поэтому веса справа налево можно заменить на 1, −1, 1, −1 и так далее. Вычисляем сумму с этими знаками и проверяем делимость на <b>11</b>.</p>
+        <p><b>Пример.</b> Для 352 получаем <span class="math">2 − 5 + 3 = 0</span>. Значит, 352 делится на 11.</p>
+      </article>
+      <article class="example">
+        <h3>Два признака вместе</h3>
+        <p>Если число делится на два взаимно простых числа, оно делится на их произведение. На <b>6</b> проверяем по 2 и 3, на <b>12</b> — по 3 и 4, на <b>15</b> — по 3 и 5.</p>
+        <p><b>Пример.</b> Число 312 делится на 12. Сумма цифр 6 делится на 3, а окончание 12 делится на 4.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="decimal-blocks" aria-labelledby="decimal-blocks-title">
+    <h2 id="decimal-blocks-title">Трёхзначные блоки</h2>
+    <p>Разбиваем цифры на тройки справа налево. Самый левый блок может быть короче. У блока справа вес 1, у соседнего — 1000, у следующего — 1000². Смотрим, чему сравнимо число 1000.</p>
+    <ul class="rule-list">
+      <li><b>Для 37 складываем блоки.</b> Число 1000 сравнимо с 1 по модулю 37, потому что 999 = 27 · 37.</li>
+      <li><b>Для 7, 11 и 13 чередуем знаки.</b> Число 1000 сравнимо с −1 по каждому из этих модулей, потому что 1001 = 7 · 11 · 13. Начинаем с плюса справа.</li>
+    </ul>
+    <details open>
+      <summary>Примеры с двумя блоками</summary>
+      <div class="ns09-embed"><div class="illustration" id="s12"><article class="block-panel"><h3>Делитель 37</h3><div class="block-layout">
+              <span class="weight">Вес 1000</span><span></span><span class="weight">Вес 1</span>
+              <span class="block"><b>1</b><b>2</b><b>3</b></span><span class="separator" aria-hidden="true">|</span><span class="block"><b class="zero">0</b><b>2</b><b>5</b></span>
+              </div><p class="split-direction"><span aria-hidden="true">←</span> Разбиваем справа налево</p>
+              <div class="equations"><span>1000 = 27 · 37 + 1</span><span>123 + 25 = 148</span><span>148 = 4 · 37</span></div><div class="answer">Остаток 0</div></article><article class="block-panel"><h3>Делители 7, 11 и 13</h3><div class="block-layout">
+              <span class="weight">Вес 1000</span><span></span><span class="weight">Вес 1</span>
+              <span class="block"><b>1</b><b>2</b><b>3</b></span><span class="separator" aria-hidden="true">|</span><span class="block"><b>2</b><b>0</b><b>0</b></span>
+              </div><p class="split-direction"><span aria-hidden="true">←</span> Разбиваем справа налево</p>
+              <div class="equations"><span>1000 = 1001 − 1</span><span>200 − 123 = 77</span></div><p class="caption">Делитель → остаток</p><div class="result-map"><span><b>7</b>→<strong>0</strong></span><span><b>11</b>→<strong>0</strong></span><span><b>13</b>→<strong>12</strong></span></div></article></div></div>
+      <p>Число 123&#8239;200 делится на 7 и 11, а при делении на 13 даёт остаток 12.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="last-digit-transform">
+    <h2 id="last-digit-transform">Отделяем последнюю цифру</h2>
+    <p>Любое целое неотрицательное число можно записать как <span class="math"><i>x</i> = 10<i>q</i> + <i>r</i></span>, где <i>r</i> — последняя цифра, а <i>q</i> — число, которое останется после её удаления.</p>
+    <div class="examples">
+      <article class="example">
+        <h3>Делимость на 7</h3>
+        <p>От числа без последней цифры отнимаем удвоенную последнюю цифру. Делимость на 7 сохраняется.</p>
+        <p class="formula">203 → 20 − 2 · 3 = 14</p>
+        <p>14 делится на 7, поэтому 203 тоже делится на 7.</p>
+      </article>
+      <article class="example">
+        <h3>Делимость на 13</h3>
+        <p>К числу без последней цифры прибавляем последнюю цифру, умноженную на 4. Делимость на 13 сохраняется.</p>
+        <p class="formula">286 → 28 + 4 · 6 = 52</p>
+        <p>52 делится на 13, поэтому 286 тоже делится на 13.</p>
+      </article>
+    </div>
+    <details>
+      <summary>Почему это работает</summary>
+      <p>Для модуля <i>m</i>, взаимно простого с 10, подбираем число <i>c</i>, чтобы <span class="math">10<i>c</i> ≡ 1 (mod <i>m</i>)</span>. Для 7 годится <span class="math"><i>c</i> = −2</span>, для 13 — <span class="math"><i>c</i> = 4</span>. Тогда</p>
+      <p class="formula">10<i>q</i> + <i>r</i> ≡ 10(<i>q</i> + <i>c</i><i>r</i>) <span class="math">(mod <i>m</i>)</span></p>
+      <p>Умножение на 10 сохраняет делимость на такой модуль. Поэтому достаточно проверить <span class="math"><i>q</i> + <i>c</i><i>r</i></span>. Чтобы получить сам остаток исходного числа, берём остаток от <span class="math">10(<i>q</i> + <i>c</i><i>r</i>)</span>.</p>
+      <p>Тем же способом можно проверить делимость на 17, 19 или 29. Для них подходят соответственно <span class="math"><i>c</i> = −5, 2, 3</span>.</p>
+    </details>
+    <details>
+      <summary>Другой способ найти остаток по модулю 7</summary>
+      <p>Остатки весов 1, 10, 100, 1000 и дальше повторяются: <b>1, 3, 2, 6, 4, 5</b>. Умножаем цифры справа налево на эти остатки, складываем произведения и делим сумму на 7 с остатком.</p>
+      <p class="formula">1234 ≡ 4 · 1 + 3 · 3 + 2 · 2 + 1 · 6 = 23 ≡ 2 (mod 7)</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="self-check">
+    <h2 id="self-check">Самопроверка</h2>
+    <details><summary>Делится ли 3612 на 4, 8 и 12?</summary><p>На 4 делится, так как 12 кратно 4. На 8 не делится, так как 612 = 76 · 8 + 4. На 12 делится, так как выполняется признак на 4 и сумма цифр 12 делится на 3.</p></details>
+    <details><summary>Делится ли 54&#8239;013 на 11?</summary><p>Чередуем знаки справа налево. Получаем 3 − 1 + 0 − 4 + 5 = 3. Число даёт остаток 3 и на 11 не делится.</p></details>
+  </section>
+
+  <section aria-labelledby="sources">
+    <h2 id="sources">Источники</h2>
+    <ul class="rule-list">
+      <li>Школьные признаки на 2, 5, 10, 3 и 9. <a href="https://djvu.online/file/ramTM75bXtiIu">Н. Я. Виленкин и др., «Математика. 6 класс», § 1</a>.</li>
+      <li>Таблица основных признаков, включая делимость на 6 и 12. <a href="https://openstax.org/books/contemporary-mathematics/pages/3-1-prime-and-composite-numbers" lang="en">OpenStax, Contemporary Mathematics, § 3.1</a>.</li>
+      <li>Последние цифры для 4, 8, 25 и 125 и сочетания признаков. <a href="https://www.amsi.org.au/teacher_modules/Multiples_factors_and_powers.html" lang="en">AMSI, Multiples, Factors and Powers</a>.</li>
+      <li>Доказательства через остатки для 4, 8, 3, 9 и 11 и приёмы для 7 и 13. <a href="https://nrich.maths.org/articles/divisibility-tests" lang="en">NRICH, Divisibility Tests</a>.</li>
+      <li>Два способа проверить делимость на 7. <a href="https://math.hmc.edu/funfacts/divisibility-by-seven/" lang="en">Фрэнсис Су, Divisibility by Seven</a>.</li>
+      <li>Чередование блоков для 7, 11 и 13, сумма блоков для 37. <a href="https://www.cs.cornell.edu/andru/mathclub/handouts/Divisibility.pdf#page=2" lang="en">Cornell Math Club, Tricks for Checking Divisibility</a>.</li>
+      <li>Вывод признаков на 7, 13 и 29 через отделение последней цифры. <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/universaldivtest.pdf" lang="en">Кит Конрад, A “Universal” Divisibility Test</a>.</li>
+      <li>Как вывести правила для любого основания и перейти к блокам цифр. <a href="https://www.math.aau.at/OeMO/Downloads/datei/1207/download" lang="en">Самер Сераж, Rigorous Elementary, § 7.2</a>.</li>
+    </ul>
+  </section>
+  <nav class="pager" aria-label="Связанные разделы главы">
+    <a href="09a-kratnost-i-ostatki.html#general-remainders">← Как работать с остатками</a>
+    <a href="09a-kratnost-i-ostatki.html#any-base-rules">Признаки в любом основании →</a>
+  </nav>
+</main>
+</body>
+</html>
