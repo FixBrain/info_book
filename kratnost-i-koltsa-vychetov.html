@@ -103,9 +103,39 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     <p class="rule">Классы вычетов по модулю <var>m</var> вместе со сложением, вычитанием и умножением образуют <strong>кольцо вычетов</strong>.</p>
   </section>
 
+  <section aria-labelledby="power-heading">
+    <h2 id="power-heading">Как повторяются остатки степеней</h2>
+    <p>Начинаем с 1 и умножаем на основание степени на каждом шаге. Если снова получаем тот же остаток, все переходы от него повторяются.</p>
+    <div class="demo wrap-demo" id="power-demo">
+      <h3>От остатка одной степени к следующей</h3>
+      <p>Стартуем с <var>a</var><sup>0</sup> = 1. Чтобы увеличить показатель на 1, умножаем текущий остаток на остаток основания <var>a</var>. Круг катится до этого произведения и показывает новую отметку.</p>
+      <div class="wrap-controls" id="power-controls" hidden>
+        <label>Основание <select id="power-increment"></select></label>
+        <label>Модуль <select id="power-modulus"><option value="">Выберите</option></select></label>
+        <button id="power-add" type="button" disabled>Следующая степень</button>
+        <button id="power-next" class="secondary" type="button" disabled>Найти период</button>
+        <button id="power-reset" class="secondary" type="button" disabled>Сначала</button>
+      </div>
+      <figure class="wrap-figure" id="power-figure" hidden>
+        <canvas class="wrap-canvas" id="power-canvas" aria-hidden="true"></canvas>
+        <figcaption>Число на прямой — произведение остатков. Отметка касания — остаток новой степени и начало следующего шага.</figcaption>
+      </figure>
+      <p class="formula wrap-equation" id="power-equation" hidden></p>
+      <div class="wrap-trail" id="power-trail" aria-label="Степени и их остатки"></div>
+      <p id="power-status" role="status" aria-live="polite" aria-atomic="true">Например, остаток 2² по модулю 6 равен 4. Для 2³ умножаем 4 на 2. Круг катится до 8 и касается прямой отметкой 2.</p>
+      <details id="power-calculations" hidden>
+        <summary>Вычисления по шагам</summary>
+        <ol class="formula wrap-equations" id="power-equations"></ol>
+      </details>
+    </div>
+    <h3>Как найти остаток большой степени</h3>
+    <p>По модулю 7 степени двойки дают остатки <span class="term">1 → 2 → 4 → 1</span>. Единица возвращается через 3 шага. В числе 100 помещаются 33 полных цикла и ещё один шаг. Поэтому у <span class="term">2<sup>100</sup></span> такой же остаток, как у <span class="term">2<sup>1</sup></span>, то есть 2.</p>
+    <p>По модулю 6 цикл <span class="term">2 → 4 → 2</span> начинается на шаге 1. От этого шага до шага 100 остаётся 99 переходов. Это 49 полных циклов и ещё один переход от 2 к 4. Значит, у <span class="term">2<sup>100</sup></span> остаток 4.</p>
+  </section>
+
   <section aria-labelledby="multiply-heading">
-    <h2 id="multiply-heading">Как повторяются остатки при умножении</h2>
-    <p>Выбираем начальное значение и каждый раз умножаем на одно и то же число. Чтобы найти следующую отметку, умножаем текущий остаток. Если уже встречали полученный остаток, все переходы с него повторятся.</p>
+    <h2 id="multiply-heading">Умножение на один и тот же множитель</h2>
+    <p>Выбираем начальное число <var>s</var> и каждый раз умножаем на одно и то же число <var>a</var>. После <var>n</var> шагов получаем <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При <var>s</var> = 1 получаются знакомые степени. Сравним, как идут вычисления с любым начальным значением.</p>
     <div class="demo wrap-demo" id="multiply-demo">
       <h3>Два круга для одного умножения</h3>
       <p>Один круг катится по шкале полных чисел. Другой умножает остатки обоих множителей. В конце шага оба круга касаются своих шкал одной и той же отметкой.</p>
@@ -134,32 +164,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
         <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
       </details>
     </div>
-    <p>Попробуйте умножать на 2 по модулю 6. В последовательности <span class="term">1 → 2 → 4 → 2</span> первой повторяется отметка 2. Умножьте ещё раз. Первый круг покажет <span class="term">8 × 2 = 16</span>, второй — <span class="term">2 × 2 = 4</span>. У обоих произведений остаток 4.</p>
-    <div class="demo wrap-demo" id="power-demo">
-      <h3>От остатка одной степени к следующей</h3>
-      <p>Стартуем с <var>a</var><sup>0</sup> = 1. Чтобы увеличить показатель на 1, умножаем текущий остаток на остаток основания <var>a</var>. Круг катится до этого произведения и показывает новую отметку.</p>
-      <div class="wrap-controls" id="power-controls" hidden>
-        <label>Основание <select id="power-increment"></select></label>
-        <label>Модуль <select id="power-modulus"><option value="">Выберите</option></select></label>
-        <button id="power-add" type="button" disabled>Следующая степень</button>
-        <button id="power-next" class="secondary" type="button" disabled>Найти период</button>
-        <button id="power-reset" class="secondary" type="button" disabled>Сначала</button>
-      </div>
-      <figure class="wrap-figure" id="power-figure" hidden>
-        <canvas class="wrap-canvas" id="power-canvas" aria-hidden="true"></canvas>
-        <figcaption>Число на прямой — произведение остатков. Отметка касания — остаток новой степени и начало следующего шага.</figcaption>
-      </figure>
-      <p class="formula wrap-equation" id="power-equation" hidden></p>
-      <div class="wrap-trail" id="power-trail" aria-label="Степени и их остатки"></div>
-      <p id="power-status" role="status" aria-live="polite" aria-atomic="true">Например, остаток 2² по модулю 6 равен 4. Для 2³ умножаем 4 на 2. Круг катится до 8 и касается прямой отметкой 2.</p>
-      <details id="power-calculations" hidden>
-        <summary>Вычисления по шагам</summary>
-        <ol class="formula wrap-equations" id="power-equations"></ol>
-      </details>
-    </div>
-    <h3>Как найти остаток большой степени</h3>
-    <p>По модулю 7 степени двойки дают остатки <span class="term">1 → 2 → 4 → 1</span>. Единица возвращается через 3 шага. В числе 100 помещаются 33 полных цикла и ещё один шаг. Поэтому у <span class="term">2<sup>100</sup></span> такой же остаток, как у <span class="term">2<sup>1</sup></span>, то есть 2.</p>
-    <p>По модулю 6 цикл <span class="term">2 → 4 → 2</span> начинается на шаге 1. От этого шага до шага 100 остаётся 99 переходов. Это 49 полных циклов и ещё один переход от 2 к 4. Значит, у <span class="term">2<sup>100</sup></span> остаток 4.</p>
+    <p>Начните с 1 и умножайте на 2 по модулю 6. В последовательности <span class="term">1 → 2 → 4 → 2</span> первой повторяется отметка 2. Умножьте ещё раз. Первый круг покажет <span class="term">8 × 2 = 16</span>, второй — <span class="term">2 × 2 = 4</span>. У обоих произведений остаток 4.</p>
   </section>
 
   <section aria-labelledby="properties-heading">

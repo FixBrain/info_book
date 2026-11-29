@@ -1078,36 +1078,6 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     <p>Первое слагаемое делится на 4. Достаточно найти остаток от второго, 2 · 3. Получаем 2 · 3 = 6 = 1 · 4 + 2. Значит, у произведения 26 · 15 при делении на 4 <strong>остаток 2</strong>.</p>
   </details>
 
-
-    <div class="wrap-demo" id="multiply-demo">
-      <h3>Два круга для одного умножения</h3>
-      <p>Один круг катится по шкале полных чисел. Другой умножает остатки обоих множителей. В конце шага оба круга касаются своих шкал одной и той же отметкой.</p>
-      <div class="wrap-controls" id="multiply-controls" hidden>
-        <label>Множитель <select id="multiply-increment"></select></label>
-        <label>Модуль <select id="multiply-modulus"><option value="">Выберите</option></select></label>
-        <label>Начальное значение <select id="multiply-start"></select></label>
-        <button id="multiply-add" type="button" disabled>Умножить на 2</button>
-        <button id="multiply-next" class="secondary" type="button" disabled>Найти период</button>
-        <button id="multiply-reset" class="secondary" type="button" disabled>Сначала</button>
-      </div>
-      <figure class="wrap-figure" id="multiply-figure" hidden>
-        <canvas class="wrap-canvas" id="multiply-canvas" aria-hidden="true"></canvas>
-        <figcaption>Шкалы прокручиваются вслед за кругами. После умножения переносим нижнюю отметку второго круга на прямую. С этого остатка начинается следующий шаг. На длинных переходах первый круг пропускает полные обороты.</figcaption>
-      </figure>
-      <p class="formula wrap-equation" id="multiply-equation" hidden></p>
-      <div class="wrap-trail" id="multiply-trail" aria-label="Числа и их остатки"></div>
-      <p id="multiply-status" role="status" aria-live="polite" aria-atomic="true">При умножении на 2 по модулю 7 остатки идут так: 1 → 2 → 4 → 1. Период равен 3.</p>
-      <details id="multiply-calculations" hidden>
-        <summary>Вычисления по шагам</summary>
-        <ol class="formula wrap-equations" id="multiply-equations"></ol>
-      </details>
-      <details id="multiply-powers" hidden>
-        <summary>Те же шаги в виде степеней</summary>
-        <p>Если начать с <var>s</var>, то после <var>n</var> умножений на <var>a</var> получится <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При старте с 1 остаётся просто <var>a</var><sup><var>n</var></sup>.</p>
-        <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
-      </details>
-    </div>
-
   <h3 id="power-replacement">Остатки степеней</h3>
   <p>В произведении можно заменять множители их остатками по одному. Так как 25 = 3 · 7 + 4, каждая замена 25 на 4 убирает число, кратное 7. Поэтому степени 25<sup><i>k</i></sup> и 4<sup><i>k</i></sup> дают одинаковый остаток при делении на 7.</p>
   <p>Для следующей степени достаточно умножить текущий остаток на основание и снова взять остаток. Если остаток повторился, переходы с него повторятся тоже.</p>
@@ -1188,6 +1158,37 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     </div><p class="replacement">Заменяем степени по модулю 3.<br>Знак вычитания перед второй степенью сохраняется.</p>
     <div class="negative-rule">1 − <span class="negative">(−1)</span> + 1 = 3</div><div class="answer">Остаток 0</div></section></div>
   </div>
+
+  <h3 id="multiply-sequence">Умножение на один и тот же множитель</h3>
+  <p>Выбираем начальное число <var>s</var> и каждый раз умножаем на одно и то же число <var>a</var>. После <var>n</var> шагов получаем <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При <var>s</var> = 1 получаются знакомые степени. Сравним, как идут вычисления с любым начальным значением.</p>
+    <div class="wrap-demo" id="multiply-demo">
+      <h3>Два круга для одного умножения</h3>
+      <p>Один круг катится по шкале полных чисел. Другой умножает остатки обоих множителей. В конце шага оба круга касаются своих шкал одной и той же отметкой.</p>
+      <div class="wrap-controls" id="multiply-controls" hidden>
+        <label>Множитель <select id="multiply-increment"></select></label>
+        <label>Модуль <select id="multiply-modulus"><option value="">Выберите</option></select></label>
+        <label>Начальное значение <select id="multiply-start"></select></label>
+        <button id="multiply-add" type="button" disabled>Умножить на 2</button>
+        <button id="multiply-next" class="secondary" type="button" disabled>Найти период</button>
+        <button id="multiply-reset" class="secondary" type="button" disabled>Сначала</button>
+      </div>
+      <figure class="wrap-figure" id="multiply-figure" hidden>
+        <canvas class="wrap-canvas" id="multiply-canvas" aria-hidden="true"></canvas>
+        <figcaption>Шкалы прокручиваются вслед за кругами. После умножения переносим нижнюю отметку второго круга на прямую. С этого остатка начинается следующий шаг. На длинных переходах первый круг пропускает полные обороты.</figcaption>
+      </figure>
+      <p class="formula wrap-equation" id="multiply-equation" hidden></p>
+      <div class="wrap-trail" id="multiply-trail" aria-label="Числа и их остатки"></div>
+      <p id="multiply-status" role="status" aria-live="polite" aria-atomic="true">При умножении на 2 по модулю 7 остатки идут так: 1 → 2 → 4 → 1. Период равен 3.</p>
+      <details id="multiply-calculations" hidden>
+        <summary>Вычисления по шагам</summary>
+        <ol class="formula wrap-equations" id="multiply-equations"></ol>
+      </details>
+      <details id="multiply-powers" hidden>
+        <summary>Те же шаги в виде степеней</summary>
+        <p>Если начать с <var>s</var>, то после <var>n</var> умножений на <var>a</var> получится <span class="term"><var>s</var> · <var>a</var><sup><var>n</var></sup></span>. При старте с 1 остаётся просто <var>a</var><sup><var>n</var></sup>.</p>
+        <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
+      </details>
+    </div>
 
   <h3 id="power-sums">Остатки в развёрнутой записи</h3>
   <p>Вспомним <a href="04-razvernutaya-zapis.html">развёрнутую запись</a> числа.</p>
