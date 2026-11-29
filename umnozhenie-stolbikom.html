@@ -146,13 +146,15 @@ summary { color: #15479e; cursor: pointer; font-weight: 650; }
 footer { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .88rem; margin-top: .9rem; }
 @media(max-width: 670px) {
   .work { grid-template-columns: minmax(0,1fr); }
-  .controls { position: sticky; top: 0; z-index: 5; padding-block: .28rem; background: var(--bg); }
+  #step-controls { position: sticky; top: 0; z-index: 5; margin: 1rem 0 .65rem; padding-bottom: .28rem; background: var(--bg); }
+  .controls { margin: 0; padding-block: .28rem; }
+  #step-controls .calculation { margin: .3rem 0 0; }
   .phase-control { margin-left: 0; }
+  .is-embedded #step-controls { position: static; z-index: auto; background: transparent; }
 }
 .is-embedded body { background: transparent; }
 .is-embedded main { width: 100%; padding: .2rem .35rem .6rem; }
 .is-embedded h1, .is-embedded .intro, .is-embedded .read-more, .is-embedded footer { display: none; }
-.is-embedded .controls { position: static; z-index: auto; background: transparent; }
 </style>
 </head>
 <body>
@@ -170,12 +172,19 @@ footer { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .88rem; mar
       <p class="form-help" id="form-help">До 4 знаков в каждом числе. Допустимые цифры: <span id="allowed-digits">0–4</span>.</p>
       <p id="input-error" role="alert"></p>
     </form>
-    <div class="controls" role="group" aria-label="Управление шагами">
-      <button type="button" id="next" class="primary">Следующий шаг</button>
-      <button type="button" id="back">Назад</button>
-      <button type="button" id="reset">Сначала</button>
-      <span id="step-count"></span>
-      <label class="phase-control">Перейти к <select id="phase"></select></label>
+    <div id="step-controls">
+      <div class="controls" role="group" aria-label="Управление шагами">
+        <button type="button" id="next" class="primary">Следующий шаг</button>
+        <button type="button" id="back">Назад</button>
+        <button type="button" id="reset">Сначала</button>
+        <span id="step-count"></span>
+        <label class="phase-control">Перейти к <select id="phase"></select></label>
+      </div>
+      <div class="calculation" id="calculation">
+        <span class="calc-label" id="calc-label"></span>
+        <div id="equation"></div>
+        <div class="shift-explanation" id="shift-explanation"></div>
+      </div>
     </div>
     <div class="work">
       <div class="board" id="board" role="group" aria-label="Умножение столбиком"></div>
@@ -215,8 +224,14 @@ const artwork = {
 };
 const byId = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowLayout = matchMedia('(max-width: 670px)');
 const motion = [];
 const board = byId('board');
+const stepControls = byId('step-controls');
+const calculation = byId('calculation');
+const calcLabel = byId('calc-label');
+const equation = byId('equation');
+const shiftExplanation = byId('shift-explanation');
 const next = byId('next');
 const back = byId('back');
 const reset = byId('reset');
@@ -247,9 +262,7 @@ let activeRows;
 let activeHeading;
 let sumRow;
 let carryRows;
-let equation;
-let calcLabel;
-let shiftExplanation;
+let calculationDivider;
 let tableBase;
 let tableGuides = [];
 let tableHit;
@@ -555,6 +568,11 @@ function makeWeightRow(title, classes = '', tone = '') {
   return {row, labels};
 }
 
+function placeCalculation() {
+  if (narrowLayout.matches) stepControls.append(calculation);
+  else calculationDivider.before(calculation);
+}
+
 function buildBoard() {
   cells = new Map();
   productRows = new Map();
@@ -574,14 +592,9 @@ function buildBoard() {
   board.append(operandWeights[1].row);
   addRow('bottom', '× Второе', [...model.second].reverse());
 
-  const calculation = element('div', 'calculation');
-  calcLabel = element('span', 'calc-label');
-  equation = element('div');
-  equation.id = 'equation';
-  shiftExplanation = element('div', 'shift-explanation');
-  shiftExplanation.id = 'shift-explanation';
-  calculation.append(calcLabel, equation, shiftExplanation);
-  board.append(calculation, element('div', 'board-rule'));
+  calculationDivider = element('div', 'board-rule');
+  board.append(calculationDivider);
+  placeCalculation();
   completedRows = element('div', 'partial-panel completed-panel');
   completedRows.setAttribute('role', 'group');
   completedRows.setAttribute('aria-label', 'Готовые частичные произведения');
@@ -844,7 +857,7 @@ function render(index, forward = false) {
     const wait = inputIndex ? 390 + (inputIndex - 1) * 90 : 40;
     let resultFromTable = null;
     const origin = step.fromTable && lookupCell?.getBoundingClientRect();
-    if (origin && origin.top >= 0 && origin.bottom <= innerHeight && innerWidth > 670) {
+    if (origin && origin.top >= 0 && origin.bottom <= innerHeight && !narrowLayout.matches) {
       resultFromTable = currentGroup.querySelector('.result');
       fly(lookupCell.textContent, origin, resultFromTable, false, wait);
     }
@@ -898,6 +911,7 @@ function render(index, forward = false) {
       status.textContent = `Ответ ${answer} в основании ${model.base}.`;
     }
     updateControls(step);
+    if (forward && narrowLayout.matches) stepControls.scrollIntoView({block: 'nearest'});
   }
   if (motion.length) {
     locked = true;
@@ -958,6 +972,7 @@ phase.addEventListener('change', () => render(Number(phase.value)));
 
 byId('preview').hidden = false;
 makeExample(firstField.value, secondField.value, Number(baseField.value));
+narrowLayout.addEventListener('change', placeCalculation);
 
 if (document.documentElement.classList.contains('is-embedded')) {
   const main = document.querySelector('main');
