@@ -328,12 +328,50 @@ function makeFinalBookTasks(random) {
     });
   }
 
+  {
+    const base = pick(5, 9);
+    const first = pick(1, 2) * base ** 2 + pick(0, base - 1) * base + pick(1, base - 1);
+    const units = pick(2, base - 1);
+    const second = base + units;
+    const divisor = base - 1;
+    const product = first * second;
+    const quotient = Math.floor(product / divisor);
+    const rest = remainder(product, divisor);
+    const digitSum = (value) => Array.from(format(value, base))
+      .reduce((sum, digit) => sum + alphabet.indexOf(digit), 0);
+    const firstSum = digitSum(first);
+    const secondSum = digitSum(second);
+    const a = indexed(format(first, base), base);
+    const b = indexed(format(second, base), base);
+    const d = indexed(format(divisor, base), base);
+    const p = indexed(format(product, base), base);
+    const q = indexed(format(quotient, base), base);
+    tasks.push({
+      title: 'Произведение, остаток и частное',
+      prompt: 'Сначала найдите остаток произведения по суммам цифр множителей. Затем вычислите произведение и найдите частное при делении с остатком. Все три ответа запишите в указанном основании.',
+      context: onPage(a + ' × ' + b + '. Делитель ' + d + '.'),
+      parts: [
+        text('Остаток', format(rest, base), 'record'),
+        text('Произведение', format(product, base), 'record'),
+        text('Частное', format(quotient, base), 'record'),
+      ],
+      explanation: onPage(
+        'Делитель на 1 меньше основания. Поэтому каждый разрядный вес даёт остаток 1, и для каждого множителя достаточно взять сумму цифр. В десятичной записи суммы равны ' +
+          firstSum + ' и ' + secondSum + '. Их произведение ' + firstSum * secondSum +
+          ' даёт остаток ' + rest + ' при делении на ' + divisor + '.',
+        'Второй множитель состоит из одной группы веса основания и ' + units + ' единиц. Две строки умножения дают ' +
+          indexed(format(first * base, base), base) + ' + ' + indexed(format(first * units, base), base) + ' = ' + p + '.',
+        'При делении произведения столбиком получаем ' + p + ' = ' + d + ' × ' + q + ' + ' + rest + '.',
+      ),
+    });
+  }
+
   return tasks;
 }
 
 const assessmentConfig = {
-  id: "kontrolnaya",
+  id: "kontrolnaya-v2",
   title: "Итоговая контрольная работа",
-  max: 20,
+  max: 23,
   makeTasks: makeFinalBookTasks,
 };

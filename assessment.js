@@ -1,4 +1,4 @@
-// Shared assessment interface for the third block and the final test.
+// Shared interface for section assessments and the final test.
 (() => {
   'use strict';
 
@@ -160,6 +160,7 @@
 
   function renderTask(task, index, result) {
     const section = element('section', 'question');
+    if (task.className) section.classList.add(task.className);
     section.dataset.task = index + 1;
     const heading = element('h2', '', `${index + 1}. ${task.title}`);
     heading.id = `task-heading-${index + 1}`;
