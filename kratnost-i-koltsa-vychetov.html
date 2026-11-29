@@ -158,6 +158,28 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       </details>
     </div>
     <p>Попробуйте умножать на 2 по модулю 6. В последовательности <span class="term">1 → 2 → 4 → 2</span> первой повторяется отметка 2. Умножьте ещё раз. Первый круг покажет <span class="term">8 × 2 = 16</span>, второй — <span class="term">2 × 2 = 4</span>. У обоих произведений остаток 4.</p>
+    <div class="demo wrap-demo" id="power-demo">
+      <h3>От остатка одной степени к следующей</h3>
+      <p>Стартуем с <var>a</var><sup>0</sup> = 1. Чтобы увеличить показатель на 1, умножаем текущий остаток на остаток основания <var>a</var>. Круг катится до этого произведения и показывает новую отметку.</p>
+      <div class="wrap-controls" id="power-controls" hidden>
+        <label>Основание <select id="power-increment"></select></label>
+        <label>Модуль <select id="power-modulus"><option value="">Выберите</option></select></label>
+        <button id="power-add" type="button" disabled>Следующая степень</button>
+        <button id="power-next" class="secondary" type="button" disabled>Найти период</button>
+        <button id="power-reset" class="secondary" type="button" disabled>Сначала</button>
+      </div>
+      <figure class="wrap-figure" id="power-figure" hidden>
+        <canvas class="wrap-canvas" id="power-canvas" aria-hidden="true"></canvas>
+        <figcaption>Число на прямой — произведение остатков. Отметка касания — остаток новой степени и начало следующего шага.</figcaption>
+      </figure>
+      <p class="formula wrap-equation" id="power-equation" hidden></p>
+      <div class="wrap-trail" id="power-trail" aria-label="Степени и их остатки"></div>
+      <p id="power-status" role="status" aria-live="polite" aria-atomic="true">Например, остаток 2² по модулю 6 равен 4. Для 2³ умножаем 4 на 2. Круг катится до 8 и касается прямой отметкой 2.</p>
+      <details id="power-calculations" hidden>
+        <summary>Вычисления по шагам</summary>
+        <ol class="formula wrap-equations" id="power-equations"></ol>
+      </details>
+    </div>
     <h3>Как найти остаток большой степени</h3>
     <p>По модулю 7 степени двойки дают остатки <span class="term">1 → 2 → 4 → 1</span>. Единица возвращается через 3 шага. В числе 100 помещаются 33 полных цикла и ещё один шаг. Поэтому у <span class="term">2<sup>100</sup></span> такой же остаток, как у <span class="term">2<sup>1</sup></span>, то есть 2.</p>
     <p>По модулю 6 цикл <span class="term">2 → 4 → 2</span> начинается на шаге 1. От этого шага до шага 100 остаётся 99 переходов. Это 49 полных циклов и ещё один переход от 2 к 4. Значит, у <span class="term">2<sup>100</sup></span> остаток 4.</p>
@@ -179,7 +201,9 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   </section>
 </main>
 <script>
-function setupResidueDemo(demoId, prefix, multiply = false) {
+function setupResidueDemo(demoId, prefix, operation) {
+  const multiply = operation !== 'addition';
+  const power = operation === 'power';
   const demo = document.getElementById(demoId);
   const control = (name) => demo.querySelector(`#${prefix}-${name}`);
   const stepInput = control('increment');
@@ -221,8 +245,8 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     const previousJump = jumps.at(-1);
     const from = remainderOf(number, modulus);
     const to = from * (step % modulus);
-    const next = number * BigInt(step);
-    const difference = next - number;
+    const next = power ? to % modulus : number * BigInt(step);
+    const difference = power ? 0n : next - number;
     const lap = BigInt(modulus);
     // Keep the first two turns and the final turn, including its partial turn.
     const skipped = difference > 4n * lap ? (difference - 3n * lap) / lap * lap : 0n;
@@ -237,7 +261,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   function readSettings() {
     const step = Number(stepInput.value);
     const modulus = Number(modulusInput.value);
-    const landings = [multiply ? 1n : 0];
+    const landings = [power ? 1 : multiply ? 1n : 0];
     const jumps = [];
     const current = { step, modulus, landings, jumps, repeatIndex: 0, end: 40, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
     if (modulus) {
@@ -395,8 +419,11 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   function powerLabel(value, step, exponent) {
     const text = String(value);
     if (text.length < 10) return text;
-    const superscript = Array.from(String(exponent), digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('');
-    return `${step}${superscript}`;
+    return exponentLabel(step, exponent);
+  }
+
+  function exponentLabel(base, exponent) {
+    return `${base}${Array.from(String(exponent), digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('')}`;
   }
 
   function drawRolling(width, height, full = false) {
@@ -446,13 +473,19 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
 
     if (multiply) {
       const jump = state.jumps[index];
-      write(full ? 'Умножаем полные числа' : 'Умножаем остатки', point(width / 2, 19), theme.ink, 14, true);
+      const heading = power ? `${exponentLabel(step, index)} → ${exponentLabel(step, index + 1)}`
+        : full ? 'Умножаем полные числа' : 'Умножаем остатки';
+      write(heading, point(width / 2, 19), theme.ink, 14, true);
       const operation = full
         ? `${powerLabel(jump.number, step, index)} × ${step} = ${powerLabel(jump.next, step, index + 1)}`
         : `${from} × ${step % modulus} = ${to}`;
       write(operation, point(width / 2, 41), theme.teal, 16, true);
       if (full && jump.skipped) write('Полные обороты пропущены', point(width / 2, 60), theme.ink, 11);
-      if (!full && step !== step % modulus) write(`${step} ≡ ${step % modulus} (mod ${modulus})`, point(width / 2, 60), theme.ink, 11);
+      if (power && connection === 1) {
+        write(`Остаток ${exponentLabel(step, index + 1)} — ${to % modulus}`, point(width / 2, 60), theme.teal, 12, true);
+      } else if (!full && step !== step % modulus) {
+        write(`${step} ≡ ${step % modulus} (mod ${modulus})`, point(width / 2, 60), theme.ink, 11);
+      }
     } else {
       drawOverview(width, 35, { distance, from, to });
     }
@@ -535,7 +568,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    if (multiply && state.modulus) {
+    if (operation === 'multiply' && state.modulus) {
       const stacked = matchMedia('(max-width: 680px)').matches;
       const panelWidth = stacked ? width : width / 2;
       const panelHeight = stacked ? height / 2 : height;
@@ -550,7 +583,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
       }
       const separator = stacked ? [point(0, panelHeight), point(width, panelHeight)] : [point(panelWidth, 0), point(panelWidth, height)];
       stroke(separator, theme.pale, 1);
-    } else if (state.phase !== 'line') drawRolling(width, height);
+    } else if (state.phase !== 'line' || (power && state.modulus)) drawRolling(width, height);
     else if (multiply) write('Выберите модуль', point(width / 2, height / 2), theme.ink, 15, true);
     else drawOverview(width, 65);
   }
@@ -567,8 +600,12 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     result.textContent = remainderOf(landings[index], modulus);
     notation.className = 'term';
     notation.textContent = `(mod ${modulus})`;
-    expression.append(operation);
-    if (reducedOperation !== operation) expression.append(' ≡ ', reducedOperation);
+    if (power) {
+      expression.append(powerTerm(step, index), ' = ', powerTerm(step, index - 1), ' × ', step, ' ≡ ', reducedOperation);
+    } else {
+      expression.append(operation);
+      if (reducedOperation !== operation) expression.append(' ≡ ', reducedOperation);
+    }
     expression.append(' ≡ ', result, ' ', notation);
     equation.replaceChildren(expression);
     equation.hidden = false;
@@ -577,6 +614,15 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     item.append(expression.cloneNode(true));
     equations.append(item);
     calculations.hidden = index < 2;
+  }
+
+  function powerTerm(base, index) {
+    const term = document.createElement('span');
+    term.className = 'term';
+    const exponent = document.createElement('sup');
+    exponent.textContent = index;
+    term.append(base, exponent);
+    return term;
   }
 
   function showTrail(container, index, asPowers = false) {
@@ -607,9 +653,9 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     state.landed = index;
     const number = landings[index];
     const remainder = remainderOf(number, modulus);
-    showTrail(trail, index);
+    showTrail(trail, index, power);
     trail.hidden = false;
-    if (multiply) {
+    if (powers) {
       showTrail(powerTrail, index, true);
       powers.hidden = index === 0;
     }
@@ -641,7 +687,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     find.disabled = findDisabled;
     add.setAttribute('aria-disabled', String(addDisabled || busy));
     find.setAttribute('aria-disabled', String(findDisabled || (busy && state.mode === 'step')));
-    add.textContent = (multiply ? 'Умножить на ' : 'Прибавить ') + state.step;
+    if (!power) add.textContent = (multiply ? 'Умножить на ' : 'Прибавить ') + state.step;
     find.textContent = busy && state.mode === 'period' ? 'Пауза' : phase === 'paused' ? 'Продолжить поиск' : 'Найти период';
   }
 
@@ -664,12 +710,17 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     calculations.hidden = true;
     calculations.open = false;
     equations.replaceChildren();
-    if (multiply) {
+    if (powers) {
       powers.hidden = true;
       powers.open = false;
       powerTrail.replaceChildren();
     }
-    const introduction = multiply ? `Начинаем с 1. Множитель ${state.step}.` : `Прямая от 0 до ${state.end}. Шаг +${state.step}.`;
+    if (power && state.modulus) {
+      showTrail(trail, 0, true);
+      trail.hidden = false;
+    }
+    const introduction = power ? `Начинаем с ${state.step} в степени 0. Остаток — 1.`
+      : multiply ? `Начинаем с 1. Множитель ${state.step}.` : `Прямая от 0 до ${state.end}. Шаг +${state.step}.`;
     status.textContent = introduction + (state.modulus ? ' Можно сделать один шаг или запустить поиск периода.' : ' Выберите модуль для круга.');
     draw();
   }
@@ -735,15 +786,16 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   stepInput.append(...Array.from({ length: 10 }, (_, i) => new Option((multiply ? '' : '+') + (i + 1), i + 1)));
   modulusInput.append(...Array.from({ length: 11 }, (_, i) => new Option(i + 2, i + 2)));
   stepInput.value = '2';
-  if (multiply) modulusInput.value = '7';
+  if (multiply) modulusInput.value = power ? '6' : '7';
   control('controls').hidden = false;
   figure.hidden = false;
   showLine();
   new ResizeObserver(draw).observe(canvas);
 }
 
-setupResidueDemo('residue-demo', 'cycle');
-setupResidueDemo('multiply-demo', 'multiply', true);
+setupResidueDemo('residue-demo', 'cycle', 'addition');
+setupResidueDemo('multiply-demo', 'multiply', 'multiply');
+setupResidueDemo('power-demo', 'power', 'power');
 </script>
 </body>
 </html>
