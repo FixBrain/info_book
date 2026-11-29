@@ -102,6 +102,13 @@ button:disabled { opacity: .48; cursor: default; }
 #division-progress { margin-inline: .15rem; font-size: .85rem; color: var(--muted); }
 .demo-layout { display: grid; gap: .75rem; align-items: start; }
 @media (min-width: 700px) { .demo-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+@media (width < 700px) {
+  .division-step { scroll-margin-block: .35rem; }
+  .division-step > .demo-panel { margin-bottom: .75rem; }
+  .division-step .demo-panel p { margin-block: .3rem; }
+  .division-step .exchange { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .division-step .exchange > span:not(.exchange-arrow) { min-width: 0; }
+}
 .demo-panel { min-width: 0; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
 .division-calculation { display: grid; align-items: start; gap: .65rem .85rem; }
 @media (min-width: 1000px) { .division-calculation { grid-template-columns: minmax(12.5rem, auto) minmax(0, 1fr); } }
@@ -305,13 +312,15 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
         <p class="division-help" id="division-input-help">До 6 знаков в каждом числе. Цифры от 0 до 9.</p>
         <p class="division-error" id="division-error" role="alert"></p>
       </form>
-      <div class="demo-controls" hidden>
-        <button type="button" id="division-back" disabled>Назад</button>
-        <button type="button" id="division-next" class="primary">Следующий шаг</button>
-        <button type="button" id="division-reset" disabled>Сначала</button>
-        <span id="division-progress" role="status" aria-live="polite"></span>
+      <div class="division-step">
+        <div class="demo-controls" hidden>
+          <button type="button" id="division-back" disabled>Назад</button>
+          <button type="button" id="division-next" class="primary">Следующий шаг</button>
+          <button type="button" id="division-reset" disabled>Сначала</button>
+          <span id="division-progress" role="status" aria-live="polite"></span>
+        </div>
+        <p class="model-label" id="division-expression">1301 : 12 · основание 10</p>
       </div>
-      <p class="model-label" id="division-expression">1301 : 12 · основание 10</p>
       <div class="demo-layout">
         <div class="demo-panel division-calculation">
           <div>
@@ -343,9 +352,11 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
               <li class="lookup-fit"><small>8 × 12</small><strong>96</strong></li>
               <li class="lookup-limit"><small>9 × 12</small><strong>108</strong></li>
             </ul>
-            <p class="lookup-comparison" id="division-comparison"><span class="lookup-fit">96</span> ≤ <strong>101</strong> &lt; <span class="lookup-limit">108</span></p>
-            <p class="lookup-key">Слева — кратное, которое берём. Справа — следующее, уже слишком большое.</p>
-            <p class="lookup-key" id="division-boundary" hidden>Следующая граница — делитель, умноженный на основание.</p>
+            <div id="division-choice">
+              <p class="lookup-comparison" id="division-comparison"><span class="lookup-fit">96</span> ≤ <strong>101</strong> &lt; <span class="lookup-limit">108</span></p>
+              <p class="lookup-key" id="division-boundary" hidden>Следующая граница — делитель, умноженный на основание.</p>
+            </div>
+            <p class="lookup-key">Зелёным выделено выбранное кратное, жёлтым — следующее за ним.</p>
           </div>
         </div>
         <div class="demo-panel" id="division-explanation" aria-live="polite">
@@ -486,14 +497,19 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
   const next = find('#division-next');
   const reset = find('#division-reset');
   const progress = find('#division-progress');
+  const stepArea = find('.division-step');
+  const layout = find('.demo-layout');
+  const stepNote = find('#division-explanation');
   const work = find('#division-work');
   const table = find('#division-multiples');
+  const choice = find('#division-choice');
   const comparison = find('#division-comparison');
   const explanation = find('#division-explanation-title');
   const exchange = find('#division-exchange');
   const calculation = find('#division-calculation-line');
   const description = find('#division-description');
   const result = find('#division-result');
+  const narrowLayout = matchMedia('(width < 700px)');
   const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   let run;
   let step = 0;
@@ -678,7 +694,19 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
       : 'Каждую единицу остатка меняем на ' + run.base + ' единиц младшего разряда и добавляем очередную цифру делимого.';
   }
 
-  function showStep(index) {
+  function placeStepNote() {
+    if (narrowLayout.matches) {
+      stepArea.append(stepNote);
+      calculation.before(choice);
+      description.after(exchange);
+    } else {
+      layout.append(stepNote);
+      table.after(choice);
+      calculation.before(exchange);
+    }
+  }
+
+  function showStep(index, reveal = false) {
     step = index;
     const lastStep = run.places.length * 2;
     const finished = step === lastStep;
@@ -693,6 +721,7 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
     next.disabled = finished;
     next.textContent = finished ? 'Готово' : step === lastStep - 1 ? 'Показать ответ' : 'Следующий шаг';
     progress.textContent = 'Шаг ' + step + ' из ' + lastStep;
+    if (reveal && narrowLayout.matches) stepArea.scrollIntoView({block: 'nearest'});
   }
 
   function startDivision() {
@@ -726,9 +755,11 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
     event.preventDefault();
     startDivision();
   });
-  back.addEventListener('click', () => showStep(step - 1));
-  next.addEventListener('click', () => showStep(step + 1));
-  reset.addEventListener('click', () => showStep(0));
+  back.addEventListener('click', () => showStep(step - 1, true));
+  next.addEventListener('click', () => showStep(step + 1, true));
+  reset.addEventListener('click', () => showStep(0, true));
+  narrowLayout.addEventListener('change', placeStepNote);
+  placeStepNote();
   form.hidden = false;
   demo.querySelector('.demo-controls').hidden = false;
   startDivision();
