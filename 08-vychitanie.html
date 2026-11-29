@@ -365,6 +365,15 @@ li+li{margin-top:.35em}
 .exchange-groups i.group-sixteen{border-color:#876907;background:linear-gradient(90deg,#ffe49c,#e8ad21 60%,#b8850e)}
 .exchange-groups .exchange-empty{color:#715139}
 .borrow-mark{color:#205e9e;font-weight:750}
+.borrow-predict h4{margin:0;font-size:1.2rem}
+.borrow-predict form{margin-top:12px}
+.borrow-predict fieldset{min-inline-size:0;border:0;padding:0;margin:0}
+.borrow-predict legend{padding:0;font-weight:650}
+.borrow-predict-choices,.borrow-predict-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.borrow-predict-choices label{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #d5dff0;border-radius:7px;background:#fff;cursor:pointer}
+.borrow-predict-choices input{margin:0;accent-color:var(--accent)}
+.borrow-predict-feedback{font-weight:650}
+.borrow-predict-feedback:empty{display:none}
 .borrow-old{color:#715139;text-decoration-thickness:2px}
 </style>
 <style id="ns-illustration-styles">
@@ -591,9 +600,43 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <h3 id="subtraction-chain">Длинный заём и промежуточные вычитания</h3>
   <p>В примере 100<sub>4</sub> − 2<sub>4</sub> оба младших разряда пусты. Группу по 16 размениваем на четыре группы по 4. Одну из них размениваем на четыре единицы. После этих разменов осталось три группы по 4 и четыре единицы. Убираем две единицы и получаем <b>32<sub>4</sub></b>.</p>
 
+  <section class="intro-column-example borrow-predict" id="borrow-prediction" aria-labelledby="borrow-prediction-title">
+    <h4 id="borrow-prediction-title">Перед первым шагом</h4>
+    <p>Вычитаем в основании 4.</p>
+    <table class="intro-column-table" aria-label="Запись вычитания 102 минус 13 в основании 4">
+      <thead><tr><td></td><th scope="col">Вес 16</th><th scope="col">Вес 4</th><th scope="col">Единицы</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="fraction-sr">Уменьшаемое</span></th><td>1</td><td>0</td><td class="units">2</td></tr>
+        <tr class="intro-column-sign"><th scope="row"><span aria-hidden="true">−</span><span class="fraction-sr">Вычитаемое</span></th><td></td><td>1</td><td class="units">3</td></tr>
+        <tr class="intro-column-rule" aria-hidden="true"><th colspan="4"><hr></th></tr>
+      </tbody>
+    </table>
+    <form id="borrow-prediction-form" hidden>
+      <fieldset>
+        <legend>Из какого разряда начнётся заём?</legend>
+        <div class="borrow-predict-choices">
+          <label><input type="radio" name="donor" value="16" required> Вес 16</label>
+          <label><input type="radio" name="donor" value="4"> Вес 4</label>
+          <label><input type="radio" name="donor" value="none"> Заём не нужен</label>
+        </div>
+      </fieldset>
+      <p class="borrow-predict-feedback" id="borrow-prediction-feedback" role="status"></p>
+      <div class="borrow-predict-actions">
+        <button type="submit">Проверить выбор</button>
+        <button type="button" id="borrow-prediction-open" hidden>Открыть пример в анимации</button>
+      </div>
+    </form>
+    <noscript>
+      <details>
+        <summary>Из какого разряда начнётся заём?</summary>
+        <p>Двух единиц не хватает, чтобы вычесть три. Разряд веса 4 пуст, поэтому заём начнётся с разряда веса 16.</p>
+      </details>
+    </noscript>
+  </section>
+
   <section class="interactive column-model" id="column-subtract" aria-labelledby="column-subtract-heading">
     <h3 id="column-subtract-heading">Вычитание на цветных палочках</h3>
-    <p>Начните с примера 100<sub>4</sub> − 2<sub>4</sub>. По кнопке «Следующий шаг» модель делает один размен или вычитает в одном столбце. «Вычесть целиком» проигрывает весь пример.</p>
+    <p>По кнопке «Следующий шаг» модель делает один размен или вычитает в одном столбце. «Вычесть целиком» проигрывает весь пример.</p>
     <p>Выберите основание от 2 до 20 и введите два целых неотрицательных числа, до восьми цифр в каждом. Уменьшаемое должно быть больше вычитаемого или равно ему.</p>
 
     <div class="ca-panel">
@@ -764,6 +807,9 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   const scroller = byId('sub-column-scroll');
   const grid = byId('sub-column-grid');
   const result = byId('sub-column-result');
+  const prediction = byId('borrow-prediction-form');
+  const predictionFeedback = byId('borrow-prediction-feedback');
+  const openPrediction = byId('borrow-prediction-open');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fields = [baseField, firstField, secondField];
   let example;
@@ -890,6 +936,7 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 
   function updateControls() {
     fields.forEach((field) => { field.disabled = busy; });
+    openPrediction.disabled = busy;
     start.setAttribute('aria-disabled', String(busy || !example));
     previous.setAttribute('aria-disabled', String(busy || !completed));
     next.setAttribute('aria-disabled', String(busy || !example || completed === example.actions.length));
@@ -1162,6 +1209,30 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   start.addEventListener('click', () => runSubtraction(true));
   previous.addEventListener('click', goBack);
   next.addEventListener('click', () => runSubtraction());
+  prediction.addEventListener('change', () => {
+    predictionFeedback.textContent = '';
+    openPrediction.hidden = true;
+  });
+  prediction.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const answer = new FormData(prediction).get('donor');
+    if (answer === '16') {
+      predictionFeedback.textContent = 'Верно. Четвёрок сейчас нет, поэтому начинаем с разряда 2, у которого вес 4² = 16.';
+    } else if (answer === '4') {
+      predictionFeedback.textContent = 'В разряде веса 4 стоит 0. Посмотрите в анимации, где найдётся первая группа для размена.';
+    } else {
+      predictionFeedback.textContent = 'Из двух единиц нельзя вычесть три. Посмотрите, откуда придёт заём.';
+    }
+    openPrediction.hidden = false;
+  });
+  openPrediction.addEventListener('click', () => {
+    baseField.value = '4';
+    firstField.value = '102';
+    secondField.value = '13';
+    prepare(true);
+    next.focus();
+  });
+  prediction.hidden = false;
   prepare(true);
 })();
 </script>
