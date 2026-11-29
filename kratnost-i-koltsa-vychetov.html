@@ -392,6 +392,13 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     return text.length < 10 ? text : `${text.slice(0, 3)}…${text.slice(-3)}`;
   }
 
+  function powerLabel(value, step, exponent) {
+    const text = String(value);
+    if (text.length < 10) return text;
+    const superscript = Array.from(String(exponent), digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('');
+    return `${step}${superscript}`;
+  }
+
   function drawRolling(width, height, full = false) {
     const { step, modulus, landings, repeatIndex, firstRepeat, end, phase } = state;
     const motion = timeline();
@@ -441,7 +448,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
       const jump = state.jumps[index];
       write(full ? 'Умножаем полные числа' : 'Умножаем остатки', point(width / 2, 19), theme.ink, 14, true);
       const operation = full
-        ? `${shortNumber(jump.number)} × ${step} = ${shortNumber(jump.next)}`
+        ? `${powerLabel(jump.number, step, index)} × ${step} = ${powerLabel(jump.next, step, index + 1)}`
         : `${from} × ${step % modulus} = ${to}`;
       write(operation, point(width / 2, 41), theme.teal, 16, true);
       if (full && jump.skipped) write('Полные обороты пропущены', point(width / 2, 60), theme.ink, 11);
