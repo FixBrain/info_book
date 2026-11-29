@@ -51,6 +51,10 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-figure { margin: 0; }
 .wrap-canvas { display: block; width: 100%; height: clamp(16.5rem, 26vw, 18rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
 #residue-demo[data-phase="line"] .wrap-canvas { height: 10.5rem; }
+#multiply-demo .wrap-canvas { height: 17.5rem; }
+@media (max-width: 680px) {
+  #multiply-demo .wrap-canvas { height: 31rem; }
+}
 .wrap-figure figcaption { margin-top: .35rem; font-size: .88rem; color: #6b523b; }
 .wrap-equation { padding: .35rem .65rem; border: 1px solid var(--sand-line); border-radius: .45rem; background: #fffdfa; }
 .wrap-equation strong, .wrap-equations strong { color: var(--teal); }
@@ -60,6 +64,7 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-trail b { color: var(--teal); }
 .wrap-trail span:last-child { border-color: #6b9f91; background: var(--teal-light); }
 .wrap-trail .repeated { border-color: var(--teal); background: var(--teal-light); }
+#multiply-demo :is(.wrap-equation, .wrap-equations, .wrap-trail span) { min-width: 0; overflow-wrap: anywhere; }
 .wrap-demo [role="status"] { margin-bottom: 0; font-weight: 600; }
 .rule { padding: .6rem .8rem; border-inline-start: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 .45rem .45rem 0; }
 details { margin-top: .6rem; }
@@ -126,8 +131,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     <h2 id="multiply-heading">Как повторяются остатки при умножении</h2>
     <p>Начинаем с 1 и каждый раз умножаем на одно и то же число. Чтобы найти следующую отметку, умножаем текущий остаток. Если уже встречали полученный остаток, все переходы с него повторятся.</p>
     <div class="demo wrap-demo" id="multiply-demo">
-      <h3>Умножаем и отмечаем остатки</h3>
-      <p>Круг катится от текущего остатка до произведения. Перед новым шагом у точки касания подписываем её остаток и продолжаем считать от него. Исходные числа видны под кругом.</p>
+      <h3>Два круга для одного умножения</h3>
+      <p>Один круг катится по шкале полных чисел. Другой умножает остатки обоих множителей. В конце шага оба круга касаются своих шкал одной и той же отметкой.</p>
       <div class="wrap-controls" id="multiply-controls" hidden>
         <label>Множитель <select id="multiply-increment"></select></label>
         <label>Модуль <select id="multiply-modulus"><option value="">Выберите</option></select></label>
@@ -137,7 +142,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       </div>
       <figure class="wrap-figure" id="multiply-figure" hidden>
         <canvas class="wrap-canvas" id="multiply-canvas" aria-hidden="true"></canvas>
-        <figcaption>Стрелка на круге соединяет остатки. Если остаток остаётся тем же, появляется петля.</figcaption>
+        <figcaption>Обе шкалы прокручиваются вслед за кругами. На длинных переходах первый круг пропускает полные обороты. После первого повтора можно продолжать умножать по одному шагу.</figcaption>
       </figure>
       <p class="formula wrap-equation" id="multiply-equation" hidden></p>
       <div class="wrap-trail" id="multiply-trail" aria-label="Числа и их остатки"></div>
@@ -152,7 +157,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
         <div class="wrap-trail" id="multiply-power-trail" aria-label="Степени и их остатки"></div>
       </details>
     </div>
-    <p>Попробуйте умножать на 2 по модулю 6. Получится <span class="term">1 → 2 → 4 → 2</span>. Впервые повторится 2, поэтому цикл состоит из переходов <span class="term">2 → 4 → 2</span>.</p>
+    <p>Попробуйте умножать на 2 по модулю 6. В последовательности <span class="term">1 → 2 → 4 → 2</span> первой повторяется отметка 2. Умножьте ещё раз. Первый круг покажет <span class="term">8 × 2 = 16</span>, второй — <span class="term">2 × 2 = 4</span>. У обоих произведений остаток 4.</p>
     <h3>Как найти остаток большой степени</h3>
     <p>По модулю 7 степени двойки дают остатки <span class="term">1 → 2 → 4 → 1</span>. Единица возвращается через 3 шага. В числе 100 помещаются 33 полных цикла и ещё один шаг. Поэтому у <span class="term">2<sup>100</sup></span> такой же остаток, как у <span class="term">2<sup>1</sup></span>, то есть 2.</p>
     <p>По модулю 6 цикл <span class="term">2 → 4 → 2</span> начинается на шаге 1. От этого шага до шага 100 остаётся 99 переходов. Это 49 полных циклов и ещё один переход от 2 к 4. Значит, у <span class="term">2<sup>100</sup></span> остаток 4.</p>
@@ -206,39 +211,61 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   let timer = 0;
   let previousTime;
 
+  function remainderOf(value, modulus) {
+    return typeof value === 'bigint' ? Number(value % BigInt(modulus)) : value % modulus;
+  }
+
+  function appendJump(current) {
+    const { step, modulus, landings, jumps } = current;
+    const number = landings.at(-1);
+    const previousJump = jumps.at(-1);
+    const from = remainderOf(number, modulus);
+    const to = from * (step % modulus);
+    const next = number * BigInt(step);
+    const difference = next - number;
+    const lap = BigInt(modulus);
+    // Keep the first two turns and the final turn, including its partial turn.
+    const skipped = difference > 4n * lap ? (difference - 3n * lap) / lap * lap : 0n;
+    const shown = Number(difference - skipped);
+    const rollDuration = Math.max(940, Math.ceil(Math.max(shown, Math.abs(to - from)) / modulus * 720));
+    const startTime = previousJump ? previousJump.finishTime + landingHold : startHold;
+    const offset = previousJump ? previousJump.offset + previousJump.to - from : 0;
+    jumps.push({ from, to, offset, startTime, finishTime: startTime + rollDuration + chordDuration, rollDuration, number, next, skipped, shown });
+    landings.push(next);
+  }
+
   function readSettings() {
     const step = Number(stepInput.value);
     const modulus = Number(modulusInput.value);
-    const start = multiply ? 1 : 0;
-    const landings = [start];
+    const landings = [multiply ? 1n : 0];
     const jumps = [];
-    let repeatIndex = 0;
+    const current = { step, modulus, landings, jumps, repeatIndex: 0, end: 40, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
     if (modulus) {
-      const seen = new Map([[start, 0]]);
-      let number = start;
+      const seen = new Map([[multiply ? 1 : 0, 0]]);
       let startTime = startHold;
-      let position = start;
       while (true) {
-        const from = multiply ? number % modulus : number;
-        const to = multiply ? from * step : from + step;
-        const rollDuration = Math.max(940, Math.ceil(Math.abs(to - from) / modulus * 720));
-        const finishTime = startTime + rollDuration + chordDuration;
-        // Keep the wheel in place when the line is relabelled from a product to its remainder.
-        jumps.push({ from, to, offset: position - from, startTime, finishTime, rollDuration });
-        position += to - from;
-        startTime = finishTime + landingHold;
-        number = multiply ? number * step : to;
-        const remainder = number % modulus;
-        landings.push(number);
+        if (multiply) {
+          appendJump(current);
+        } else {
+          const from = landings.at(-1);
+          const to = from + step;
+          const rollDuration = Math.max(940, Math.ceil(step / modulus * 720));
+          const finishTime = startTime + rollDuration + chordDuration;
+          jumps.push({ from, to, offset: 0, startTime, finishTime, rollDuration });
+          startTime = finishTime + landingHold;
+          landings.push(to);
+        }
+        const remainder = remainderOf(landings.at(-1), modulus);
         if (seen.has(remainder)) {
-          repeatIndex = seen.get(remainder);
+          current.repeatIndex = seen.get(remainder);
           break;
         }
         seen.set(remainder, landings.length - 1);
       }
+      current.firstRepeat = jumps.length;
     }
-    const end = multiply ? Math.max(12, ...jumps.map(({ to }) => to + 1)) : Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
-    return { step, modulus, landings, jumps, repeatIndex, end, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
+    if (!multiply) current.end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
+    return current;
   }
 
   function point(x, y) {
@@ -298,7 +325,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     const advance = ease(Math.min(1, part / rollDuration));
     const distance = from + (to - from) * advance;
     const connection = Math.max(0, Math.min(1, (part - rollDuration) / chordDuration));
-    return { index, distance, connection, from, to, offset, arrived: part >= rollDuration };
+    return { index, distance, connection, from, to, offset, advance, arrived: part >= rollDuration };
   }
 
   function drawJump(left, right, color, direction = -1) {
@@ -360,43 +387,97 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     ctx.globalAlpha = 1;
   }
 
-  function drawRolling(width, height) {
-    const { step, modulus, landings, repeatIndex, end, phase } = state;
-    const { distance, index, connection, from, to, offset, arrived } = timeline();
+  function shortNumber(value) {
+    const text = String(value);
+    return text.length < 10 ? text : `${text.slice(0, 3)}…${text.slice(-3)}`;
+  }
+
+  function drawRolling(width, height, full = false) {
+    const { step, modulus, landings, repeatIndex, firstRepeat, end, phase } = state;
+    const motion = timeline();
+    let { distance, from, to } = motion;
+    const { index, connection, offset, advance, arrived } = motion;
     const y = height - 63;
     const radius = Math.min(Math.max(Math.min(48, width * .13), modulus * 6.7), width * .21, (y - 72) / 2);
     // One full turn travels exactly modulus divisions along the magnified line.
     const unit = fullTurn * radius / modulus;
     const origin = radius + 15;
-    const camera = Math.max(0, (distance + offset) * unit - (width - origin * 2) * .65) - offset * unit;
+    const followAt = (width - origin * 2) * .65;
+    let camera = Math.max(0, (distance + offset) * unit - followAt) - offset * unit;
+    let phaseDistance = distance;
+    let scaleStart = 0;
+    let scaleEnd = end;
+    let tickValue = (tick) => tick;
+    if (full) {
+      const jump = state.jumps[index];
+      const travel = advance * jump.shown;
+      const whole = Math.floor(travel);
+      const skipped = jump.skipped && travel >= 2 * modulus ? jump.skipped : 0n;
+      const base = jump.number + BigInt(whole) + skipped;
+      distance = travel - whole;
+      phaseDistance = remainderOf(base, modulus) + distance;
+      camera = distance * unit - Math.min((Number(base) + distance) * unit, followAt);
+      scaleStart = -Math.min(Number(base), 1000);
+      scaleEnd = Math.ceil((camera + width - origin) / unit) + 1;
+      from = Number(jump.number - base);
+      to = Number(jump.next - base);
+      tickValue = (tick) => base + BigInt(tick);
+    } else if (multiply) {
+      scaleEnd = Math.max(to + 2, Math.ceil((camera + width - origin) / unit) + 1);
+    }
     const onLine = (number) => point(origin + number * unit - camera, y);
     const center = point(onLine(distance).x, y - radius);
     const onRim = (remainder, inset = 0) => {
-      const angle = Math.PI / 2 + (distance - remainder) * unit / radius;
+      const angle = Math.PI / 2 + (phaseDistance - remainder) * unit / radius;
       return point(center.x + (radius + inset) * Math.cos(angle), center.y + (radius + inset) * Math.sin(angle));
     };
     const lastConnection = connection > 0 ? index : index - 1;
     const nearestTick = Math.round(distance);
     const onTick = Math.abs(distance - nearestTick) < .015;
-    const first = Math.max(0, Math.floor((camera - origin) / unit));
-    const last = Math.min(end, Math.ceil((camera + width - origin) / unit));
+    const first = Math.max(scaleStart, Math.floor((camera - origin) / unit));
+    const last = Math.min(scaleEnd, Math.ceil((camera + width - origin) / unit));
 
     if (multiply) {
-      write('Умножаем текущий остаток', point(width / 2, 19), theme.ink, 12);
-      write(`${from} × ${step} = ${to}`, point(width / 2, 41), theme.teal, 18, true);
+      const jump = state.jumps[index];
+      write(full ? 'Умножаем полные числа' : 'Умножаем остатки', point(width / 2, 19), theme.ink, 14, true);
+      const operation = full
+        ? `${shortNumber(jump.number)} × ${step} = ${shortNumber(jump.next)}`
+        : `${from} × ${step % modulus} = ${to}`;
+      write(operation, point(width / 2, 41), theme.teal, 16, true);
+      if (full && jump.skipped) write('Полные обороты пропущены', point(width / 2, 60), theme.ink, 11);
+      if (!full && step !== step % modulus) write(`${step} ≡ ${step % modulus} (mod ${modulus})`, point(width / 2, 60), theme.ink, 11);
     } else {
       drawOverview(width, 35, { distance, from, to });
     }
-    stroke([onLine(0), onLine(end)], theme.gold, 1.7, 1);
+    const line = multiply ? ctx.createLinearGradient(0, 0, width, 0) : theme.gold;
+    if (multiply) {
+      line.addColorStop(0, '#ae865700');
+      line.addColorStop(.09, theme.gold);
+      line.addColorStop(.91, theme.gold);
+      line.addColorStop(1, '#ae865700');
+    }
+    stroke([onLine(scaleStart), onLine(scaleEnd)], line, 1.7, multiply ? 0 : 1);
     for (let number = first; number <= last; number++) {
       const at = onLine(number);
       const highlighted = number === from || number === to;
+      if (multiply) ctx.globalAlpha = Math.min(1, Math.max(0, Math.min(at.x, width - at.x) / 22));
       stroke([point(at.x, y - 3), point(at.x, y + 6)], theme.gold, 1.1);
-      if (at.x >= 13 && at.x <= width - 13) write(number, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
+      const tick = tickValue(number);
+      const label = full ? shortNumber(tick) : tick;
+      const spacing = Math.max(1, Math.ceil((String(label).length * 7 + 6) / unit));
+      const canLabel = highlighted || (!full && !multiply) || remainderOf(tick, spacing) === 0;
+      const inset = multiply ? Math.max(13, String(label).length * 4) : 13;
+      if (canLabel && at.x >= inset && at.x <= width - inset) write(label, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
     }
+    ctx.globalAlpha = 1;
 
     if (multiply) {
-      if (from !== to) drawJump(point(onLine(from).x, y + 28), point(onLine(to).x, y + 28), theme.teal, 1);
+      const visibleEnd = onLine(to).x;
+      const visibleStart = onLine(from).x;
+      if (from !== to && Math.max(visibleStart, visibleEnd) >= 0 && Math.min(visibleStart, visibleEnd) <= width) {
+        drawJump(point(Math.max(-42, Math.min(width + 42, visibleStart)), y + 28),
+          point(Math.max(-42, Math.min(width + 42, visibleEnd)), y + 28), theme.teal, 1);
+      }
     } else {
       for (let start = Math.floor(first / step) * step; start <= last && start + step <= end; start += step) {
         ctx.globalAlpha = start === from ? 1 : .25;
@@ -408,16 +489,17 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     dot(center, radius, theme.paper, theme.gold);
     stroke([center, onRim(0, -17)], theme.pale, 1.4);
     dot(center, 2.7, theme.gold);
-    for (let jump = 0; jump <= lastConnection; jump++) {
-      drawConnection(landings[jump] % modulus, landings[jump + 1] % modulus,
-        jump === index ? connection : 1, onRim, center, landings.length - 1 - repeatIndex, jump === lastConnection);
+    const firstConnection = multiply && index >= firstRepeat ? Math.max(0, lastConnection - (firstRepeat - repeatIndex) + 1) : 0;
+    for (let jump = firstConnection; jump <= lastConnection; jump++) {
+      drawConnection(remainderOf(landings[jump], modulus), remainderOf(landings[jump + 1], modulus),
+        jump === index ? connection : 1, onRim, center, firstRepeat - repeatIndex, jump === lastConnection);
     }
 
     const visitedThrough = arrived ? index + 1 : index;
-    const visited = new Set(landings.slice(0, visitedThrough + 1).map(number => number % modulus));
-    const active = landings[visitedThrough] % modulus;
+    const visited = new Set(landings.slice(0, Math.min(visitedThrough, firstRepeat) + 1).map(number => remainderOf(number, modulus)));
+    const active = remainderOf(landings[visitedThrough], modulus);
     for (let remainder = 0; remainder < modulus; remainder++) {
-      const contact = onTick && nearestTick % modulus === remainder;
+      const contact = onTick && remainderOf(tickValue(nearestTick), modulus) === remainder;
       const highlighted = remainder === active;
       const label = onRim(remainder, -13);
       dot(onRim(remainder), contact ? 4.4 : 3.3, highlighted ? theme.teal : theme.paper, contact || visited.has(remainder) ? theme.teal : theme.gold);
@@ -428,7 +510,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
 
     const currentContact = arrived ? to : from;
     const previousContact = arrived ? from : multiply ? undefined : landings[index - 1];
-    if (previousContact !== undefined) dot(onLine(previousContact), 3.2, theme.teal);
+    if (previousContact !== undefined && Math.abs(onLine(previousContact).x - width / 2) <= width / 2) dot(onLine(previousContact), 3.2, theme.teal);
     if (onTick && currentContact === nearestTick) dot(onLine(currentContact), 4.4, theme.teal);
     if (phase === 'done') dot(onLine(to), 5.4, theme.teal);
   }
@@ -446,7 +528,22 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    if (state.phase !== 'line' || (multiply && state.modulus)) drawRolling(width, height);
+    if (multiply && state.modulus) {
+      const stacked = matchMedia('(max-width: 680px)').matches;
+      const panelWidth = stacked ? width : width / 2;
+      const panelHeight = stacked ? height / 2 : height;
+      for (let panel = 0; panel < 2; panel++) {
+        ctx.save();
+        ctx.translate(stacked ? 0 : panel * panelWidth, stacked ? panel * panelHeight : 0);
+        ctx.beginPath();
+        ctx.rect(0, 0, panelWidth, panelHeight);
+        ctx.clip();
+        drawRolling(panelWidth, panelHeight, panel === 0);
+        ctx.restore();
+      }
+      const separator = stacked ? [point(0, panelHeight), point(width, panelHeight)] : [point(panelWidth, 0), point(panelWidth, height)];
+      stroke(separator, theme.pale, 1);
+    } else if (state.phase !== 'line') drawRolling(width, height);
     else if (multiply) write('Выберите модуль', point(width / 2, height / 2), theme.ink, 15, true);
     else drawOverview(width, 65);
   }
@@ -456,11 +553,11 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     const previous = landings[index - 1];
     const operator = multiply ? '×' : '+';
     const operation = `${previous} ${operator} ${step}`;
-    const reducedOperation = `${previous % modulus} ${operator} ${step % modulus}`;
+    const reducedOperation = `${remainderOf(previous, modulus)} ${operator} ${step % modulus}`;
     const expression = document.createElement('span');
     const result = document.createElement('strong');
     const notation = document.createElement('span');
-    result.textContent = landings[index] % modulus;
+    result.textContent = remainderOf(landings[index], modulus);
     notation.className = 'term';
     notation.textContent = `(mod ${modulus})`;
     expression.append(operation);
@@ -476,9 +573,10 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   }
 
   function showTrail(container, index, asPowers = false) {
-    const { step, modulus, landings, repeatIndex } = state;
-    const repeated = multiply && index === landings.length - 1;
-    const chips = landings.slice(0, index + 1).map((value, position) => {
+    const { step, modulus, landings, repeatIndex, firstRepeat } = state;
+    const start = multiply ? Math.max(0, index - 11) : 0;
+    const chips = landings.slice(start, index + 1).map((value, offset) => {
+      const position = start + offset;
       const chip = document.createElement('span');
       const result = document.createElement('b');
       if (asPowers) {
@@ -488,19 +586,20 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
       } else {
         chip.textContent = value;
       }
-      result.textContent = value % modulus;
+      result.textContent = remainderOf(value, modulus);
       chip.append(' → ', result);
-      if (repeated && (position === repeatIndex || position === index)) chip.classList.add('repeated');
+      if (multiply && index >= firstRepeat && (position === repeatIndex || position === firstRepeat)) chip.classList.add('repeated');
       return chip;
     });
+    if (start) chips.unshift(document.createTextNode('…'));
     container.replaceChildren(...chips);
   }
 
   function showLanding(index) {
-    const { step, modulus, landings, repeatIndex } = state;
+    const { step, modulus, landings, repeatIndex, firstRepeat } = state;
     state.landed = index;
     const number = landings[index];
-    const remainder = number % modulus;
+    const remainder = remainderOf(number, modulus);
     showTrail(trail, index);
     trail.hidden = false;
     if (multiply) {
@@ -508,7 +607,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
       powers.hidden = index === 0;
     }
     if (index) showEquation(index);
-    if (index === landings.length - 1) {
+    if (index === firstRepeat) {
       const period = index - repeatIndex;
       const report = multiply
         ? `Первый повтор на шаге ${index}. Остаток ${remainder} уже встречался на шаге ${repeatIndex}.`
@@ -517,7 +616,8 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
       demo.dataset.period = String(period);
       demo.dataset.repeatIndex = String(repeatIndex);
     } else if (multiply) {
-      status.textContent = index ? `Шаг ${index}. Остаток числа ${number} — ${remainder}.` : `Начинаем с 1. Каждый шаг умножаем на ${step}.`;
+      const periodNote = index > firstRepeat ? ` Длина периода — ${firstRepeat - repeatIndex}.` : '';
+      status.textContent = index ? `Шаг ${index}. Число ${step} в степени ${index} даёт остаток ${remainder}.${periodNote}` : `Начинаем с 1. Каждый шаг умножаем на ${step}.`;
     } else {
       status.textContent = index ? 'Шаг ' + index + '. Круг коснулся числа ' + number + ' отметкой ' + remainder + '.' : 'Отметка 0 касается начала прямой. Каждый шаг прибавляет ' + step + '.';
     }
@@ -527,11 +627,13 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
     state.phase = phase;
     demo.dataset.phase = phase;
     const busy = phase === 'playing';
-    const finished = !state.modulus || phase === 'done';
+    const addDisabled = !state.modulus || (!multiply && phase === 'done');
+    const findDisabled = !state.modulus || state.landed >= state.firstRepeat;
     reset.disabled = phase === 'line';
-    add.disabled = find.disabled = finished;
-    add.setAttribute('aria-disabled', String(finished || busy));
-    find.setAttribute('aria-disabled', String(finished || (busy && state.mode === 'step')));
+    add.disabled = addDisabled;
+    find.disabled = findDisabled;
+    add.setAttribute('aria-disabled', String(addDisabled || busy));
+    find.setAttribute('aria-disabled', String(findDisabled || (busy && state.mode === 'step')));
     add.textContent = (multiply ? 'Умножить на ' : 'Прибавить ') + state.step;
     find.textContent = busy && state.mode === 'period' ? 'Пауза' : phase === 'paused' ? 'Продолжить поиск' : 'Найти период';
   }
@@ -566,7 +668,7 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   }
 
   function finishPlayback() {
-    setPhase(state.landed === state.landings.length - 1 ? 'done' : 'ready');
+    setPhase(state.landed === state.firstRepeat ? 'done' : 'ready');
   }
 
   function animate(time) {
@@ -590,14 +692,16 @@ function setupResidueDemo(demoId, prefix, multiply = false) {
   }
 
   function startPlayback(mode) {
-    if (!state.modulus || state.phase === 'playing' || state.phase === 'done') return;
+    if (!state.modulus || state.phase === 'playing') return;
+    if (state.landed >= state.firstRepeat && (!multiply || mode === 'period')) return;
     const fromStart = state.phase === 'line';
+    if (multiply && state.landed === state.jumps.length) appendJump(state);
     // A click after a completed manual step starts the next roll immediately.
-    if (state.landed && (state.phase === 'ready' || mode === 'step')) {
+    if (state.landed && (state.phase !== 'paused' || mode === 'step')) {
       state.elapsed = Math.max(state.elapsed, state.jumps[state.landed].startTime);
     }
     state.mode = mode;
-    state.target = mode === 'step' ? state.landed + 1 : state.landings.length - 1;
+    state.target = mode === 'step' ? state.landed + 1 : state.firstRepeat;
     setPhase('playing');
     if (fromStart) showLanding(0);
     if (reduceMotion.matches) {
