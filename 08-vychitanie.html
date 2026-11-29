@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8. Вычитание столбиком</title>
+<link rel="stylesheet" href="intro-column-example.css">
 <style>
 :root{--accent:#2563eb;--bg:#f7f8fa;--card:#fff;--line:#e3e7ee;--ink:#1f2430;--muted:#5b6472}
 *{box-sizing:border-box}
@@ -502,11 +503,31 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 </header>
 <main>
   <h1>8. Вычитание столбиком</h1>
-  <p class="lead">В десятичной системе десяток можно разменять на десять единиц. В основании <i>N</i> так же размениваем одну группу на <i>N</i> палочек соседнего разряда справа. Проследим заём через несколько разрядов и через запятую.</p>
-  <p>Записываем числа <b>в одном основании</b> друг под другом, единицы под единицами. Пустое место в столбце считаем нулём. Движемся справа налево. Ответ записываем в том же основании.</p>
+  <p class="lead">При вычитании столбиком вычитаем цифры одного разряда, начиная с единиц.</p>
+  <p>Записываем числа <b>в одном основании</b> друг под другом, единицы под единицами. Сверху ставим уменьшаемое, снизу — вычитаемое. Пустое место считаем нулём. Здесь уменьшаемое больше вычитаемого или равно ему, а ответ записываем в том же основании.</p>
+
+  <figure class="intro-column-example" id="subtraction-no-borrow">
+    <figcaption>Вычитание без займа</figcaption>
+    <div class="intro-column-layout">
+      <table class="intro-column-table" aria-label="Вычитание столбиком в основании 4">
+        <thead><tr><td></td><th scope="col">Четвёрки</th><th scope="col">Единицы</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="fraction-sr">Уменьшаемое</span></th><td class="fours">3</td><td class="units">2</td></tr>
+          <tr class="intro-column-sign"><th scope="row"><span aria-hidden="true">−</span><span class="fraction-sr">Вычитаемое</span></th><td class="fours">1</td><td class="units">1</td></tr>
+          <tr class="intro-column-rule" aria-hidden="true"><th colspan="3"><hr></th></tr>
+          <tr><th scope="row"><span class="fraction-sr">Разность</span></th><td class="fours">2</td><td class="units">1</td></tr>
+        </tbody>
+      </table>
+      <ol class="intro-column-steps" role="list">
+        <li class="units"><b>Сначала единицы.</b> 2 − 1 = 1.</li>
+        <li class="fours"><b>Затем четвёрки.</b> 3 − 1 = 2.</li>
+      </ol>
+    </div>
+    <p><b>32<sub>4</sub> − 11<sub>4</sub> = 21<sub>4</sub></b>. В каждом разряде сверху достаточно групп, поэтому заём не нужен.</p>
+  </figure>
 
   <h2 id="subtraction">Как выполнить заём</h2>
-  <p>Сверху записываем уменьшаемое, снизу — вычитаемое. Рассматриваем случаи, когда уменьшаемое больше вычитаемого или равно ему.</p>
+  <p>В десятичной системе десяток можно разменять на десять единиц. В основании <i>N</i> одну группу можно разменять на <i>N</i> палочек соседнего разряда справа.</p>
   <ol>
     <li>Если в верхнем ряду достаточно палочек, убираем столько, сколько показывает нижняя цифра. Остаток записываем под чертой.</li>
     <li>Если палочек не хватает, берём одну из ближайшего ненулевого разряда слева. Переносим её на позицию вправо и размениваем на <i>N</i> палочек принимающего разряда.</li>

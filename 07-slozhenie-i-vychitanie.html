@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>7. Сложение столбиком</title>
+<link rel="stylesheet" href="intro-column-example.css">
 <style>
 :root{--accent:#2563eb;--bg:#f7f8fa;--card:#fff;--line:#e3e7ee;--ink:#1f2430;--muted:#5b6472}
 *{box-sizing:border-box}
@@ -328,20 +329,6 @@ li+li{margin-top:.35em}
 .sum-grid .borrow-hit{background:#ffe8b0;color:#57370b;font-weight:750}
 .borrow-trace td{padding:5px 9px}
 
-.no-carry-example{max-width:37rem;margin:18px 0;padding:clamp(12px,3vw,22px);border:1px solid #f0e4b8;border-radius:14px;background:#fffdf3}
-.no-carry-example figcaption{margin-bottom:10px;font-size:1.2rem;font-weight:750}
-.no-carry-layout{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
-.no-carry-column{border-collapse:separate;border-spacing:4px;text-align:center;font-variant-numeric:tabular-nums}
-.no-carry-column thead th{font-size:.8125rem;color:#4d586c;font-weight:600}
-.no-carry-column td{min-width:3.5rem;padding:1px 6px;border:1px solid #d5dff0;border-radius:7px;font-size:1.35rem;font-weight:750}
-.no-carry-sign th{padding-inline-end:4px;font-size:1.2rem}
-.no-carry-rule hr{margin:0;border:0;border-top:2px solid var(--ink)}
-.no-carry-steps{display:grid;gap:6px;flex:1 1 13rem;padding:0;list-style:none;margin:0}
-.no-carry-steps li{padding:4px 8px;border-radius:6px}
-.no-carry-example .units{background:#fff2d9;color:#653a06;border-color:#efcf97}
-.no-carry-example .fours{background:#e9f3ff;color:#164a81}
-.no-carry-example p{margin:.65em 0 0}
-
 .fraction-example{padding-inline:clamp(10px,2.3vw,18px)}
 .fraction-example h3{margin-block-start:0}
 .fraction-table{
@@ -444,19 +431,19 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <p class="lead">При сложении столбиком складываем цифры одного разряда, начиная с единиц.</p>
   <p>Записываем числа <b>в одном основании</b> друг под другом, единицы под единицами. Пустое место в столбце считаем нулём. Движемся справа налево. Ответ записываем в том же основании.</p>
 
-  <figure class="no-carry-example" id="addition-no-carry">
+  <figure class="intro-column-example" id="addition-no-carry">
     <figcaption>Сложение без переноса</figcaption>
-    <div class="no-carry-layout">
-      <table class="no-carry-column" aria-label="Сложение столбиком в основании 4">
+    <div class="intro-column-layout">
+      <table class="intro-column-table" aria-label="Сложение столбиком в основании 4">
         <thead><tr><td></td><th scope="col">Четвёрки</th><th scope="col">Единицы</th></tr></thead>
         <tbody>
           <tr><th scope="row"><span class="fraction-sr">Первое слагаемое</span></th><td class="fours">1</td><td class="units">2</td></tr>
-          <tr class="no-carry-sign"><th scope="row"><span aria-hidden="true">+</span><span class="fraction-sr">Второе слагаемое</span></th><td class="fours">2</td><td class="units">1</td></tr>
-          <tr class="no-carry-rule" aria-hidden="true"><th colspan="3"><hr></th></tr>
+          <tr class="intro-column-sign"><th scope="row"><span aria-hidden="true">+</span><span class="fraction-sr">Второе слагаемое</span></th><td class="fours">2</td><td class="units">1</td></tr>
+          <tr class="intro-column-rule" aria-hidden="true"><th colspan="3"><hr></th></tr>
           <tr><th scope="row"><span class="fraction-sr">Сумма</span></th><td class="fours">3</td><td class="units">3</td></tr>
         </tbody>
       </table>
-      <ol class="no-carry-steps" role="list">
+      <ol class="intro-column-steps" role="list">
         <li class="units"><b>Сначала единицы.</b> 2 + 1 = 3.</li>
         <li class="fours"><b>Затем четвёрки.</b> 1 + 2 = 3.</li>
       </ol>

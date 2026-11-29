@@ -1,0 +1,13 @@
+.intro-column-example{max-width:37rem;margin:18px 0;padding:clamp(12px,3vw,22px);border:1px solid #f0e4b8;border-radius:14px;background:#fffdf3}
+.intro-column-example figcaption{margin-bottom:10px;font-size:1.2rem;font-weight:750}
+.intro-column-layout{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.intro-column-table{border-collapse:separate;border-spacing:4px;text-align:center;font-variant-numeric:tabular-nums}
+.intro-column-table thead th{font-size:.8125rem;color:#4d586c;font-weight:600}
+.intro-column-table td{min-width:3.5rem;padding:1px 6px;border:1px solid #d5dff0;border-radius:7px;font-size:1.35rem;font-weight:750}
+.intro-column-sign th{padding-inline-end:4px;font-size:1.2rem}
+.intro-column-rule hr{margin:0;border:0;border-top:2px solid var(--ink)}
+.intro-column-steps{display:grid;gap:6px;flex:1 1 13rem;padding:0;list-style:none;margin:0}
+.intro-column-steps li{padding:4px 8px;border-radius:6px}
+.intro-column-example .units{background:#fff2d9;color:#653a06;border-color:#efcf97}
+.intro-column-example .fours{background:#e9f3ff;color:#164a81}
+.intro-column-example p{margin:.65em 0 0}
