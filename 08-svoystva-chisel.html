@@ -94,6 +94,30 @@ button:disabled{opacity:.55;cursor:default}
   .binary-exact::after{inset:0 auto 0 0;border-left:0;border-radius:0 .3rem .3rem 0}
 }
 
+.interval-line{
+  display:grid;grid-template-columns:repeat(5,1.85rem minmax(0,1fr)) 1.85rem;
+  max-width:38rem;margin:.6rem auto .8rem;text-align:center;font-variant-numeric:tabular-nums
+}
+.interval-point{
+  padding-top:1.05rem;color:#174a9c;font-weight:700;line-height:1.4
+}
+.interval-point::before{
+  content:"";display:block;width:.7rem;height:.7rem;margin:0 auto .28rem;
+  border:1px solid #2859ac;border-radius:50%;background:#396bc2
+}
+.interval-point:first-child{color:#704900}
+.interval-point:first-child::before{border-color:#a06307;background:#eab448}
+.interval-step{position:relative;color:#445670;font-size:.78rem;font-weight:650;line-height:1.2}
+.interval-step::before,.interval-step::after{content:"";position:absolute;top:1.4rem;color:#4166aa}
+.interval-step::before{inset-inline:.05rem .2rem;border-top:1px solid}
+.interval-step::after{
+  inset-inline-end:.2rem;width:.3rem;height:.3rem;
+  border-top:1px solid;border-right:1px solid;transform:translateY(-50%) rotate(45deg)
+}
+#integer-range-line figcaption{border-top:1px solid #d6e4ff;padding-top:.25rem}
+#integer-range-line figcaption p{margin:.4rem 0}
+.interval-extra{padding:.02em .18em;border-radius:.2em;color:#704900;background:#ffebba}
+
 .int8-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .int8-table th,.int8-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #d6e4ff}
 .int8-table small{display:block;color:var(--muted)}
@@ -192,8 +216,25 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   </div>
 
   <h2 id="integer-range">Количество целых чисел в диапазоне от <i>a</i> до <i>b</i></h2>
-  <p>Пусть <i>a</i> и <i>b</i> — целые числа, <i>a</i> ≤ <i>b</i>. Перечислим целые от −2 до 3 включительно. Получим ряд −2, −1, 0, 1, 2, 3. От первого числа до последнего делаем пять шагов по единице. Чтобы получить количество чисел, к числу шагов прибавляем 1 за начальное число.</p>
+  <p>Длина числового промежутка с конечными границами <i>a</i> ≤ <i>b</i> равна расстоянию между ними <b><i>b</i> − <i>a</i></b> при любом выборе включённых границ. Для целых <i>a</i> и <i>b</i> это число шагов по единице от <i>a</i> до <i>b</i>.</p>
+  <figure class="example" id="integer-range-line" aria-labelledby="integer-range-line-title">
+    <h3 id="integer-range-line-title">От −2 до 3 включительно</h3>
+    <div class="interval-line" role="img" aria-label="Шесть точек от минус двух до трёх. Между соседними точками по одному шагу, всего пять шагов.">
+      <span class="interval-point">−2</span><span class="interval-step">+1</span>
+      <span class="interval-point">−1</span><span class="interval-step">+1</span>
+      <span class="interval-point">0</span><span class="interval-step">+1</span>
+      <span class="interval-point">1</span><span class="interval-step">+1</span>
+      <span class="interval-point">2</span><span class="interval-step">+1</span>
+      <span class="interval-point">3</span>
+    </div>
+    <figcaption>
+      <p>Длина промежутка <b>3 − (−2) = 5</b>. Столько шагов делаем от −2 до 3.</p>
+      <p>Считаем начальную точку и по одной точке после каждого шага. Получаем <b>5 <mark class="interval-extra">+ 1</mark> = 6</b> чисел.</p>
+    </figcaption>
+  </figure>
+  <p>Если берём все целые числа от целого <i>a</i> до целого <i>b</i> включительно, их количество равно</p>
   <p class="formula"><i>b</i> − <i>a</i> + 1</p>
+  <p id="integer-range-rule"><b>Чтобы посчитать все целые в диапазоне</b>, находим первое и последнее подходящие числа. Затем из последнего вычитаем первое и прибавляем 1. Правило работает и с отрицательными границами, и в любой системе счисления. Если подходящих чисел нет, результат равен 0.</p>
   <div class="example" id="numbers-by-length">
     <h3>Сколько чисел имеют заданную длину?</h3>
     <p>Вернёмся к трём двоичным позициям. У положительных чисел с обычной записью из трёх цифр границы 4 и 7. Обе включены, поэтому таких чисел 7 − 4 + 1 = <b>4</b>. Если разрешить ведущие нули, границы 0 и 7 и получается <b>8</b> чисел.</p>
