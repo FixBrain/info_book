@@ -66,6 +66,17 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-trail .repeated { border-color: var(--teal); background: var(--teal-light); }
 #multiply-demo :is(.wrap-equation, .wrap-equations, .wrap-trail span) { min-width: 0; overflow-wrap: anywhere; }
 .wrap-demo [role="status"] { margin-bottom: 0; font-weight: 600; }
+.expanded-terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.expanded-term { position: relative; min-width: 0; padding: .4rem .2rem; text-align: center; border: 1px solid var(--sand-line); border-radius: .45rem; background: #fffdfa; }
+.expanded-term + .expanded-term::before { content: '+'; position: absolute; inset-inline-start: -.45rem; top: .55rem; font-size: .7rem; }
+.expanded-term[aria-current="step"] { border-color: var(--teal); background: var(--teal-light); box-shadow: inset 0 0 0 1px var(--teal); }
+.expanded-term b { color: var(--teal); }
+.expanded-term small { display: block; font-size: .77rem; line-height: 1.35; }
+.expanded-term .formula { margin: 0 0 .3rem; }
+.expanded-phase { margin: .7rem 0 .3rem; font-weight: 700; }
+#expanded-demo .wrap-canvas { height: 14.5rem; }
+#expanded-demo .wrap-equation { min-height: 3rem; }
+#expanded-demo output { display: block; padding: .35rem .65rem; border-radius: .45rem; background: var(--teal-light); }
 .rule { padding: .6rem .8rem; border-inline-start: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 .45rem .45rem 0; }
 details { margin-top: .6rem; }
 summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer; }
@@ -192,7 +203,31 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       <div class="example"><h3>Произведение с кратным множителем</h3><p>Если хотя бы один множитель кратен 6, всё произведение кратно 6. Например, <span class="term">12 · 7 = 6 · (2 · 7)</span>. Остаток 0.</p></div>
       <div class="example"><h3>Остатки могут дать ноль вместе</h3><p>У 8 и 10 остатки 2 и 4. В сумме они дают полную шестёрку, поэтому <span class="term">8 + 10 = 18</span> кратно 6.</p></div>
     </div>
-    <p>Тот же приём работает с разрядными вкладами. Например, в записи <span class="term">431<sub>5</sub> = 4 · 25 + 3 · 5 + 1</span> веса 25, 5 и 1 при делении на 7 дают остатки 4, 5 и 1. Считаем <span class="term">4 · 4 + 3 · 5 + 1 = 32</span>. Остаток от 32 равен 4. Значит, <span class="term">431<sub>5</sub></span> при делении на 7 тоже даёт остаток 4. <a href="09a-kratnost-i-ostatki.html#power-sums">Разбор разрядных вкладов</a></p>
+    <div class="demo wrap-demo" id="expanded-demo">
+      <h3>Остаток по развёрнутой записи</h3>
+      <p>Найдём остаток числа 431<sub>5</sub> при делении на 7. Сначала найдём остатки весов, затем сложим остатки вкладов. Оба раза идём справа налево.</p>
+      <div id="expanded-interactive" hidden>
+        <div class="expanded-terms" aria-label="Развёрнутая запись числа 431 в пятеричной системе">
+          <div class="expanded-term"><p class="formula">4 · 5<sup>2</sup></p><small>Вес <span data-weight></span></small><small>Остаток веса <b data-weight-remainder>—</b></small><small>Остаток вклада <b data-contribution>—</b></small></div>
+          <div class="expanded-term"><p class="formula">3 · 5<sup>1</sup></p><small>Вес <span data-weight></span></small><small>Остаток веса <b data-weight-remainder>—</b></small><small>Остаток вклада <b data-contribution>—</b></small></div>
+          <div class="expanded-term"><p class="formula">1 · 5<sup>0</sup></p><small>Вес <span data-weight></span></small><small>Остаток веса <b data-weight-remainder>—</b></small><small>Остаток вклада <b data-contribution>—</b></small></div>
+        </div>
+        <p class="expanded-phase" id="expanded-phase">Остатки весов</p>
+        <figure class="wrap-figure">
+          <canvas class="wrap-canvas" id="expanded-canvas" aria-hidden="true"></canvas>
+          <figcaption>Число на прямой — результат действия. Отметка касания — его остаток по модулю 7.</figcaption>
+        </figure>
+        <div class="formula wrap-equation" id="expanded-equation"></div>
+        <p id="expanded-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <output class="formula" id="expanded-result" aria-live="off" hidden></output>
+        <div class="wrap-controls">
+          <button id="expanded-next" type="button">Следующий шаг</button>
+          <button id="expanded-reset" class="secondary" type="button">Сначала</button>
+        </div>
+      </div>
+      <noscript><p>Веса 25, 5 и 1 дают остатки 4, 5 и 1. Остатки вкладов равны 2, 1 и 1. Их сумма равна 4, поэтому 431<sub>5</sub> ≡ 4 (mod 7).</p></noscript>
+    </div>
+    <p><a href="09a-kratnost-i-ostatki.html#power-sums">Разбор разрядных вкладов</a></p>
     <details>
       <summary>Проверить себя</summary>
       <p>Стартуем с остатка 1 по модулю 6 и прибавляем 2. Когда впервые вернёмся к 1? Появится ли остаток 0?</p>
@@ -201,6 +236,92 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   </section>
 </main>
 <script>
+const theme = { ink: '#553b25', teal: '#256359', gold: '#ae8657', pale: '#d9c6ac', paper: '#fffdfa' };
+const fullTurn = 2 * Math.PI;
+
+function point(x, y) {
+  return { x, y };
+}
+
+function canvasDrawing(ctx) {
+  function write(text, p, color, size, bold = false) {
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = (bold ? '700 ' : '500 ') + size + 'px system-ui, sans-serif';
+    ctx.fillText(text, p.x, p.y);
+  }
+
+  function stroke(points, color, width, arrowAt = 0) {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    if (!arrowAt) return;
+    const index = Math.max(1, Math.round((points.length - 1) * arrowAt));
+    const tip = points[index];
+    const tail = points[index - 1];
+    const direction = Math.atan2(tip.y - tail.y, tip.x - tail.x);
+    const length = Math.min(7, Math.max(3, Math.hypot(tip.x - points[0].x, tip.y - points[0].y) * .46));
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    for (const sign of [-1, 1]) {
+      const angle = direction + sign * .5;
+      ctx.lineTo(tip.x - length * Math.cos(angle), tip.y - length * Math.sin(angle));
+      if (sign < 0) ctx.moveTo(tip.x, tip.y);
+    }
+    ctx.stroke();
+  }
+
+  function dot(p, radius, fill, border) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, fullTurn);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+
+  function drawJump(left, right, color, direction = -1) {
+    const rise = Math.min(28, 9 + Math.abs(right.x - left.x) * .23) * direction;
+    const points = Array.from({ length: 17 }, (_, index) => {
+      const t = index / 16;
+      return point(left.x + (right.x - left.x) * t, left.y + 4 * rise * t * (1 - t));
+    });
+    stroke(points, color, 1.55, 1);
+  }
+
+  function drawConnection(start, finish, amount, onRim, center, period, latest) {
+    const from = onRim(start, -4);
+    const to = onRim(finish, -4);
+    const points = Array.from({ length: 21 }, (_, index) => {
+      const t = amount * index / 20;
+      if (start === finish) {
+        const anchor = onRim(start, -19);
+        const offset = Math.atan2(from.y - center.y, from.x - center.x);
+        const angle = offset + .19 + t * (fullTurn - .38);
+        return point(anchor.x + 12 * Math.cos(angle), anchor.y + 12 * Math.sin(angle));
+      }
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const bend = period === 2 ? Math.sin(Math.PI * t) * 6 / Math.hypot(dx, dy) : 0;
+      return point(from.x + t * dx - bend * dy, from.y + t * dy + bend * dx);
+    });
+    ctx.globalAlpha = latest ? 1 : .56;
+    stroke(points, theme.teal, latest ? 2.6 : 1.8, amount === 1 ? .72 : 0);
+    ctx.globalAlpha = 1;
+  }
+
+  return { write, stroke, dot, drawJump, drawConnection };
+}
+
 function setupResidueDemo(demoId, prefix, operation) {
   const multiply = operation !== 'addition';
   const power = operation === 'power';
@@ -222,10 +343,9 @@ function setupResidueDemo(demoId, prefix, operation) {
   const powerTrail = control('power-trail');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const { write, stroke, dot, drawJump, drawConnection } = canvasDrawing(ctx);
 
-  const theme = { ink: '#553b25', teal: '#256359', gold: '#ae8657', pale: '#d9c6ac', paper: '#fffdfa' };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const fullTurn = 2 * Math.PI;
   const startHold = 430;
   const chordDuration = 220;
   const landingHold = 700;
@@ -292,55 +412,6 @@ function setupResidueDemo(demoId, prefix, operation) {
     return current;
   }
 
-  function point(x, y) {
-    return { x, y };
-  }
-
-  function write(text, p, color, size, bold = false) {
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = (bold ? '700 ' : '500 ') + size + 'px system-ui, sans-serif';
-    ctx.fillText(text, p.x, p.y);
-  }
-
-  function stroke(points, color, width, arrowAt = 0) {
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    if (!arrowAt) return;
-    const index = Math.max(1, Math.round((points.length - 1) * arrowAt));
-    const tip = points[index];
-    const tail = points[index - 1];
-    const direction = Math.atan2(tip.y - tail.y, tip.x - tail.x);
-    const length = Math.min(7, Math.max(3, Math.hypot(tip.x - points[0].x, tip.y - points[0].y) * .46));
-    ctx.beginPath();
-    ctx.moveTo(tip.x, tip.y);
-    for (const sign of [-1, 1]) {
-      const angle = direction + sign * .5;
-      ctx.lineTo(tip.x - length * Math.cos(angle), tip.y - length * Math.sin(angle));
-      if (sign < 0) ctx.moveTo(tip.x, tip.y);
-    }
-    ctx.stroke();
-  }
-
-  function dot(p, radius, fill, border) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, radius, 0, fullTurn);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (border) {
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-  }
-
   function timeline() {
     const { elapsed, jumps } = state;
     const index = Math.max(0, jumps.findLastIndex(({ startTime }) => elapsed >= startTime));
@@ -350,15 +421,6 @@ function setupResidueDemo(demoId, prefix, operation) {
     const distance = from + (to - from) * advance;
     const connection = Math.max(0, Math.min(1, (part - rollDuration) / chordDuration));
     return { index, distance, connection, from, to, offset, advance, arrived: part >= rollDuration };
-  }
-
-  function drawJump(left, right, color, direction = -1) {
-    const rise = Math.min(28, 9 + Math.abs(right.x - left.x) * .23) * direction;
-    const points = Array.from({ length: 17 }, (_, index) => {
-      const t = index / 16;
-      return point(left.x + (right.x - left.x) * t, left.y + 4 * rise * t * (1 - t));
-    });
-    stroke(points, color, 1.55, 1);
   }
 
   function drawOverview(width, y, currentJump = null) {
@@ -388,27 +450,6 @@ function setupResidueDemo(demoId, prefix, operation) {
     dot(onScale(0), 3.2, theme.teal);
     const preview = [0, step, step * 2, step * 3].join(' → ');
     write(preview + ' → …', point(width / 2, y + 59), theme.teal, 15, true);
-  }
-
-  function drawConnection(start, finish, amount, onRim, center, period, latest) {
-    const from = onRim(start, -4);
-    const to = onRim(finish, -4);
-    const points = Array.from({ length: 21 }, (_, index) => {
-      const t = amount * index / 20;
-      if (start === finish) {
-        const anchor = onRim(start, -19);
-        const offset = Math.atan2(from.y - center.y, from.x - center.x);
-        const angle = offset + .19 + t * (fullTurn - .38);
-        return point(anchor.x + 12 * Math.cos(angle), anchor.y + 12 * Math.sin(angle));
-      }
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const bend = period === 2 ? Math.sin(Math.PI * t) * 6 / Math.hypot(dx, dy) : 0;
-      return point(from.x + t * dx - bend * dy, from.y + t * dy + bend * dx);
-    });
-    ctx.globalAlpha = latest ? 1 : .56;
-    stroke(points, theme.teal, latest ? 2.6 : 1.8, amount === 1 ? .72 : 0);
-    ctx.globalAlpha = 1;
   }
 
   function shortNumber(value) {
@@ -793,9 +834,208 @@ function setupResidueDemo(demoId, prefix, operation) {
   new ResizeObserver(draw).observe(canvas);
 }
 
+function setupExpandedDemo() {
+  const demo = document.querySelector('#expanded-demo');
+  const content = demo.querySelector('#expanded-interactive');
+  const canvas = demo.querySelector('#expanded-canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const { write, stroke, dot, drawJump, drawConnection } = canvasDrawing(ctx);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const phaseLabel = demo.querySelector('#expanded-phase');
+  const equation = demo.querySelector('#expanded-equation');
+  const status = demo.querySelector('#expanded-status');
+  const result = demo.querySelector('#expanded-result');
+  const next = demo.querySelector('#expanded-next');
+  const reset = demo.querySelector('#expanded-reset');
+  const terms = Array.from(demo.querySelectorAll('.expanded-term')).reverse();
+  const base = 5;
+  const modulus = 7;
+  const digits = [1, 3, 4];
+  const weights = digits.map((_, index) => base ** index);
+  const weightRemainders = weights.map(weight => weight % modulus);
+  const contributionRemainders = digits.map((digit, index) => digit * weightRemainders[index] % modulus);
+  const totals = [];
+  let total = 0;
+  for (const remainder of contributionRemainders) {
+    total = (total + remainder) % modulus;
+    totals.push(total);
+  }
+
+  const moves = [{ phase: 'weights', index: 0, from: 1, to: 1 }];
+  for (let index = 1; index < digits.length; index++) {
+    const from = weightRemainders[index - 1];
+    moves.push({ phase: 'weights', index, from, to: from * (base % modulus) });
+  }
+  moves.push({ phase: 'contributions', index: -1, from: 0, to: 0 });
+  for (let index = 0; index < digits.length; index++) {
+    const from = totals[index - 1] ?? 0;
+    moves.push({ phase: 'contributions', index, from, to: from + contributionRemainders[index] });
+  }
+
+  let step = 0;
+  let progress = 1;
+  let frame = null;
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const { phase, index, from, to } = moves[step];
+    const position = from + (to - from) * progress;
+    const y = height - 60;
+    const radius = Math.min(53, width * .18);
+    const unit = fullTurn * radius / modulus;
+    const origin = radius + 15;
+    const camera = Math.max(0, origin + position * unit - width * .61);
+    const onLine = (number) => point(origin + number * unit - camera, y);
+    const center = point(onLine(position).x, y - radius);
+    const onRim = (remainder, inset = 0) => {
+      const angle = Math.PI / 2 + (position - remainder) * fullTurn / modulus;
+      return point(center.x + (radius + inset) * Math.cos(angle), center.y + (radius + inset) * Math.sin(angle));
+    };
+    const first = Math.max(0, Math.floor((camera - origin) / unit));
+    const last = Math.ceil((camera + width - origin) / unit);
+    const operator = phase === 'weights' ? '×' : '+';
+    const operation = index < 0 ? 'Начинаем с 0' : step === 0 ? 'Вес единиц — 1'
+      : `${from} ${operator} ${operator === '×' ? base % modulus : contributionRemainders[index]} = ${to}`;
+
+    write(operation, point(width / 2, 22), theme.ink, 16, true);
+    if (progress === 1) write(`Остаток — ${to % modulus}`, point(width / 2, 44), theme.teal, 13, true);
+    stroke([onLine(0), onLine(last)], theme.gold, 1.5);
+    for (let number = first; number <= last; number++) {
+      const at = onLine(number);
+      if (at.x < 12 || at.x > width - 12) continue;
+      const highlighted = number === from || number === to;
+      stroke([point(at.x, y - 3), point(at.x, y + 6)], theme.gold, 1.1);
+      write(number, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
+    }
+    if (from !== to) {
+      drawJump(point(Math.max(-36, onLine(from).x), y + 27), point(Math.min(width + 36, onLine(to).x), y + 27), theme.teal, 1);
+    }
+
+    dot(center, radius, theme.paper, theme.gold);
+    stroke([center, onRim(0, -17)], theme.pale, 1.4);
+    dot(center, 2.7, theme.gold);
+    if (progress === 1 && from !== to) drawConnection(from % modulus, to % modulus, 1, onRim, center, 1, true);
+    const active = (progress === 1 ? to : from) % modulus;
+    for (let remainder = 0; remainder < modulus; remainder++) {
+      const label = onRim(remainder, -13);
+      const highlighted = remainder === active;
+      dot(onRim(remainder), highlighted ? 4.4 : 3.3, highlighted ? theme.teal : theme.paper, highlighted ? theme.teal : theme.gold);
+      if (highlighted) dot(label, 8.5, theme.teal);
+      write(remainder, label, highlighted ? theme.paper : theme.ink, 11, true);
+    }
+    dot(onLine(position), 4, progress === 1 ? theme.teal : theme.gold);
+  }
+
+  function showStep() {
+    const { phase, index, from, to } = moves[step];
+    const weighing = phase === 'weights';
+    const settled = progress === 1;
+    const complete = settled && step === moves.length - 1;
+    const remainder = to % modulus;
+    demo.dataset.phase = complete ? 'done' : phase;
+    demo.dataset.step = String(step);
+    demo.dataset.moving = String(!settled);
+    phaseLabel.textContent = weighing ? 'Остатки весов' : 'Сумма остатков вкладов';
+
+    for (const [rank, term] of terms.entries()) {
+      const knownWeight = step > rank || (step === rank && settled);
+      const contributionStep = digits.length + 1 + rank;
+      const knownContribution = step > contributionStep || (step === contributionStep && settled);
+      if (rank === index) term.setAttribute('aria-current', 'step');
+      else term.removeAttribute('aria-current');
+      term.querySelector('[data-weight]').textContent = weights[rank];
+      term.querySelector('[data-weight-remainder]').textContent = knownWeight ? weightRemainders[rank] : '—';
+      term.querySelector('[data-contribution]').textContent = knownContribution ? contributionRemainders[rank] : '—';
+    }
+
+    if (step === 0) {
+      equation.innerHTML = '5<sup>0</sup> = 1';
+      status.textContent = 'Начинаем с разряда единиц. Его вес и остаток равны 1.';
+    } else if (weighing) {
+      const weight = `5<sup>${index}</sup>`;
+      const comparison = settled && to !== remainder ? ` ≡ <strong>${remainder}</strong> <span class="term">(mod 7)</span>` : '';
+      equation.innerHTML = `${weight} = ${from} · 5 = ${to}${comparison}`;
+      status.textContent = settled ? `Вес ${weights[index]} даёт остаток ${remainder}.` : `Умножаем остаток предыдущего веса ${from} на 5.`;
+    } else if (index < 0) {
+      equation.textContent = 'Сумма остатков = 0';
+      status.textContent = 'Теперь складываем остатки вкладов. Сумма пока равна нулю.';
+    } else {
+      const digit = digits[index];
+      const weight = weights[index];
+      const partial = contributionRemainders[index];
+      const weightComparison = weight === weightRemainders[index] ? '' : ` ≡ ${digit} · ${weightRemainders[index]}`;
+      const sumComparison = settled ? ` ≡ <strong>${remainder}</strong>` : '';
+      equation.innerHTML = `<div>${digit} · ${weight}${weightComparison} ≡ <strong>${partial}</strong> <span class="term">(mod 7)</span></div><div>${from} + ${partial}${sumComparison}${settled ? ' <span class="term">(mod 7)</span>' : ''}</div>`;
+      status.textContent = complete ? `Остаток числа 431 в пятеричной системе при делении на 7 равен ${remainder}.`
+        : settled ? `Остаток накопленной суммы равен ${remainder}.` : `К остатку суммы ${from} прибавляем остаток вклада ${partial}.`;
+    }
+
+    result.hidden = !complete;
+    if (complete) result.innerHTML = `431<sub>5</sub> ≡ <strong>${remainder}</strong> <span class="term">(mod 7)</span>`;
+    next.setAttribute('aria-disabled', String(!settled || complete));
+    next.textContent = complete ? 'Готово' : weighing && index === digits.length - 1 && settled ? 'Перейти к вкладам' : 'Следующий шаг';
+    reset.disabled = step === 0;
+    draw();
+  }
+
+  function advance() {
+    if (frame !== null || step >= moves.length - 1) return;
+    step++;
+    const { from, to } = moves[step];
+    if (reducedMotion.matches || from === to) {
+      progress = 1;
+      showStep();
+      return;
+    }
+
+    progress = 0;
+    showStep();
+    let start;
+    const duration = Math.max(900, (to - from) * 65);
+    function animate(now) {
+      start ??= now;
+      const time = Math.min(1, (now - start) / duration);
+      progress = time * time * (3 - 2 * time);
+      if (time === 1) {
+        frame = null;
+        showStep();
+      } else {
+        draw();
+        frame = requestAnimationFrame(animate);
+      }
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  next.addEventListener('click', advance);
+  reset.addEventListener('click', () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    step = 0;
+    progress = 1;
+    showStep();
+  });
+  content.hidden = false;
+  showStep();
+  new ResizeObserver(draw).observe(canvas);
+}
+
 setupResidueDemo('residue-demo', 'cycle', 'addition');
 setupResidueDemo('multiply-demo', 'multiply', 'multiply');
 setupResidueDemo('power-demo', 'power', 'power');
+setupExpandedDemo();
 </script>
 </body>
 </html>
