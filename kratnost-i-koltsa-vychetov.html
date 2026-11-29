@@ -49,7 +49,7 @@ a { color: #174a9c; text-underline-offset: .16em; }
 .wrap-controls button.secondary { background: #fffdfa; color: var(--teal); }
 .wrap-controls button:disabled { opacity: .54; cursor: default; }
 .wrap-figure { margin: 0; }
-.wrap-canvas { display: block; width: 100%; height: clamp(20rem, 48vw, 24rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
+.wrap-canvas { display: block; width: 100%; height: clamp(16.5rem, 26vw, 18rem); border: 1px solid var(--sand-line); border-radius: .55rem; background: #fffdfa; }
 [data-phase="line"] .wrap-canvas { height: 10.5rem; }
 .wrap-figure figcaption { margin-top: .35rem; font-size: .88rem; color: #6b523b; }
 .wrap-trail { display: flex; flex-wrap: wrap; gap: .28rem; margin-block: .55rem; }
@@ -87,17 +87,17 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     <p>Если каждый раз прибавлять одно и то же число <var>d</var>, порядок остатков повторяется с самого начала. По модулю <var>m</var> за <var>m</var> шагов прибавится <var>m</var> · <var>d</var>, то есть целое число групп по <var>m</var>. Мы вернёмся к исходному остатку. Иногда цикл замыкается раньше, как у <strong>+2</strong> по модулю 6.</p>
 
     <div class="demo" id="residue-demo">
-      <h3>Наматываем прямую на круг</h3>
-      <p>Выберите шаг и модуль. Модуль задаёт, сколько делений прямой помещается в одном обороте круга.</p>
+      <h3>Катим круг по числовой прямой</h3>
+      <p>Выберите шаг и модуль. За один оборот круг прокатывается на столько делений, сколько указано в модуле.</p>
       <div class="wrap-controls" id="cycle-controls" hidden>
         <label>Шаг <select id="cycle-increment"></select></label>
         <label>Модуль <select id="cycle-modulus"><option value="">Выберите</option></select></label>
-        <button id="cycle-next" type="button" disabled>Намотать на круг</button>
+        <button id="cycle-next" type="button" disabled>Прокатить круг</button>
         <button id="cycle-reset" class="secondary" type="button" disabled>К прямой</button>
       </div>
       <figure class="wrap-figure" id="cycle-figure" hidden>
         <canvas class="wrap-canvas" id="cycle-canvas" aria-hidden="true"></canvas>
-        <figcaption>Стрелки соединяют концы шагов. Период найден, когда стрелка впервые приводит к уже отмеченному остатку.</figcaption>
+        <figcaption>В конце каждого шага стрелка внутри круга соединяет две отметки касания. При первом повторе отметки круг останавливается.</figcaption>
       </figure>
       <div class="wrap-trail" id="cycle-trail" aria-label="Числа и их остатки"></div>
       <p id="cycle-status" role="status" aria-live="polite" aria-atomic="true">При шаге +2 по модулю 6 числа 0, 2, 4, 6 дают остатки 0, 2, 4, 0. Период равен 3.</p>
@@ -144,8 +144,9 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
   const theme = { ink: '#553b25', teal: '#256359', gold: '#ae8657', pale: '#d9c6ac', paper: '#fffdfa' };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const fullTurn = 2 * Math.PI;
-  const top = -Math.PI / 2;
-  const jumpDuration = 560;
+  const startHold = 430;
+  const chordDuration = 220;
+  const landingHold = 240;
   const ease = (x) => x * x * (3 - 2 * x);
   let state;
   let frame = 0;
@@ -165,7 +166,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       }
     }
     const end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
-    return { step, modulus, landings, end, elapsed: 0, phase: 'line' };
+    const rollDuration = modulus ? Math.max(780, Math.ceil(step / modulus * 600)) : 0;
+    return { step, modulus, landings, end, rollDuration, elapsed: 0, phase: 'line' };
   }
 
   function point(x, y) {
@@ -180,7 +182,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     ctx.fillText(text, p.x, p.y);
   }
 
-  function stroke(points, color, width, arrow = false) {
+  function stroke(points, color, width, arrowAt = 0) {
     ctx.beginPath();
     ctx.moveTo(points[0].x, points[0].y);
     for (const p of points.slice(1)) ctx.lineTo(p.x, p.y);
@@ -189,9 +191,10 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
-    if (!arrow) return;
-    const tip = points.at(-1);
-    const tail = points.at(-2);
+    if (!arrowAt) return;
+    const index = Math.max(1, Math.round((points.length - 1) * arrowAt));
+    const tip = points[index];
+    const tail = points[index - 1];
     const direction = Math.atan2(tip.y - tail.y, tip.x - tail.x);
     const length = Math.min(7, Math.max(3, Math.hypot(tip.x - points[0].x, tip.y - points[0].y) * .46));
     ctx.beginPath();
@@ -216,6 +219,146 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     }
   }
 
+  function timeline() {
+    const { elapsed, landings, rollDuration } = state;
+    const period = landings.length - 1;
+    const interval = rollDuration + chordDuration + landingHold;
+    const duration = startHold + period * interval - landingHold;
+    const time = Math.max(0, elapsed - startHold);
+    const index = Math.min(period - 1, Math.floor(time / interval));
+    const part = time - index * interval;
+    const advance = ease(Math.min(1, part / rollDuration));
+    const distance = landings[index] + state.step * advance;
+    const connection = Math.max(0, Math.min(1, (part - rollDuration) / chordDuration));
+    return { duration, index, distance, connection };
+  }
+
+  function drawJump(left, right, color, direction = -1) {
+    const rise = Math.min(28, 9 + (right.x - left.x) * .23) * direction;
+    const points = Array.from({ length: 17 }, (_, index) => {
+      const t = index / 16;
+      return point(left.x + (right.x - left.x) * t, left.y + 4 * rise * t * (1 - t));
+    });
+    stroke(points, color, 1.55, 1);
+  }
+
+  function drawOverview(width, y, currentJump = null) {
+    const { end, step } = state;
+    const onScale = (number) => point(17 + number * (width - 34) / end, y);
+    const labelEvery = end > 70 ? 20 : width >= 560 ? 5 : 10;
+    stroke([onScale(0), onScale(end)], theme.gold, 1.5, 1);
+    for (let number = 0; number <= end; number++) {
+      const tick = onScale(number);
+      const labelled = number === end || (number % labelEvery === 0 && end - number >= labelEvery / 2);
+      stroke([point(tick.x, y - 2), point(tick.x, y + (labelled ? 6 : 2))], theme.gold, labelled ? 1 : .7);
+      if (labelled) write(number, point(tick.x, y + 17), theme.ink, 11);
+    }
+    if (currentJump) {
+      const { distance, from, to } = currentJump;
+      stroke([onScale(0), onScale(distance)], theme.teal, 2);
+      drawJump(onScale(from), onScale(to), theme.teal);
+      dot(onScale(distance), 3.6, theme.teal);
+      return;
+    }
+    const labelJumps = onScale(step).x - onScale(0).x >= 22;
+    for (let start = 0; start + step <= end; start += step) {
+      drawJump(onScale(start), onScale(start + step), theme.teal);
+      dot(onScale(start + step), 2.8, theme.teal);
+      if (labelJumps) write(start + step, point(onScale(start + step).x, y - 41), theme.teal, 12, true);
+    }
+    dot(onScale(0), 3.2, theme.teal);
+    const preview = [0, step, step * 2, step * 3].join(' → ');
+    write(preview + ' → …', point(width / 2, y + 59), theme.teal, 15, true);
+  }
+
+  function drawConnection(start, finish, amount, onRim, center, period, latest) {
+    const from = onRim(start, -4);
+    const to = onRim(finish, -4);
+    const points = Array.from({ length: 21 }, (_, index) => {
+      const t = amount * index / 20;
+      if (start === finish) {
+        const anchor = onRim(start, -19);
+        const offset = Math.atan2(from.y - center.y, from.x - center.x);
+        const angle = offset + .19 + t * (fullTurn - .38);
+        return point(anchor.x + 12 * Math.cos(angle), anchor.y + 12 * Math.sin(angle));
+      }
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const bend = period === 2 ? Math.sin(Math.PI * t) * 6 / Math.hypot(dx, dy) : 0;
+      return point(from.x + t * dx - bend * dy, from.y + t * dy + bend * dx);
+    });
+    ctx.globalAlpha = latest ? 1 : .56;
+    stroke(points, theme.teal, latest ? 2.6 : 1.8, amount === 1 ? .72 : 0);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawRolling(width, height) {
+    const { step, modulus, landings, end, phase } = state;
+    const { distance, index, connection } = timeline();
+    const y = height - 63;
+    const radius = Math.min(Math.max(Math.min(48, width * .13), modulus * 6.7), width * .21, (y - 72) / 2);
+    // One full turn travels exactly modulus divisions along the magnified line.
+    const unit = fullTurn * radius / modulus;
+    const origin = radius + 15;
+    const camera = Math.max(0, distance * unit - (width - origin * 2) * .65);
+    const onLine = (number) => point(origin + number * unit - camera, y);
+    const center = point(onLine(distance).x, y - radius);
+    const onRim = (remainder, inset = 0) => {
+      const angle = Math.PI / 2 + (distance - remainder) * unit / radius;
+      return point(center.x + (radius + inset) * Math.cos(angle), center.y + (radius + inset) * Math.sin(angle));
+    };
+    const from = landings[index];
+    const to = landings[index + 1];
+    const arrived = distance === to;
+    const lastConnection = connection > 0 ? index : index - 1;
+    const nearestTick = Math.round(distance);
+    const onTick = Math.abs(distance - nearestTick) < .015;
+    const first = Math.max(0, Math.floor((camera - origin) / unit));
+    const last = Math.min(end, Math.ceil((camera + width - origin) / unit));
+
+    drawOverview(width, 35, { distance, from, to });
+    stroke([onLine(0), onLine(end)], theme.gold, 1.7, 1);
+    for (let number = first; number <= last; number++) {
+      const at = onLine(number);
+      const highlighted = number === from || number === to;
+      stroke([point(at.x, y - 3), point(at.x, y + 6)], theme.gold, 1.1);
+      if (at.x >= 13 && at.x <= width - 13) write(number, point(at.x, y + 16), highlighted ? theme.teal : theme.ink, 12, highlighted);
+    }
+
+    for (let start = Math.floor(first / step) * step; start <= last && start + step <= end; start += step) {
+      ctx.globalAlpha = start === from ? 1 : .25;
+      drawJump(point(onLine(start).x, y + 28), point(onLine(start + step).x, y + 28), theme.teal, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    dot(center, radius, theme.paper, theme.gold);
+    stroke([center, onRim(0, -17)], theme.pale, 1.4);
+    dot(center, 2.7, theme.gold);
+    for (let jump = 0; jump <= lastConnection; jump++) {
+      drawConnection(landings[jump] % modulus, landings[jump + 1] % modulus,
+        jump === index ? connection : 1, onRim, center, landings.length - 1, jump === lastConnection);
+    }
+
+    const visitedThrough = arrived ? index + 1 : index;
+    const visited = new Set(landings.slice(0, visitedThrough + 1).map(number => number % modulus));
+    const active = landings[visitedThrough] % modulus;
+    for (let remainder = 0; remainder < modulus; remainder++) {
+      const contact = onTick && nearestTick % modulus === remainder;
+      const highlighted = remainder === active;
+      const label = onRim(remainder, -13);
+      dot(onRim(remainder), contact ? 4.4 : 3.3, highlighted ? theme.teal : theme.paper, contact || visited.has(remainder) ? theme.teal : theme.gold);
+      if (highlighted) dot(label, 8.5, theme.teal);
+      write(remainder, label, highlighted ? theme.paper : theme.ink, 11, true);
+    }
+    if (!onTick) dot(onLine(distance), 3.2, theme.gold);
+
+    const currentContact = arrived ? to : from;
+    const previousContact = arrived ? from : landings[index - 1];
+    if (previousContact !== undefined) dot(onLine(previousContact), 3.2, theme.teal);
+    if (onTick && currentContact === nearestTick) dot(onLine(currentContact), 4.4, theme.teal);
+    if (phase === 'done') dot(onLine(to), 5.4, theme.teal);
+  }
+
   function draw() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -229,118 +372,8 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-
-    const { step, modulus, landings, end, elapsed, phase } = state;
-    const folded = phase !== 'line';
-    const period = landings.length - 1;
-    const progress = Math.min(period, elapsed / jumpDuration);
-    const completed = Math.floor(progress);
-    const fraction = progress - completed;
-    const head = progress * step;
-    const padding = 17;
-    const axisY = 65;
-    const axis = (number) => point(padding + number * (width - padding * 2) / end, axisY);
-    const radius = Math.min(104, (height - 157) / 2, (width - 76) / 2);
-    const circle = point(width / 2, height - 40 - radius);
-    const onCircle = (number, distance = radius) => {
-      const angle = top + (number % modulus) / modulus * fullTurn;
-      return point(circle.x + distance * Math.cos(angle), circle.y + distance * Math.sin(angle));
-    };
-
-    function arcOnLine(start, finish, t) {
-      const left = axis(start);
-      const right = axis(finish);
-      const rise = Math.min(30, 8 + (right.x - left.x) * .24);
-      return point(left.x + (right.x - left.x) * t, axisY - 4 * rise * t * (1 - t));
-    }
-
-    function chord(start, finish, t) {
-      const from = onCircle(start);
-      const to = onCircle(finish);
-      if (start % modulus === finish % modulus) {
-        const angle = -Math.PI / 2 + t * fullTurn;
-        return point(from.x + 12 * Math.cos(angle), from.y + 27 + 12 * Math.sin(angle));
-      }
-      const distance = Math.hypot(to.x - from.x, to.y - from.y);
-      const unit = point((to.x - from.x) / distance, (to.y - from.y) / distance);
-      const extra = period === 2 ? 4 : 0;
-      const length = 13 + (distance - 26) * t;
-      return point(from.x + unit.x * length - unit.y * extra, from.y + unit.y * length + unit.x * extra);
-    }
-
-    const fade = folded ? .48 : 1;
-    ctx.globalAlpha = fade;
-    stroke([axis(0), axis(end)], theme.gold, 1.6, true);
-    const labelEvery = end > 70 ? 20 : width >= 560 ? 5 : 10;
-    for (let number = 0; number <= end; number++) {
-      const at = axis(number);
-      const labelled = number === end || (number % labelEvery === 0 && end - number >= labelEvery / 2);
-      stroke([point(at.x, at.y - 2), point(at.x, at.y + (labelled ? 7 : 3))], theme.gold, labelled ? 1.1 : .7);
-      if (labelled) write(number, point(at.x, at.y + 19), theme.ink, 12);
-    }
-    ctx.globalAlpha = 1;
-    if (folded) {
-      stroke([axis(0), axis(head)], theme.gold, 2.4);
-      dot(axis(head), 3, theme.gold);
-      if (phase === 'done') write(landings.at(-1), point(axis(head).x, axisY - 40), theme.ink, 14, true);
-    }
-    for (let start = 0; start + step <= end; start += step) {
-      if (folded && start < completed * step) continue;
-      const points = Array.from({ length: 17 }, (_, i) => arcOnLine(start, start + step, i / 16));
-      const active = folded && start === completed * step && completed < period;
-      ctx.globalAlpha = folded ? active ? .28 * (1 - fraction) : .21 : .93;
-      stroke(points, theme.teal, folded ? 1.25 : 1.55, true);
-      ctx.globalAlpha = 1;
-    }
-
-    if (!folded) {
-      for (let number = 0; number <= end; number += step) {
-        const at = axis(number);
-        dot(at, 2.7, theme.teal);
-        if (number > 0 && axis(step).x - axis(0).x >= 22) write(number, point(at.x, at.y - 43), theme.teal, 12, true);
-      }
-      const preview = [0, step, step * 2, step * 3].join(' → ');
-      write(preview + ' → …', point(width / 2, axisY + 61), theme.teal, 15, true);
-      return;
-    }
-
-    ctx.beginPath();
-    ctx.arc(circle.x, circle.y, radius, 0, fullTurn);
-    ctx.strokeStyle = theme.pale;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(circle.x, circle.y, radius, top, top + Math.min(head / modulus, 1) * fullTurn);
-    ctx.strokeStyle = theme.gold;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    for (let index = 0; index <= completed && index < period; index++) {
-      const amount = index < completed ? 1 : ease(fraction);
-      if (!amount) continue;
-      const start = landings[index];
-      const finish = landings[index + 1];
-      const points = Array.from({ length: 17 }, (_, i) => {
-        const t = i / 16;
-        const line = arcOnLine(start, finish, t);
-        const ring = chord(start, finish, t);
-        return point(line.x + (ring.x - line.x) * amount, line.y + (ring.y - line.y) * amount);
-      });
-      const latest = index === (phase === 'done' ? period - 1 : completed);
-      ctx.globalAlpha = phase === 'done' && !latest ? .65 : 1;
-      stroke(points, theme.teal, latest ? 2.6 : 2.1, true);
-      ctx.globalAlpha = 1;
-    }
-    const visited = new Set(landings.slice(0, completed + 1).map(number => number % modulus));
-    const current = landings[completed] % modulus;
-    for (let remainder = 0; remainder < modulus; remainder++) {
-      const at = onCircle(remainder);
-      const highlight = remainder === current;
-      dot(at, remainder === 0 ? 12 : 10, highlight ? theme.teal : visited.has(remainder) ? '#dcefe8' : theme.paper, highlight ? theme.teal : theme.gold);
-      write(remainder, at, highlight ? '#fffdfa' : theme.ink, 12, true);
-    }
-    if (phase === 'playing' || phase === 'paused') dot(onCircle(head, radius + 13), 3.5, theme.gold);
-    write('Модуль ' + modulus, point(circle.x, height - 14), theme.ink, 13, true);
+    if (state.phase === 'line') drawOverview(width, 65);
+    else drawRolling(width, height);
   }
 
   function showLanding(index) {
@@ -356,10 +389,10 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     trail.replaceChildren(...chips);
     trail.hidden = false;
     if (index === landings.length - 1) {
-      status.textContent = 'Первый повтор на шаге ' + index + '. Числа 0 и ' + number + ' дают остаток 0. Период — ' + index + (index === 1 ? ' шаг.' : index < 5 ? ' шага.' : ' шагов.');
+      status.textContent = 'Первый повтор на шаге ' + index + '. Круг снова коснулся прямой отметкой 0 у числа ' + number + '. Период — ' + index + (index === 1 ? ' шаг.' : index < 5 ? ' шага.' : ' шагов.');
       demo.dataset.period = String(index);
     } else if (phase !== 'paused') {
-      status.textContent = index ? 'Шаг ' + index + '. Число ' + number + ' даёт остаток ' + number % modulus + '.' : 'Начинаем с числа 0. Его остаток — 0. Каждый шаг прибавляет ' + step + '.';
+      status.textContent = index ? 'Шаг ' + index + '. Круг коснулся числа ' + number + ' отметкой ' + number % modulus + '.' : 'Отметка 0 касается начала прямой. Каждый шаг прибавляет ' + step + '.';
     }
   }
 
@@ -368,7 +401,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     demo.dataset.phase = phase;
     reset.disabled = phase === 'line';
     play.disabled = !state.modulus;
-    play.textContent = { line: 'Намотать на круг', playing: 'Пауза', paused: 'Продолжить', done: 'Повторить' }[phase];
+    play.textContent = { line: 'Прокатить круг', playing: 'Пауза', paused: 'Продолжить', done: 'Повторить' }[phase];
   }
 
   function showLine() {
@@ -379,17 +412,17 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     setPhase('line');
     trail.hidden = true;
     trail.replaceChildren();
-    status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Намотайте её на круг по модулю ' + state.modulus + '.' : 'Выберите модуль, чтобы намотать её на круг.');
+    status.textContent = 'Прямая от 0 до ' + state.end + '. Шаг +' + state.step + '. ' + (state.modulus ? 'Прокатите круг по модулю ' + state.modulus + '.' : 'Выберите модуль для круга.');
     draw();
   }
 
   function animate(time) {
-    const duration = (state.landings.length - 1) * jumpDuration;
-    const oldStep = Math.floor(state.elapsed / jumpDuration);
+    const before = timeline();
+    const duration = before.duration;
     state.elapsed = Math.min(duration, state.elapsed + (previousTime === undefined ? 0 : Math.min(45, time - previousTime)));
     previousTime = time;
-    const step = Math.floor(state.elapsed / jumpDuration);
-    if (step !== oldStep) showLanding(step);
+    const after = timeline();
+    if (before.connection < 1 && after.connection === 1) showLanding(after.index + 1);
     if (state.elapsed === duration) setPhase('done');
     draw();
     if (state.phase === 'playing') frame = requestAnimationFrame(animate);
@@ -410,12 +443,13 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
       setPhase('playing');
     }
     if (reduceMotion.matches) {
-      state.elapsed = (state.landings.length - 1) * jumpDuration;
+      state.elapsed = timeline().duration;
       setPhase('done');
       showLanding(state.landings.length - 1);
       draw();
       return;
     }
+    draw();
     previousTime = undefined;
     frame = requestAnimationFrame(animate);
   });
