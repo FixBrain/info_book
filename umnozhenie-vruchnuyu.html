@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
   <title>Ручные способы умножения</title>
   <style>
     :root {
@@ -19,9 +18,11 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
-    main, footer { width: min(100%, 1048px); margin-inline: auto; padding-inline: 16px; }
+    main, body > nav, footer { width: min(100%, 65rem); margin-inline: auto; padding-inline: clamp(.75rem, 3vw, 1.5rem); }
     main { padding-block: clamp(20px, 5vw, 40px); }
-    footer { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-block: 16px 28px; border-top: 1px solid var(--line); }
+    body > nav, footer { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-block: .65rem; font-size: .87rem; }
+    body > nav { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); padding-bottom: 1.75rem; }
     a { color: #1647a8; text-decoration-thickness: .08em; text-underline-offset: .15em; }
     :focus-visible { outline: 3px solid #1647a8; outline-offset: 4px; }
     h1 { margin: 0 0 .45em; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; }
@@ -31,7 +32,9 @@
     section { margin-top: 20px; }
     figure { margin: 0; }
     ol { padding-left: 1.4em; }
-    .lead { color: var(--muted); font-size: 1.1rem; }
+    .lead { max-width: 52rem; color: var(--muted); font-size: 1.1rem; }
+    .chapter-jump { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 1rem 0; font-size: .88rem; }
+    :is(section, h3)[id] { scroll-margin-top: 1rem; }
     .card, .note { padding: clamp(12px, 3vw, 24px); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .note { background: #f0f5ff; }
     .scheme-layout { display: grid; gap: clamp(16px, 3vw, 32px); margin-block: 1.1rem; }
@@ -163,6 +166,10 @@
       font-variant-numeric: tabular-nums;
     }
     .rod-accumulation strong { font-size: 1.32rem; }
+    .accumulation-comparison { margin-block: .85rem; }
+    .accumulation-comparison .rod-accumulation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .accumulation-comparison .rod-accumulation li { background: #f0f5ff; border-color: #d4e1f6; color: #174181; }
+    .accumulation-comparison .rod-accumulation li:last-child { background: var(--green); border-color: #c6e2d2; color: #19472d; }
     .soroban-states {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -234,9 +241,19 @@
   </style>
 </head>
 <body>
+<nav aria-label="Навигация по учебнику">
+  <a href="index.html">Оглавление</a>
+  <a href="umnozhenie-v-pozitsionnoy-sisteme.html">15. Умножение в позиционной системе</a>
+</nav>
 <main>
   <h1>Ручные способы умножения</h1>
-  <p class="lead">Вычислим 12 × 36 несколькими способами. Сначала сравним записи одного разложения по разрядам, затем попробуем выбрать другие части множителей.</p>
+  <p class="lead">Вычислим 12 × 36 несколькими способами. Сначала проследим, как четыре разрядных вклада записывают и складывают. Затем разложим множители на другие удобные части.</p>
+  <nav class="chapter-jump" aria-label="Разделы страницы">
+    <a href="#positional">Разряды и схемы</a>
+    <a href="#counting-instruments">Счётные инструменты</a>
+    <a href="#doubling">Двоичная запись</a>
+    <a href="#decompositions">Как выбрать разложение</a>
+  </nav>
 
   <section class="card positional" id="positional" aria-labelledby="positional-heading">
     <h2 id="positional-heading">Разложение по десятичным разрядам</h2>
@@ -270,7 +287,7 @@
           </table>
         </figure>
       </div>
-      <p>Разложить только второй множитель достаточно, чтобы получить строки столбика. Запись с обоими разложениями показывает, <em>из чего состоит</em> каждая строка.</p>
+      <p>Чтобы получить две строки столбика, достаточно разложить второй множитель на 30 и 6. Если разложить оба множителя, видно, из чего состоит каждая строка.</p>
       <div id="column-variants">
         <h4>Как записать строку для 30</h4>
         <p>12 × 3 даёт 36. При умножении на 30 это 36 десятков. В обеих записях 6 стоит в колонке десятков.</p>
@@ -295,7 +312,7 @@
 
     <section class="subsection" id="lattice" aria-labelledby="lattice-heading">
       <h3 id="lattice-heading">Решётка и пересекающиеся штрихи</h3>
-      <p>В решётке записываем произведение двух цифр в клетке. На схеме со штрихами то же произведение можно сосчитать по точкам. Одинаковая буква отмечает клетку и её группу точек.</p>
+      <p>Каждая клетка решётки и каждая группа пересечений представляют одно произведение двух цифр. Найди букву Г на обеих схемах. В решётке результат 2 × 6 записан цифрами 1 и 2. На схеме со штрихами это 12 точек в группе единиц.</p>
       <div class="scheme-layout">
         <figure aria-labelledby="lattice-cells-heading">
           <h4 id="lattice-cells-heading">Решётка</h4>
@@ -350,7 +367,7 @@
             <span class="pair-label" style="--x: 62%; --y: 85%" aria-hidden="true">В</span>
             <span class="pair-label" style="--x: 85%; --y: 48%" aria-hidden="true">Г</span>
           </div>
-          <figcaption>Для 12 рисуем группы из 1 и 2 штрихов. Для 36 — из 3 и 6 штрихов в другом направлении. Вес точки равен произведению весов пересекающихся штрихов.</figcaption>
+          <figcaption>Один синий штрих имеет вес 10, два других — вес 1. У 36 три коричневых штриха имеют вес 10, ещё шесть — вес 1. Если пересеклись два штриха с весом 10, точка даёт 10 × 10 = 100.</figcaption>
         </figure>
       </div>
       <ul class="pair-key" role="list" aria-label="Соответствие клеток и групп пересечений">
@@ -361,7 +378,7 @@
       </ul>
       <h4>Как из этих вкладов получается 432</h4>
       <ol class="diagonal-steps" role="list">
-        <li class="band-units"><strong>Единицы</strong><small>В группе Г 12 точек. Обмениваем 10 единиц на 1 десяток и оставляем 2 единицы. В клетке Г этот обмен уже записан: 1 сверху, 2 снизу.</small></li>
+        <li class="band-units"><strong>Единицы</strong><small>Из 12 единиц группы Г собираем 1 десяток. Остаются 2 единицы. В решётке 1 уже стоит на диагонали десятков, а 2 на диагонали единиц.</small></li>
         <li class="band-tens"><strong>Десятки</strong><small>Группы Б и В дают по 6 десятков. Ещё один получаем из Г. В решётке все три цифры стоят на одной диагонали. Складываем 6 + 6 + 1 = 13. Оставляем 3 десятка и переносим 1 сотню.</small></li>
         <li class="band-hundreds"><strong>Сотни</strong><small>Из группы А берём 3 сотни. С переносом получается 3 + 1 = 4 сотни.</small></li>
       </ol>
@@ -380,10 +397,32 @@
 
     <section class="subsection" id="counting-instruments" aria-labelledby="counting-instruments-heading">
       <h3 id="counting-instruments-heading">Счётные палочки и соробан</h3>
-      <p>На счётных инструментах каждый вклад сразу прибавляют в нужном разряде. Порядок можно менять. Если взять 12 × 36, по схеме с палочками получим 300 → 360 → 420 → 432, а по схеме с соробаном из японского пособия — 60 → 72 → 372 → 432. <a href="https://www.mext.go.jp/content/20240327-mxt_tokubetu01-000034750_19.pdf#page=43">Пособие MEXT, пример 12 × 23</a></p>
+      <p>Сумму вкладов можно накапливать сразу, как в строке «Сумма вкладов» в анимации. На доске для палочек её выкладывают в среднем ряду. На соробане сумму набирают косточками в нужных разрядах. <a href="umnozhenie-stolbikom.html">Анимация умножения столбиком</a></p>
+      <p>Применим к 12 × 36 два порядка счёта. В каждом случае получаются те же четыре вклада.</p>
+      <div class="scheme-layout accumulation-comparison">
+        <figure aria-labelledby="rod-order-heading">
+          <h4 id="rod-order-heading">Палочки. Сначала десятки числа 12</h4>
+          <ol class="steps rod-accumulation" aria-label="Состояния суммы при счёте палочками">
+            <li><span>10 × 30</span><strong>300</strong></li>
+            <li><span>+ 10 × 6</span><strong>360</strong></li>
+            <li><span>+ 2 × 30</span><strong>420</strong></li>
+            <li><span>+ 2 × 6</span><strong>432</strong></li>
+          </ol>
+        </figure>
+        <figure aria-labelledby="soroban-order-heading">
+          <h4 id="soroban-order-heading">Соробан. Сначала единицы числа 36</h4>
+          <ol class="steps rod-accumulation" aria-label="Состояния суммы при счёте на соробане">
+            <li><span>10 × 6</span><strong>60</strong></li>
+            <li><span>+ 2 × 6</span><strong>72</strong></li>
+            <li><span>+ 10 × 30</span><strong>372</strong></li>
+            <li><span>+ 2 × 30</span><strong>432</strong></li>
+          </ol>
+        </figure>
+      </div>
+      <p class="source">Порядок счёта японского пособия показан на примере 12 × 23. <a href="https://www.mext.go.jp/content/20240327-mxt_tokubetu01-000034750_19.pdf#page=43">Пособие MEXT, с. 43 PDF</a></p>
 
-      <article aria-labelledby="chinese-rods-heading">
-        <h4 id="chinese-rods-heading">Китай. Как растёт произведение 81 × 81</h4>
+      <details class="subsection">
+        <summary id="chinese-rods-heading">Китай. Как растёт произведение 81 × 81</summary>
         <p>В трактате «Сунь-цзы суань цзин» два множителя выкладывают палочками в верхнем и нижнем рядах. Сначала работают с десятками верхнего множителя, затем сдвигают нижний ряд на один разряд вправо и переходят к единицам верхнего.</p>
         <figure>
           <ol class="steps rod-accumulation" aria-label="Четыре состояния среднего ряда">
@@ -396,10 +435,10 @@
         </figure>
         <p class="source"><a href="https://yawnoc.github.io/sun-tzu/i/13">«Сунь-цзы суань цзин», книга I, § 13</a> · <a href="https://www.cambridge.org/core/journals/science-in-context/article/interplay-between-textual-procedures-and-material-operations-from-the-viewpoint-of-chinese-mathematical-texts/7E654BC8863452F26F2E0C43892699F4">Ивэнь Чжу, исследование счёта палочками</a></p>
         <p>В коллекции Университета Цинхуа есть китайская десятичная таблица умножения. Она записана на 21 бамбуковой планке и относится к периоду Сражающихся царств. <a href="https://www.tsinghua.edu.cn/info/1182/45969.htm">Фотография и описание Университета Цинхуа</a></p>
-      </article>
+      </details>
 
-      <article class="subsection" aria-labelledby="japanese-soroban-heading">
-        <h4 id="japanese-soroban-heading">Япония. 16 × 4 на соробане и в столбик</h4>
+      <details class="subsection">
+        <summary id="japanese-soroban-heading">Япония. 16 × 4 на соробане и в столбик</summary>
         <p>Начинаем с единиц. Из 6 × 4 = 24 получаем 2 десятка и 4 единицы. Умножение 10 × 4 добавляет ещё 4 десятка, поэтому всего получается 6 десятков и 4 единицы.</p>
         <div class="scheme-layout">
           <figure aria-labelledby="soroban-steps-heading">
@@ -453,7 +492,7 @@
           </figure>
         </div>
         <p class="source"><a href="https://www.mext.go.jp/content/20240327-mxt_tokubetu01-000034750_19.pdf#page=38">Пособие MEXT по соробану, с. 38 PDF</a> · <a href="https://faq.tokyo-shoseki.co.jp/fa/customer/web/knowledge8283.html">Tokyo Shoseki, школьный столбик, § 3</a></p>
-      </article>
+      </details>
     </section>
   </section>
 
@@ -519,15 +558,15 @@
   <section class="note" id="decompositions" aria-labelledby="decompositions-heading">
     <h2 id="decompositions-heading">Как выбрать разложение</h2>
     <ul class="source-list">
-      <li><strong>Сумма.</strong> Считаем вклады и складываем. Слагаемые можно взять из <a href="#positional">десятичных разрядов</a>, из <a href="#doubling">двоичных разрядов</a> или <a href="#split-sum">подобрать удобные</a>.</li>
-      <li><strong>Разность.</strong> Умножаем на <a href="#near-round">круглое число</a> и вычитаем лишние группы.</li>
-      <li><strong>Произведение.</strong> Когда удобно <a href="#factorization">разбить множитель на два меньших</a>, выполняем два умножения подряд.</li>
+      <li><strong>Сумма.</strong> <a href="#positional">Разряды</a> дают 12 × (30 + 6) или (10 + 2) × (30 + 6). <a href="#doubling">Двоичная запись</a> даёт 12 × (32 + 4), а <a href="#split-sum">удобные слагаемые</a> — (8 + 4) × 36. Складываем вклады, чтобы получить ответ.</li>
+      <li><strong>Разность.</strong> В записи <a href="#near-round">12 × (40 − 4)</a> сначала умножаем на круглое число, затем вычитаем лишние группы.</li>
+      <li><strong>Произведение.</strong> В записи <a href="#factorization">(3 × 4) × 36</a> два меньших множителя задают два последовательных умножения.</li>
     </ul>
   </section>
 </main>
 <footer aria-label="Переходы по учебнику">
-  <a href="umnozhenie-v-pozitsionnoy-sisteme.html">← Умножение в позиционной системе</a>
-  <a href="index.html">Оглавление</a>
+  <a href="umnozhenie-v-pozitsionnoy-sisteme.html">← 15. Умножение в позиционной системе</a>
+  <a href="11-itogi.html">Итоги. Памятка →</a>
 </footer>
 </body>
 </html>
