@@ -87,6 +87,52 @@ button:disabled{opacity:.55;cursor:default}
 .pixel-methods .mixed-worked-transfer,.pixel-methods .mixed-worked-remainder{padding:.02em .2em;border-radius:.2em}
 .pixel-methods .mixed-worked-transfer{background:#e8f1ff;color:#163d82}
 .pixel-methods .mixed-worked-remainder{background:#fff0bd;color:#533500}
+.pixel-method-figure{
+  --mini-cell:#e7ebf2;--mini-complete:#aabbd3;--mini-before:#bbd5fb;--mini-picked:#2458b4;
+  margin:.7rem 0 0;padding:.6rem;border:1px solid #d6e0ef;border-radius:.6rem;
+  background:#f8faff;color:#1d3975;font-variant-numeric:tabular-nums
+}
+.pixel-method-figure figcaption{margin:0 0 .45rem;font-size:.89rem;font-weight:700}
+.pixel-frame-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.pixel-method-frame{
+  min-width:0;display:grid;gap:.3rem;padding:.32rem;
+  border:1px solid #d4dfef;border-radius:.45rem;background:#fff;text-align:center
+}
+.pixel-method-frame.is-current-frame{border-color:#7fa7e6;background:#edf5ff}
+.pixel-method-frame strong{font-size:.8rem}
+.pixel-method-frame small{font-size:.73rem;line-height:1.2}
+.pixel-mini-grid{display:grid;gap:2px;min-width:0}
+.pixel-mini-row{
+  position:relative;display:block;min-width:0;height:.5rem;
+  background:linear-gradient(to right,var(--mini-cell) calc(100% - 2px),transparent 0) left / 20% 100% repeat-x
+}
+.is-complete .pixel-mini-row{--mini-cell:var(--mini-complete)}
+.pixel-mini-row.is-before{--mini-cell:var(--mini-before)}
+.pixel-mini-row.is-pixel-row::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:60%;
+  background:linear-gradient(to right,var(--mini-before) calc(100% - 2px),transparent 0) left / calc(100% / 3) 100% repeat-x
+}
+.pixel-picked{
+  position:absolute;inset:0 auto 0 60%;width:calc(20% - 2px);
+  border-radius:2px;background:var(--mini-picked)
+}
+.pixel-row-groups{display:grid;gap:.3rem}
+:is(.pixel-row-group,.pixel-current-row){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(4.5rem,.8fr);gap:.4rem;align-items:center;
+  padding:.3rem .4rem;border:1px solid #d4dfef;border-radius:.45rem;background:#fff
+}
+:is(.pixel-row-group,.pixel-current-row) > span{font-size:.76rem;line-height:1.25}
+:is(.pixel-row-group,.pixel-current-row) strong{display:block}
+.pixel-current-row{
+  border-color:#9dbdeb;background:#edf5ff
+}
+.pixel-current-row .pixel-mini-row{height:.65rem}
+.pixel-method-figure .pixel-method-key{margin:.45rem 0 0;color:#455a75;font-size:.82rem;line-height:1.35}
+@media screen and (max-width:540px){
+  .pixel-frame-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pixel-method-frame.is-current-frame{grid-column:1/-1}
+  .is-current-frame .pixel-mini-row{height:.75rem}
+}
 .pixel-index-figure{
   max-width:34rem;margin:1rem auto 0;padding:clamp(.5rem,2.5vw,.9rem);
   border:1px solid #d6e0ef;border-radius:.7rem;background:#fff
@@ -376,16 +422,63 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
     </div>
     <p>Голубым отмечены частные, которые становятся делимыми в следующей строке. Первое частное <b>9</b> — индекс строки во всей последовательности. В каждом кадре четыре строки, поэтому делим 9 на 4.</p>
     <p>Жёлтым отмечены остатки. Читаем их снизу вверх и получаем <strong>(2, 1, 3)</strong>.</p>
-    <div class="pixel-methods">
+    <div class="pixel-methods" id="pixel-calculation-methods">
       <div>
         <h4>Сразу выделяем целые кадры</h4>
         <p class="formula">48 = 2 · 20 + <span class="mixed-worked-transfer">8</span><br><span class="mixed-worked-transfer">8</span> = 1 · 5 + <span class="mixed-worked-remainder">3</span></p>
         <p>Перед пикселем два полных кадра. Делим смещение 8 внутри кадра на длину строки 5. Получаем строку 1 и столбец 3.</p>
+        <figure class="pixel-method-figure" id="pixel-by-frames">
+          <figcaption>Два полных кадра и смещение внутри кадра 2</figcaption>
+          <div class="pixel-frame-flow" role="img" aria-label="В кадрах 0 и 1 по 20 пикселей. В кадре 2 перед пикселем 48 выделены пять пикселей строки 0 и три пикселя строки 1.">
+            <div class="pixel-method-frame is-complete">
+              <strong>Кадр 0</strong>
+              <div class="pixel-mini-grid"><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span></div>
+              <small>20 пикселей</small>
+            </div>
+            <div class="pixel-method-frame is-complete">
+              <strong>Кадр 1</strong>
+              <div class="pixel-mini-grid"><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span><span class="pixel-mini-row"></span></div>
+              <small>20 пикселей</small>
+            </div>
+            <div class="pixel-method-frame is-current-frame">
+              <strong>Кадр 2</strong>
+              <div class="pixel-mini-grid">
+                <span class="pixel-mini-row is-before"></span>
+                <span class="pixel-mini-row is-pixel-row"><span class="pixel-picked"></span></span>
+                <span class="pixel-mini-row"></span><span class="pixel-mini-row"></span>
+              </div>
+              <small>8 пикселей до 48</small>
+            </div>
+          </div>
+          <p class="pixel-method-key">В кадре 2 перед синей клеткой одна полная строка и ещё три клетки.</p>
+        </figure>
       </div>
       <div>
         <h4>Сначала выделяем целые строки</h4>
         <p class="formula">48 = <span class="mixed-worked-transfer">9</span> · 5 + <span class="mixed-worked-remainder">3</span><br><span class="mixed-worked-transfer">9</span> = 2 · 4 + <span class="mixed-worked-remainder">1</span></p>
         <p>Перед пикселем девять полных строк и три пикселя. Из девяти строк собираются два полных кадра и ещё одна строка.</p>
+        <figure class="pixel-method-figure" id="pixel-by-rows">
+          <figcaption>9 полных строк = 4 + 4 + 1</figcaption>
+          <div class="pixel-row-groups" role="img" aria-label="Перед выбранной строкой 9 идут четыре строки кадра 0, четыре строки кадра 1 и одна строка кадра 2. Строка 9 во всей последовательности имеет индекс 1 в кадре 2. В ней три пикселя перед выбранным пикселем 48.">
+            <div class="pixel-row-group">
+              <span><strong>Кадр 0</strong>Строки 0–3</span>
+              <div class="pixel-mini-grid"><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span></div>
+            </div>
+            <div class="pixel-row-group">
+              <span><strong>Кадр 1</strong>Строки 4–7</span>
+              <div class="pixel-mini-grid"><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span><span class="pixel-mini-row is-before"></span></div>
+            </div>
+            <div class="pixel-row-group">
+              <span><strong>Кадр 2</strong>Строка 8</span>
+              <div class="pixel-mini-grid"><span class="pixel-mini-row is-before"></span></div>
+            </div>
+            <div class="pixel-current-row">
+              <span><strong>Строка 9 во всех кадрах</strong>Строка 1 внутри кадра 2</span>
+              <span class="pixel-mini-row is-pixel-row"><span class="pixel-picked"></span></span>
+            </div>
+          </div>
+          <p class="pixel-method-key">В выбранной строке три клетки перед синей клеткой с индексом 48.</p>
+        </figure>
       </div>
     </div>
     <figure class="pixel-index-figure" id="pixel-index-48" aria-labelledby="pixel-index-48-caption">
