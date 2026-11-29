@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ручные способы деления</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1c2b42;
+  --muted: #526176;
+  --page: #f7f8fa;
+  --line: #d8e2ef;
+  --blue: #2458b4;
+  --blue-light: #edf4ff;
+  --green: #e3f0e6;
+  --green-ink: #245b3c;
+  --sand: #fff7e8;
+  --sand-line: #e9d8bc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+main, body > nav, footer { width: min(100%, 65rem); margin-inline: auto; padding-inline: clamp(.75rem, 3vw, 1.5rem); }
+body > nav, footer { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-block: .65rem; font-size: .9rem; }
+body > nav { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); padding-bottom: 1.75rem; }
+main { padding-block: clamp(1rem, 3vw, 2rem); }
+h1, h2, h3, h4 { line-height: 1.25; }
+h1 { margin: .2rem 0 .6rem; font-size: clamp(1.65rem, 5vw, 2.35rem); }
+h2 { margin: 1.65rem 0 .65rem; padding-inline-start: .62rem; border-inline-start: 4px solid var(--blue); font-size: clamp(1.22rem, 3.5vw, 1.5rem); }
+h3 { margin: 0 0 .45rem; font-size: 1.08rem; }
+h4 { margin: .65rem 0 .35rem; }
+p { margin: .5em 0; }
+a { color: #174a9c; text-underline-offset: .16em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.lead, .source { color: var(--muted); }
+.lead { max-width: 52rem; font-size: 1.06rem; }
+.source { font-size: .89rem; }
+.term { white-space: nowrap; }
+.formula { font: clamp(1.05rem, 3.6vw, 1.4rem)/1.45 Cambria, Georgia, serif; font-variant-numeric: tabular-nums; }
+.chapter-jump { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-block: .9rem; font-size: .9rem; }
+section[id], article[id] { scroll-margin-top: 1rem; }
+.examples { display: grid; gap: .75rem; margin: .9rem 0; align-items: stretch; }
+@media (min-width: 42rem) { .examples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .examples.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { min-width: 0; margin: .8rem 0; padding: clamp(.65rem, 2.5vw, 1.1rem); background: #fff; border: 1px solid var(--line); border-radius: .75rem; }
+.examples .card { margin: 0; }
+.written {
+  min-width: 0;
+  margin: .65rem 0;
+  padding: .55rem .5rem;
+  border: 1px solid var(--sand-line);
+  border-radius: .55rem;
+  color: #392818;
+  background: var(--sand);
+  font: clamp(.94rem, 3.45vw, 1.1rem)/1.2 ui-monospace, "Liberation Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.written strong { color: #1647a8; font-weight: 750; }
+.written mark { color: var(--green-ink); background: var(--green); border-radius: .15rem; }
+.written del { color: var(--muted); }
+.rule { padding: .55rem .75rem; border-inline-start: 3px solid var(--blue); border-radius: 0 .45rem .45rem 0; background: var(--blue-light); }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .4rem; margin: .7rem 0; padding: 0; list-style: none; }
+.flow li { padding: .45rem .65rem; border-radius: .45rem; background: var(--blue-light); }
+.flow strong, .flow small { display: block; }
+.flow li:last-child { background: var(--green); }
+.powers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.2rem), 1fr)); gap: .35rem; margin: .65rem 0; padding: 0; list-style: none; }
+.powers li { display: grid; justify-items: center; padding: .25rem; border: 1px solid var(--line); border-radius: .45rem; font-variant-numeric: tabular-nums; }
+.powers .chosen { background: var(--green); border-color: #aacdb7; color: var(--green-ink); }
+.picked { margin-inline-start: .22em; font-size: .84em; }
+.steps { margin: .55rem 0; padding-inline-start: 1.3rem; }
+.steps li + li { margin-top: .28rem; }
+details { margin: .65rem 0; padding: .55rem .75rem; background: #fff; border: 1px solid var(--line); border-radius: .6rem; }
+summary { color: #174a9c; cursor: pointer; font-weight: 650; }
+@media print { .examples, .card, .written { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="Навигация по учебнику">
+  <a href="index.html">Оглавление</a>
+  <a href="delenie-v-pozitsionnoy-sisteme.html">16. Деление в позиционной системе</a>
+</nav>
+<main>
+  <h1>Ручные способы деления</h1>
+  <p class="lead">Разделим 1301 на 12. Сначала сравним, как выглядит один и тот же столбик в разных учебных материалах. Затем попробуем получить частное 108 и остаток 5 другими способами.</p>
+  <nav class="chapter-jump" aria-label="Разделы страницы">
+    <a href="#division-traditions">Формы записи</a>
+    <a href="#compact">Короткие записи</a>
+    <a href="#hand-division">Способы счёта</a>
+    <a href="#tools">Счётные инструменты</a>
+  </nav>
+
+  <section id="division-traditions" aria-labelledby="written-title">
+    <h2 id="written-title">Где пишут частное</h2>
+    <p>Во всех трёх схемах начинаем с 13 и вычитаем 12. После сноса нуля получаем 10. В десятках частного пишем 0 и сносим единицу. Из 101 вычитаем 96, остаётся 5. Частное в схемах выделено синим, остаток зелёным.</p>
+    <div class="examples three">
+      <figure class="card">
+        <h3>Справа под чертой</h3>
+        <pre class="written" role="img" aria-label="Делимое 1301 слева. Делитель 12 справа, частное 108 под ним. Остаток 5 внизу слева."> 1301 │ 12
+−12   ├────
+ ──   │ <strong>108</strong>
+  10
+  −0
+  ──
+  101
+  −96
+  ───
+    <mark>5</mark></pre>
+        <figcaption>Делитель 12 и частное 108 стоят по разные стороны горизонтальной черты.</figcaption>
+        <p class="source"><a href="https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shp/1/1992/UserFiles/Sach-giao-khoa-Toan-3-Tap-1---Ket-noi-tri-thuc-voi-cuoc-song-f430eefb-b437-4b39-af3f-55f0eb959e91.pdf#page=100">Вьетнам, учебник «Toán 3», с. 99</a> · <a href="https://eduscol.education.gouv.fr/sites/default/files/document/2024evaluationdebutcm2mathematiquesficheinterventionposercalculeradditionssoustractionsmultiplicationsdivisionsnombresentierpdf-108102.pdf#page=12">Франция, пособие Éduscol, с. 12</a></p>
+      </figure>
+      <figure class="card">
+        <h3>Сверху над делимым</h3>
+        <pre class="written" role="img" aria-label="Делитель 12 слева от делимого 1301. Частное 108 над делимым. Остаток 5 внизу.">      <strong>108</strong>
+   ┌─────
+12 │ 1301
+    −12
+     ──
+      10
+      −0
+      ──
+      101
+      −96
+      ───
+        <mark>5</mark></pre>
+        <figcaption>Единицы частного стоят над единицами делимого.</figcaption>
+        <p class="source"><a href="https://www.kyoiku-shuppan.co.jp/textbook/shou/sansu/files/hana4n_02.pdf#page=3">Япония, пособие Kyoiku Shuppan</a> · <a href="https://dltv.ac.th/utils/files/download/65170#page=3">Таиланд, урок DLTV, с. 3 PDF</a> · <a href="https://cter.bnu.edu.cn/zygtt/msjd/mszxjxalfx/89365.html">Китай, урок на портале Пекинского педагогического университета, приложение 3</a></p>
+      </figure>
+      <figure class="card">
+        <h3>В строке с делимым</h3>
+        <pre class="written" role="img" aria-label="Частное 108 записано в строке 1301 разделить на 12. Вычитания идут под делимым, остаток 5 внизу."> 1301 : 12 = <strong>108</strong> ост. <mark>5</mark>
+−12
+ ──
+  10
+  −0
+  ──
+  101
+  −96
+  ───
+    <mark>5</mark></pre>
+        <figcaption>Частное и остаток пишут в первой строке, вычитания оставляют под делимым.</figcaption>
+        <p class="source"><a href="https://c.wgr.de/f/emailing/files/13_Schriftliches_Dividieren_2__4290.pdf#page=1">Германия, пособие Westermann, задание 2</a></p>
+      </figure>
+    </div>
+    <p>В нидерландском пособии частное тоже стоит в строке. Делимое отделено косыми чертами. Запись <strong class="term">12 / 552 \ 46</strong> читается как <span class="term">552 : 12 = 46</span>. <a href="https://www.fisme.science.uu.nl/toepassingen/00467/documents/module1_Hoofdbewerkingen.pdf#page=16">Утрехтский университет, с. 16 PDF</a></p>
+  </section>
+
+  <section id="compact" aria-labelledby="compact-title">
+    <h2 id="compact-title">Что можно записать короче</h2>
+    <p>Возьмём 847 : 5. Получаем частное 169 и остаток 2. В обеих коротких записях произведения 5, 30 и 45 считают устно.</p>
+    <div class="examples">
+      <figure class="card">
+        <h3>Оставляем неполные делимые</h3>
+        <pre class="written" role="img" aria-label="847 слева, делитель 5 справа. Частное 169 под ним. Под делимым записаны неполные делимые 34, 47 и остаток 2."> 847 │ 5
+ 34  ├────
+  47 │ <strong>169</strong>
+   <mark>2</mark></pre>
+        <figcaption>После вычитания из 8 остаётся 3. К ней сносим 4 и пишем 34. Точно так же в следующей строке получаем 47.</figcaption>
+        <p class="source"><a href="https://centros.edu.xunta.gal/ceipmanuelsueiro/aulavirtual/pluginfile.php/2895/mod_folder/content/0/reforzo/Unidad%204.%20Divisio%C2%B4n/4M_U04_refuerzo_SOL.pdf?forcedownload=1">Испания, школьный лист Edelvives, задание 3</a></p>
+      </figure>
+      <figure class="card">
+        <h3>Пишем маленькие остатки</h3>
+        <pre class="written" role="img" aria-label="Частное 169 над делимым 847. Маленькая тройка перед четвёркой даёт 34, маленькая четвёрка перед семёркой даёт 47. Остаток 2.">    <strong>1 6 9</strong>
+   ┌─────
+ 5 │8³4⁴7  ост. <mark>2</mark></pre>
+        <figcaption>Маленькая 3 перед 4 даёт 34, а маленькая 4 перед 7 даёт 47. Неполные делимые читаем прямо в исходной строке.</figcaption>
+        <p class="source"><a href="https://mtcrosbyss.eq.edu.au/SupportAndResources/FormsAndDocuments/Documents/Information%20for%20Parents/information-booklet-for-parents-numeracy-year-5.pdf#page=5">Австралия, памятка школы Mt Crosby, с. 5 PDF</a></p>
+      </figure>
+    </div>
+  </section>
+
+  <section id="hand-division" aria-labelledby="methods-title">
+    <h2 id="methods-title">Какие группы вычитать</h2>
+    <p>Вернёмся к 1301 : 12. При любом выборе групп складываем их количество. Останавливаемся, когда оставшееся число меньше 12.</p>
+    <div class="examples">
+      <article class="card">
+        <h3>Удобные кратные</h3>
+        <p>Вычитаем 1200 за 100 групп и 96 за 8 групп. Можно взять те же 100 групп двумя порциями по 50.</p>
+        <p class="formula">1301 − 600 − 600 − 96 = 5<br>50 + 50 + 8 = 108</p>
+        <p>В мексиканском уроке при 53 : 4 записывают сверху 10 + 3, а внизу остаётся 1. Сверху оказалась сумма количества групп.</p>
+        <p class="source"><a href="https://aprendeencasa.sep.gob.mx/primaria/y-si-necesitamos-agrupar-2/">Образовательный портал SEP, Мексика</a> · <a href="https://ca.accessim.org/k-5/grade-5/unit-4/section-b/lesson-11?a=teacher">Illustrative Mathematics о частичных частных</a></p>
+      </article>
+      <article class="card">
+        <h3>Кратные по разрядам</h3>
+        <p>В столбике берём группы по порядку от старшего разряда. Получаем 100 групп, 0 десятков групп и 8 единичных групп.</p>
+        <p class="formula">100 + 0 + 8 = 108</p>
+        <p>На каждом шаге ищем наибольшее кратное, которое помещается. Можно выписать список кратных заранее или проверить пробную цифру умножением.</p>
+        <p class="source"><a href="delenie-v-pozitsionnoy-sisteme.html#column">Столбик по списку кратных</a></p>
+      </article>
+    </div>
+
+    <details>
+      <summary>Как проверить пробную цифру</summary>
+      <p id="trial-digit">Пусть на очередном шаге нужно разделить 157 на 23. Для прикидки берём близкие круглые числа. Получаем <span class="term">160 : 20 = 8</span>.</p>
+      <ol class="steps">
+        <li><span class="term">8 × 23 = 184</span>. Больше 157, пробуем цифру на 1 меньше.</li>
+        <li><span class="term">7 × 23 = 161</span>. Снова больше 157, уменьшаем ещё на 1.</li>
+        <li><span class="term">6 × 23 = 138</span>. После вычитания остаётся 19. Это меньше 23, поэтому цифра 6 подходит.</li>
+      </ol>
+      <p>Если после вычитания остаток равен делителю или больше него, можно взять ещё одну группу. Тогда увеличиваем цифру и проверяем снова.</p>
+    </details>
+
+    <article class="card" id="doubling">
+      <h3>Кратные через удвоение</h3>
+      <p>Начинаем с одной группы по 12. Удваиваем число групп и их общий размер. После 768 следующее кратное уже больше 1301. Проверяем выписанные кратные от большего к меньшему. Галочки отмечают четыре кратных, которые вычитаем.</p>
+      <ol class="powers" role="list" aria-label="Число групп и их общий размер при удвоении">
+        <li aria-label="1 группа, 12, пропускаем"><strong>1 × 12</strong><span>12</span></li>
+        <li aria-label="2 группы, 24, пропускаем"><strong>2 × 12</strong><span>24</span></li>
+        <li class="chosen" aria-label="4 группы, 48, берём"><strong>4 × 12</strong><span>48<span class="picked" aria-hidden="true">✓</span></span></li>
+        <li class="chosen" aria-label="8 групп, 96, берём"><strong>8 × 12</strong><span>96<span class="picked" aria-hidden="true">✓</span></span></li>
+        <li aria-label="16 групп, 192, пропускаем"><strong>16 × 12</strong><span>192</span></li>
+        <li class="chosen" aria-label="32 группы, 384, берём"><strong>32 × 12</strong><span>384<span class="picked" aria-hidden="true">✓</span></span></li>
+        <li class="chosen" aria-label="64 группы, 768, берём"><strong>64 × 12</strong><span>768<span class="picked" aria-hidden="true">✓</span></span></li>
+      </ol>
+      <ol class="steps">
+        <li>Берём 64 группы. <span class="term">1301 − 768 = 533</span>.</li>
+        <li>Берём 32 группы. <span class="term">533 − 384 = 149</span>.</li>
+        <li>Кратное 192 больше 149. Пропускаем 16 групп и берём 8. <span class="term">149 − 96 = 53</span>.</li>
+        <li>Берём 4 группы. <span class="term">53 − 48 = 5</span>. Осталось меньше 12.</li>
+      </ol>
+      <p>Складываем количества групп. <span class="term">64 + 32 + 8 + 4 = 108</span>. Выбранные веса дают единицы в двоичной записи <strong>1101100<sub>2</sub></strong>, как на странице о ручном умножении. <a href="umnozhenie-vruchnuyu.html#doubling">Удвоения при умножении</a></p>
+      <p class="source">Схема показывает современный пример с остатком. Удвоения при делении встречаются в папирусе Ринда. <a href="https://www.open.edu/openlearn/science-maths-technology/mathematics-statistics/egyptian-mathematics/content-section-1.1.2">Открытый университет о египетской математике</a></p>
+    </article>
+  </section>
+
+  <section id="divisor" aria-labelledby="divisor-title">
+    <h2 id="divisor-title">Как использовать свойства делителя</h2>
+    <div class="examples">
+      <article class="card">
+        <h3>Раскладываем на множители</h3>
+        <p>Так как 12 = 3 × 4, сначала собираем тройки, затем объединяем их по четыре.</p>
+        <ol class="steps">
+          <li><span class="term">1301 = 3 × 433 + 2</span>. Получаем 433 тройки и ещё 2 единицы.</li>
+          <li><span class="term">433 = 4 × 108 + 1</span>. Получаем 108 групп по 12. Остаётся одна тройка.</li>
+        </ol>
+        <p class="rule">Собираем оба остатка. Одна тройка и две единицы дают <strong class="term">3 × 1 + 2 = 5</strong>.</p>
+        <p class="source">В комментарии к индийской «Лилавати» деление 1620 на 12 разбито на деление на 3 и на 4. <a href="https://assets.super.so/e745dfd7-232e-47c1-a806-753f45b941ba/files/9b336695-0368-44c9-97bc-cb392265f4d2.pdf#page=24">«Лилавати», перевод с пояснениями, с. 18</a></p>
+      </article>
+      <article class="card">
+        <h3>Умножаем на обратное число</h3>
+        <p>В вавилонской шестидесятеричной системе пользовались таблицей обратных чисел. Так как <span class="term">1/12 = 5/60</span>, деление на 12 можно выполнить умножением на 5, а затем делением на 60.</p>
+        <p class="formula">1301 × 5 = 6505<br>6505/60 = 108 + 25/60</p>
+        <p>В основании 60 деление на 60 сдвигает запись на один разряд. Целая часть даёт частное 108. Дробная часть <span class="term">25/60 = 5/12</span> означает 5 единиц из следующей группы по 12.</p>
+        <p class="source"><a href="https://www.open.edu/openlearn/mod/oucontent/view.php?id=1976&amp;section=1.3">Открытый университет о вавилонской таблице обратных чисел</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">Доска, соробан и рукопись</h2>
+    <p>В этих примерах меняется место, где хранят частное и промежуточный остаток.</p>
+    <details>
+      <summary>Древний Китай. Три ряда счётных палочек</summary>
+      <p>В «Сунь-цзы суань цзин» делят 6561 на 9. В середине сначала лежит 6561. Снизу сдвигают девятку, чтобы отмерять сотни, десятки и единицы групп. Сверху постепенно растёт частное.</p>
+      <ol class="flow" role="list">
+        <li><strong>Вычли 6300</strong><small>Сверху 700, в середине 261</small></li>
+        <li><strong>Вычли 180</strong><small>Сверху 720, в середине 81</small></li>
+        <li><strong>Вычли 81</strong><small>Сверху 729, в середине 0</small></li>
+      </ol>
+      <p class="source">На схеме состояния рядов переданы современными цифрами. <a href="https://yawnoc.github.io/sun-tzu/i/14">«Сунь-цзы суань цзин», книга I, § 14</a></p>
+    </details>
+    <details>
+      <summary>Япония. Деление на соробане</summary>
+      <p>Соробан — счёты, где каждая спица соответствует разряду. В примере 14 : 3 слева ставят 3, ближе к середине 14. Слева от 14 набирают цифру частного 4.</p>
+      <ol class="flow" role="list">
+        <li><strong>Набрали 14</strong><small>Слева стоит делитель 3</small></li>
+        <li><strong>Нашли 4 группы</strong><small>Записали 4 на спице левее 14</small></li>
+        <li><strong>Убрали 12</strong><small>На месте делимого осталось 2</small></li>
+      </ol>
+      <p class="source">Этот пример взят из японского учебного пособия по соробану для учащихся, осваивающих Брайль. <a href="https://www.mext.go.jp/content/20240327-mxt_tokubetu01-000034750_19.pdf#page=56">Министерство образования Японии, с. 56 PDF</a></p>
+    </details>
+    <details>
+      <summary>Венецианская рукопись. Деление «галерой»</summary>
+      <p>В рукописи Михаила Родосского делят 31 185 на 800. Делитель записывают под делимым, а частное справа. Использованные цифры зачёркивают, новые цифры остатка вписывают над ними.</p>
+      <pre class="written" role="img" aria-label="Над зачёркнутым 31 записана 7. Вместе с 185 это 7185. Справа первая цифра частного 3."> <mark>7</mark>
+<del>31</del>185 │ <strong>3</strong></pre>
+      <p>После вычитания <span class="term">30 × 800</span> цифра 7 вместе с оставшимися цифрами 185 даёт 7185. Затем вычитают ещё <span class="term">8 × 800</span>. Получают частное 38 и остаток 785.</p>
+      <p class="source"><a href="https://brunelleschi.imss.fi.it/michaelofrhodes/math_toolkit_galera.html">Museo Galileo, рукопись и разбор по шагам</a></p>
+    </details>
+  </section>
+</main>
+<footer aria-label="Переходы по учебнику">
+  <a href="delenie-v-pozitsionnoy-sisteme.html">← 16. Деление в позиционной системе</a>
+  <a href="11-itogi.html">Итоги. Памятка →</a>
+</footer>
+</body>
+</html>

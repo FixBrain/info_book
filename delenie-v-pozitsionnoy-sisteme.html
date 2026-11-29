@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Деление в позиционной системе</title>
+<title>16. Деление в позиционной системе</title>
 <style>
 :root {
   color-scheme: light;
@@ -49,13 +48,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .steps li + li { margin-top: .4em; }
 .sharing { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .7rem; }
 .sharing .example { margin-block: .45rem; }
-.method + .method { margin-top: 1rem; }
-.method-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; align-items: start; }
-.method-pair p:first-child { margin-top: 0; }
-.doubling-table { width: 100%; max-width: 19rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.doubling-table caption { text-align: left; font-weight: 650; margin-bottom: .3em; }
-.doubling-table th, .doubling-table td { padding: .23rem .45rem; border-bottom: 1px solid var(--line); text-align: right; }
-.doubling-table .chosen { background: var(--green); }
 .chunks, .multiples { display: grid; gap: .4rem; list-style: none; padding: 0; margin: .65rem 0; }
 .chunks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chunks li, .multiples li { display: grid; justify-items: center; align-content: start; text-align: center; padding: .4em .15em; border-radius: .5rem; background: var(--blue-light); }
@@ -72,7 +64,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .division-help, .division-error { margin: .35rem 0 0; font-size: .88rem; }
 .division-help { color: var(--muted); }
 .division-error { color: #952b31; font-weight: 650; }
-.division-error:empty { display: none; }
+.division-error:empty, [data-division-practice] .result:empty { display: none; }
 .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-block: .7rem; }
 button { min-height: 2.6rem; padding: .3rem .75rem; border: 1px solid #b2c5e6; border-radius: .45rem; background: var(--blue-light); color: #174a9c; font: inherit; font-weight: 650; cursor: pointer; }
 button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
@@ -130,55 +122,31 @@ button:disabled { opacity: .48; cursor: default; }
 .result { color: #245b3c; font-weight: 700; }
 details { border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .5rem; }
 summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer; }
-    .division-traditions-layout {
-      display: grid;
-      gap: 1rem clamp(1rem, 3vw, 2rem);
-      margin-block: 1rem;
-    }
-    @media (min-width: 630px) {
-      .division-traditions-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (min-width: 900px) {
-      .division-traditions-layout.full { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .division-traditions-layout figure { min-width: 0; margin: 0; }
-    .division-tradition-example {
-      width: min(100%, 16rem);
-      margin: 0 0 .65rem;
-      padding: .65rem 1rem;
-      border: 1px solid #e9d8bc;
-      border-radius: 8px;
-      color: #392818;
-      background: #fff7e8;
-      font: 1.2rem/1.22 ui-monospace, Consolas, "Liberation Mono", monospace;
-    }
-    .division-tradition-example strong { color: #1647a8; }
-    .division-tradition-example .under-divisor { border-top: 1px solid #8a6e4b; }
-    .division-tradition-example mark { background: var(--green); color: #245b3c; }
-    .division-tradition-example del { color: var(--muted); }
-    .rod-registers { width: 100%; max-width: 33rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    .rod-registers td, .rod-registers th { padding: .28rem .3rem; border-bottom: 1px solid var(--line); text-align: right; }
-    .rod-registers th:first-child { text-align: left; }
-    .rod-registers tr:last-child td { background: var(--green); }
-    .division-traditions-layout .source { overflow-wrap: anywhere; }
+.quotient-example { margin: .8rem 0 0; }
+.quotient-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; max-width: 22rem; }
+.quotient-places > span { display: grid; gap: .15rem; min-width: 0; text-align: center; }
+.quotient-places small { font-size: clamp(.7rem, 3.25vw, .84rem); color: var(--muted); }
+.quotient-places strong { border-radius: .35rem; padding: .1rem .18rem; background: var(--green); font-size: 1.23rem; font-variant-numeric: tabular-nums; }
+.quotient-places .leading-digit { background: #edf0f4; color: #586677; }
+.quotient-places .inner-digit { background: var(--amber); color: #704009; }
+.quotient-example figcaption { margin-top: .5rem; }
 </style>
+<script src="division-practice.js" defer></script>
 </head>
 <body>
 <nav aria-label="Навигация по учебнику">
   <a href="index.html">Оглавление</a>
-  <a href="umnozhenie-vruchnuyu.html">Ручные способы умножения</a>
+  <a href="delenie-vruchnuyu.html">Ручные способы деления</a>
 </nav>
 <main>
-  <h1>Деление в позиционной системе</h1>
-  <p class="lead">При делении с остатком ищем, сколько полных групп можно собрать. Столбик помогает находить это количество по одной цифре, начиная со старшего разряда.</p>
+  <h1>16. Деление в позиционной системе</h1>
+  <p class="lead">При делении с остатком ищем, сколько полных групп можно собрать и сколько единиц останется. В столбике находим цифры частного слева направо. Для этого пригодятся таблица умножения и вычитание по разрядам.</p>
   <nav class="chapter-jump" aria-label="Разделы главы">
     <a href="#meaning">Полные группы</a>
     <a href="#column">Деление столбиком</a>
     <a href="#other-base">Другое основание</a>
     <a href="#division-demo">Пошаговое деление</a>
     <a href="#practice">Задания</a>
-    <a href="#hand-division">Ручные способы</a>
-    <a href="#division-traditions">Запись в разных странах</a>
   </nav>
 
   <section id="meaning" aria-labelledby="meaning-heading">
@@ -188,21 +156,20 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
       <div class="example"><h3>Сколько в каждой группе?</h3><p>Раздаём палочки пятерым поровну. Каждый получит по 4 палочки, ещё 3 останутся.</p></div>
       <div class="example"><h3>Сколько полных групп?</h3><p>Собираем пучки по 5 палочек. Получится 4 пучка и 3 отдельные палочки.</p></div>
     </div>
-    <p class="rule"><strong>Делимое = делитель × частное + остаток.</strong> Остаток неотрицателен и строго меньше делителя. Иначе можно собрать ещё одну полную группу.</p>
+    <p class="rule"><strong>Делимое = делитель × частное + остаток.</strong> Работаем с целыми неотрицательными числами. Делитель положителен, а остаток больше или равен нулю и меньше делителя. Если остаток достигает делителя, из него можно собрать ещё одну полную группу.</p>
     <p>Например, равенство <span class="term">23 = 5 × 3 + 8</span> верно. Но из 8 палочек собирается ещё пятёрка, поэтому при делении получаем <span class="term"><strong>23 = 5 × 4 + 3</strong></span>.</p>
   </section>
 
   <section id="partial-quotients" aria-labelledby="partial-heading">
-    <h2 id="partial-heading">Вычитаем удобные кратные</h2>
-    <p>Разберём <strong>1301 : 12</strong>. Удобно сразу взять 100 групп по 12. Они занимают <span class="term">12 × 100 = 1200</span>, остаётся <span class="term">1301 − 1200 = 101</span>. Из 101 можно собрать ещё 8 групп. Они занимают <span class="term">12 × 8 = 96</span>, остаётся 5.</p>
+    <h2 id="partial-heading">От полных групп к разрядам</h2>
+    <p>Посмотрим на <strong>1301 : 12</strong>. Начнём со 100 групп по 12. Это 1200 единиц, так что остаётся 101. Из остатка можно собрать ещё 8 групп по 12. Они занимают 96 единиц. Остаётся 5.</p>
     <div class="example">
       <ul class="chunks" role="list" aria-label="Два кратных 12 и остаток">
         <li><strong>1200</strong><small>100 групп</small></li>
         <li><strong>96</strong><small>8 групп</small></li>
         <li><strong>5</strong><small>остаток</small></li>
       </ul>
-      <p class="formula">1301 → 101 → 5</p>
-      <p>Всего получили <span class="term">100 + 8 = 108</span> групп. После вычитания 1200 остаётся 101, а на 10 групп нужно 120. Поэтому в столбике в разряде десятков частного пишем ноль.</p>
+      <p>После вычитания 1200 остаётся 101. На десяток групп нужно 120, поэтому в частном будет <strong>1 сотня, 0 десятков и 8 единиц</strong>. Столбик позволит получить эти цифры по очереди.</p>
     </div>
     <p class="source">Примеры перехода от удобных кратных к разрядному делению. <a href="https://www.fi.uu.nl/publicaties/literatuur/4966.pdf#page=7">Ван ден Хёвел-Панхёйзен, рис. 4</a> · <a href="https://ca.accessim.org/k-5/grade-5/unit-4/section-b/lesson-11?a=teacher">Illustrative Mathematics, частичные частные</a></p>
   </section>
@@ -210,7 +177,7 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
   <section id="column" aria-labelledby="column-heading">
     <h2 id="column-heading">Деление столбиком по списку кратных</h2>
     <p>Читаем делимое слева направо, по одной цифре. Число, с которым работаем на текущем шаге, называют <strong>неполным делимым</strong>. На первом шаге это первая цифра делимого.</p>
-    <p>Перед делением выписываем произведения делителя на все цифры выбранной системы. Начинаем с нуля и каждый раз прибавляем делитель. Этот список используем до конца примера.</p>
+    <p>Перед делением выписываем произведения делителя на все цифры выбранной системы. Начинаем с нуля и каждый раз прибавляем делитель, как при <a href="umnozhenie-v-pozitsionnoy-sisteme.html#table">составлении таблицы умножения</a>. Используем этот список на каждом шаге.</p>
     <ol class="steps">
       <li><strong>Находим цифру по списку.</strong> Сравниваем неполное делимое с готовыми кратными. Берём наибольшее кратное, которое не превышает его. Цифра слева в выбранной строке идёт в частное, даже если это ведущий ноль.</li>
       <li><strong>Вычитаем выбранное кратное.</strong> Остаток должен быть меньше делителя.</li>
@@ -226,7 +193,15 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
         <li>Из 1 сотни получаем 10 десятков и сносим 0. Из <span class="term">0 ≤ 10 &lt; 12</span> получаем цифру <strong>0</strong>. Все 10 десятков остаются.</li>
         <li>Из 10 десятков получаем 100 единиц, добавляем последнюю единицу. Из <span class="term">96 ≤ 101 &lt; 108</span> получаем цифру <strong>8</strong>. После вычитания 96 остаётся <strong>5</strong>.</li>
       </ol>
-      <p>В рабочей записи частного получилось <strong>0108</strong>. В итоговом ответе ведущий ноль опускаем и пишем <strong>108</strong>.</p>
+      <figure class="quotient-example">
+        <div class="quotient-places" aria-hidden="true">
+          <span><small>Тысячи</small><strong class="leading-digit">0</strong></span>
+          <span><small>Сотни</small><strong>1</strong></span>
+          <span><small>Десятки</small><strong class="inner-digit">0</strong></span>
+          <span><small>Единицы</small><strong>8</strong></span>
+        </div>
+        <figcaption>В рабочей записи <strong>0108</strong> видны оба нуля. Серый ноль в начале можно опустить. Ноль в разряде десятков сохраняем. Частное равно <strong>108</strong>.</figcaption>
+      </figure>
     </div>
     <p class="formula"><strong>Проверка</strong> <span class="term">1301 = 12 × 108 + 5</span> и <span class="term">0 ≤ 5 &lt; 12</span>.</p>
     <p class="source">Пример деления с заранее выписанными кратными. <a href="https://amsi.org.au/teacher_modules/Whole_number_arithmetic.html#:~:text=Long%20division%20by%20numbers%20with%20two%20or%20more%20digits">Пособие Австралийского института математических наук</a></p>
@@ -254,14 +229,14 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
         <li>Переходим к пятёркам. Из оставшейся единицы старшего разряда получаем <span class="term">10<sub>5</sub></span> пятёрок и добавляем 1 пятёрку из делимого. Получается <strong>11<sub>5</sub></strong>. Это меньше <span class="term">12<sub>5</sub></span>, поэтому цифра частного 0.</li>
         <li>Размениваем <span class="term">11<sub>5</sub></span> пятёрок и получаем <strong>110<sub>5</sub></strong> единиц. Из строки кратных берём <span class="term">4 × 12<sub>5</sub> = 103<sub>5</sub></span>. После вычитания остаётся 2.</li>
       </ol>
-      <p>В рабочей записи получилось 0104<sub>5</sub>. Частное 104<sub>5</sub>, остаток 2.</p>
+      <p>В рабочей записи получилось 0104<sub>5</sub>. Теперь можно опустить ведущий ноль. Частное 104<sub>5</sub>, остаток 2.</p>
       <p class="formula"><strong>Проверка</strong> <span class="term">1310<sub>5</sub> = 12<sub>5</sub> × 104<sub>5</sub> + 2</span> и <span class="term">2 &lt; 12<sub>5</sub></span>.</p>
     </div>
   </section>
 
   <section id="division-demo" aria-labelledby="division-demo-heading">
     <h2 id="division-demo-heading">Пошаговое деление</h2>
-    <p>Пройдите разобранный пример или введите свои числа. По подсветке кратных проследите, как заполняется частное.</p>
+    <p>Нажимай «Следующий шаг» и следи, как зелёная строка списка даёт очередную цифру частного. Можешь выбрать основание от 2 до 36 и ввести свои числа длиной до шести знаков.</p>
     <div class="demo">
       <form class="division-form" id="division-form" hidden>
         <div class="division-fields">
@@ -321,7 +296,7 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
           <div class="exchange" id="division-exchange" hidden>
             <span><span class="bundle-mark" aria-hidden="true"></span><strong id="division-exchange-from"></strong><small>остаток в старшем разряде</small></span>
             <span class="exchange-arrow" aria-hidden="true">→</span>
-            <span><span class="bundle-mark loose" aria-hidden="true"></span><strong id="division-exchange-to"></strong><small>количество в новом разряде</small></span>
+            <span><span class="bundle-mark loose" aria-hidden="true"></span><strong id="division-exchange-to"></strong><small>после размена и добавления цифры</small></span>
           </div>
           <p class="formula" id="division-calculation-line">1301 = 12 × 108 + 5</p>
           <p id="division-description">Рабочая запись 0108 сохраняет все цифры, которые получились по ходу деления. В ответе ведущий ноль опускаем.</p>
@@ -333,200 +308,113 @@ summary { width: fit-content; font-weight: 650; color: #174a9c; cursor: pointer;
   </section>
 
   <section id="practice" aria-labelledby="practice-heading">
-    <h2 id="practice-heading">Проверяем себя</h2>
-    <div class="example">
-      <h3>1. Найди цифру по кратным</h3>
-      <p>Неполное делимое равно 94, делитель 13. В списке есть соседние строки <span class="term">7 × 13 = 91</span> и <span class="term">8 × 13 = 104</span>. Какую строку выберешь? Какими будут цифра частного и остаток?</p>
-      <details><summary>Проверить</summary><p>Получаем <span class="term">91 ≤ 94 &lt; 104</span>. Берём строку с цифрой 7 и вычитаем 91. Остаток 3.</p></details>
-    </div>
-    <div class="example">
-      <h3>2. Объясни ноль</h3>
-      <p>Выполни <span class="term">1633 : 8</span>. В каком разряде частного появляется ноль и почему?</p>
-      <details><summary>Проверить</summary><p><span class="term">1633 = 8 × 204 + 1</span>. Из 16 сотен получаем 2 сотни в частном. 3 десятков на группу из 8 десятков не хватает. Пишем 0 и переходим к 33 единицам.</p></details>
-    </div>
-    <div class="example">
-      <h3>3. Проверь остаток</h3>
-      <p>Ученик записал <span class="term">1301 = 12 × 107 + 17</span>. Какими будут частное и остаток?</p>
-      <details><summary>Проверить</summary><p>17 больше делителя. Из остатка выделяем ещё одну группу и получаем частное 108 и остаток 5.</p></details>
-    </div>
-  </section>
-  <section id="hand-division" aria-labelledby="hand-division-heading">
-    <h2 id="hand-division-heading">Ручные способы деления</h2>
-    <p>Сравним способы на примере <strong>1301 : 12</strong>. Во всех случаях проверяем одно равенство <span class="term">1301 = 12 × 108 + 5</span>. Способы различаются тем, как мы находим 108 и 5.</p>
+    <h2 id="practice-heading">Тренировка</h2>
+    <p>Впиши ответ в указанном основании. Остаток 0 тоже запиши.</p>
 
-    <div class="example method">
-      <h3>Вычитаем кратные делителя</h3>
-      <p><strong>Удобные порции.</strong> Начинаем со 100 групп по 12, затем берём ещё 8. Те же 100 групп можно набрать двумя порциями по 50. Размер порции выбираем сами, а в конце складываем количества групп.</p>
-      <p><strong>По разрядам.</strong> Сначала берём столько сотен групп, сколько помещается, затем столько десятков, затем единицы. В нашем примере это <span class="term">100 + 0 + 8</span>. Так получается обычный столбик. Список кратных и пробная цифра помогают выбрать очередную цифру этого же столбика.</p>
-      <h4>Если строить кратные удвоением</h4>
-      <p>Начинаем с 12 и удваиваем, пока следующее кратное не станет больше делимого. Затем читаем таблицу снизу вверх. Берём строку, если её кратное помещается в текущий остаток.</p>
-      <div class="method-pair">
-        <table class="doubling-table">
-          <caption>Удваиваем 12</caption>
-          <thead><tr><th scope="col">Групп</th><th scope="col">Кратное</th><th scope="col">Берём</th></tr></thead>
-          <tbody>
-            <tr><td>1</td><td>12</td><td>Нет</td></tr>
-            <tr><td>2</td><td>24</td><td>Нет</td></tr>
-            <tr class="chosen"><td>4</td><td>48</td><td>Да</td></tr>
-            <tr class="chosen"><td>8</td><td>96</td><td>Да</td></tr>
-            <tr><td>16</td><td>192</td><td>Нет</td></tr>
-            <tr class="chosen"><td>32</td><td>384</td><td>Да</td></tr>
-            <tr class="chosen"><td>64</td><td>768</td><td>Да</td></tr>
-          </tbody>
-        </table>
-        <div>
-          <p><strong>Убираем выбранные группы</strong></p>
-          <ol class="steps">
-            <li>Берём 64 группы. <span class="term">1301 − 768 = 533</span>.</li>
-            <li>Берём 32 группы. <span class="term">533 − 384 = 149</span>.</li>
-            <li>Пропускаем 16 групп, поскольку <span class="term">192 &gt; 149</span>. Берём 8 групп. <span class="term">149 − 96 = 53</span>.</li>
-            <li>Берём 4 группы. <span class="term">53 − 48 = 5</span>.</li>
-          </ol>
-          <p>Получаем <span class="term">64 + 32 + 8 + 4 = 108</span> и остаток 5. Выбранным строкам соответствуют единицы в записи <span class="term">1101100<sub>2</sub></span>.</p>
+    <article class="example" aria-labelledby="division-practice-digit">
+      <h3 id="division-practice-digit">1. Выбери кратное</h3>
+      <p>Неполное делимое равно 94, делитель 13. В списке есть соседние строки <span class="term">7 × 13 = 91</span> и <span class="term">8 × 13 = 104</span>. Найди цифру частного и остаток после вычитания.</p>
+      <form class="division-form" data-division-practice data-base="10" data-dividend="94" data-divisor="13" aria-labelledby="division-practice-digit" novalidate hidden>
+        <div class="division-fields">
+          <label>Цифра частного <input type="text" name="quotient" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Остаток <input type="text" name="remainder" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="primary">Проверить ответ</button>
         </div>
-      </div>
-      <p class="source">Удвоениями пользовались в Древнем Египте. Выше современный пример деления с остатком. <a href="https://www.open.edu/openlearn/science-maths-technology/mathematics-statistics/egyptian-mathematics/content-section-1.1.2">Открытый университет о папирусе Ринда</a></p>
-    </div>
+        <p class="division-error" role="status"></p>
+      </form>
+      <details>
+        <summary>Ответ и разбор</summary>
+        <p>Берём 91, потому что <span class="term">91 ≤ 94 &lt; 104</span>. Цифра частного <strong>7</strong>, а остаток <strong>3</strong>, поскольку <span class="term">94 − 91 = 3</span>.</p>
+      </details>
+    </article>
 
-    <div class="example method">
-      <h3>Раскладываем делитель на множители</h3>
-      <p>Поскольку <span class="term">12 = 3 × 4</span>, сначала собираем группы по 3, а затем объединяем их по четыре. Так каждая укрупнённая группа содержит 12 единиц.</p>
-      <ol class="steps">
-        <li><span class="term">1301 = 3 × 433 + 2</span>. Получаем 433 тройки и ещё 2 единицы.</li>
-        <li><span class="term">433 = 4 × 108 + 1</span>. Получаем 108 групп по четыре тройки. Остаётся одна тройка.</li>
-      </ol>
-      <p>В остатке одна тройка и две единицы. Это <span class="term">3 × 1 + 2 = 5</span>.</p>
-      <p class="source">В комментарии к индийской «Лилавати» деление 1620 на 12 также разбито на деление на 3 и на 4. <a href="https://assets.super.so/e745dfd7-232e-47c1-a806-753f45b941ba/files/9b336695-0368-44c9-97bc-cb392265f4d2.pdf#page=24">«Лилавати», перевод с пояснениями, с. 18</a></p>
-    </div>
+    <article class="example" aria-labelledby="division-practice-inner-zero">
+      <h3 id="division-practice-inner-zero">2. Объясни ноль в частном</h3>
+      <p>Выполни <span class="term">1633 : 8</span>. На каком шаге в частном появляется ноль между другими цифрами?</p>
+      <form class="division-form" data-division-practice data-base="10" data-dividend="1633" data-divisor="8" aria-labelledby="division-practice-inner-zero" novalidate hidden>
+        <div class="division-fields">
+          <label>Частное <input type="text" name="quotient" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Остаток <input type="text" name="remainder" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="primary">Проверить ответ</button>
+        </div>
+        <p class="division-error" role="status"></p>
+      </form>
+      <details>
+        <summary>Ответ и разбор</summary>
+        <p>На первом шаге записываем ведущий 0, поскольку <span class="term">1 &lt; 8</span>. Из 16 сотен получаем 2 сотни в частном. Затем сносим 3 десятка. Так как <span class="term">3 &lt; 8</span>, пишем 0 в разряде десятков. После сноса последней цифры получаем 33. Из 33 вычитаем <span class="term">4 × 8 = 32</span>, остаётся 1.</p>
+        <p>Рабочая запись частного — 0204. В итоговом ответе сохраняем ноль десятков и пишем <strong>204</strong>. Остаток <strong>1</strong>.</p>
+      </details>
+    </article>
 
-    <div class="example method">
-      <h3>Умножаем на обратное число</h3>
-      <p>В вавилонской шестидесятеричной системе для деления пользовались таблицами обратных чисел. Например, <span class="term">1/12 = 5/60</span>, поэтому деление на 12 можно выполнить умножением на 5 и делением на 60. В основании 60 последнее действие сдвигает запись на один разряд.</p>
-      <p class="formula">1301 × 5 = 6505<br>6505/60 = 108 + 25/60</p>
-      <p>Целая часть даёт частное 108. Дробная часть <span class="term">25/60 = 5/12</span> показывает, что осталось 5 единиц из 12, нужных для ещё одной группы.</p>
-      <p class="source"><a href="https://www.open.edu/openlearn/mod/oucontent/view.php?id=1976&amp;section=1.3">Открытый университет о вавилонской таблице обратных чисел</a></p>
-    </div>
+    <article class="example" aria-labelledby="division-practice-base-five">
+      <h3 id="division-practice-base-five">3. Раздели в основании 5</h3>
+      <p>Выполни <span class="term">2431<sub>5</sub> : 13<sub>5</sub></span>. Выпиши кратные делителя от <span class="term">0 × 13<sub>5</sub></span> до <span class="term">4 × 13<sub>5</sub></span>.</p>
+      <form class="division-form" data-division-practice data-base="5" data-dividend="2431" data-divisor="13" aria-labelledby="division-practice-base-five" novalidate hidden>
+        <div class="division-fields">
+          <label>Частное в основании 5 <input type="text" name="quotient" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Остаток в основании 5 <input type="text" name="remainder" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="primary">Проверить ответ</button>
+        </div>
+        <p class="division-error" role="status"></p>
+      </form>
+      <details>
+        <summary>Ответ и разбор</summary>
+        <p>Список кратных в основании 5 — 0, 13, 31, 44, 112.</p>
+        <ol class="steps">
+          <li>Первая цифра 2 меньше делителя. Записываем ведущий 0.</li>
+          <li>Сносим 4 и получаем <span class="term">24<sub>5</sub></span>. Выбираем цифру 1, вычитаем <span class="term">13<sub>5</sub></span>, остаётся <span class="term">11<sub>5</sub></span>.</li>
+          <li>Сносим 3 и получаем <span class="term">113<sub>5</sub></span>. Выбираем цифру 4, вычитаем <span class="term">112<sub>5</sub></span>, остаётся 1.</li>
+          <li>Сносим 1 и получаем <span class="term">11<sub>5</sub> &lt; 13<sub>5</sub></span>. Пишем 0 в разряде единиц частного.</li>
+        </ol>
+        <p>Частное <strong>140<sub>5</sub></strong>, остаток <strong>11<sub>5</sub></strong>.</p>
+      </details>
+    </article>
+
+    <article class="example" aria-labelledby="division-practice-smaller">
+      <h3 id="division-practice-smaller">4. Сравни делимое с делителем</h3>
+      <p>Найди результат <span class="term">23<sub>7</sub> : 31<sub>7</sub></span>. Сколько полных групп размера <span class="term">31<sub>7</sub></span> помещается в <span class="term">23<sub>7</sub></span>?</p>
+      <form class="division-form" data-division-practice data-base="7" data-dividend="23" data-divisor="31" aria-labelledby="division-practice-smaller" novalidate hidden>
+        <div class="division-fields">
+          <label>Частное в основании 7 <input type="text" name="quotient" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Остаток в основании 7 <input type="text" name="remainder" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="primary">Проверить ответ</button>
+        </div>
+        <p class="division-error" role="status"></p>
+      </form>
+      <details>
+        <summary>Ответ и разбор</summary>
+        <p>Так как <span class="term">23<sub>7</sub> &lt; 31<sub>7</sub></span>, ни одной полной группы собрать нельзя. В рабочей записи частного две цифры 00, в ответе пишем <strong>0</strong>. Остаток равен всему делимому, <strong>23<sub>7</sub></strong>.</p>
+      </details>
+    </article>
+
+    <article class="example" aria-labelledby="division-practice-exact">
+      <h3 id="division-practice-exact">5. Проверь остаток</h3>
+      <p>При делении 2016 на 24 получилось верное равенство <span class="term">2016 = 24 × 83 + 24</span>. Найди окончательное частное и остаток.</p>
+      <form class="division-form" data-division-practice data-base="10" data-dividend="2016" data-divisor="24" aria-labelledby="division-practice-exact" novalidate hidden>
+        <div class="division-fields">
+          <label>Частное <input type="text" name="quotient" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <label>Остаток <input type="text" name="remainder" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button type="submit" class="primary">Проверить ответ</button>
+        </div>
+        <p class="division-error" role="status"></p>
+      </form>
+      <details>
+        <summary>Ответ и разбор</summary>
+        <p>Число 24 равно делителю. Из него можно собрать ещё одну полную группу. Получаем <span class="term">2016 = 24 × 84 + 0</span>. Частное <strong>84</strong>, остаток <strong>0</strong>.</p>
+      </details>
+    </article>
+
+    <noscript><p>Для ввода и проверки ответов нужен JavaScript. Разборы доступны под заданиями.</p></noscript>
   </section>
 
-  <section id="division-traditions" aria-labelledby="division-traditions-heading">
-    <h2 id="division-traditions-heading">Как записывают деление</h2>
-    <p>В одних записях частное пишут сверху, в других — справа. Можно также сократить сами вычисления на бумаге. Сравним эти отличия на примерах из учебных материалов разных стран.</p>
-    <h3>Где стоит частное</h3>
-    <p>В каждой из трёх схем выполняем одни и те же вычитания для 1301 : 12. Частное выделено синим.</p>
-
-    <div class="division-traditions-layout full">
-      <figure>
-        <h4>Справа под чертой</h4>
-        <pre class="division-tradition-example" role="img" aria-label="Делимое 1301 слева, делитель 12 справа, частное 108 под делителем. Остаток 5 внизу слева."> 1301 │ 12
-−12   │<strong class="under-divisor"> 108</strong>
- ──   │
-  10
-  −0
-  ──
-  101
-  −96
-  ───
-    <mark>5</mark></pre>
-        <figcaption>Справа делитель 12 и под ним частное 108.</figcaption>
-        <p class="source"><a href="https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shp/1/1992/UserFiles/Sach-giao-khoa-Toan-3-Tap-1---Ket-noi-tri-thuc-voi-cuoc-song-f430eefb-b437-4b39-af3f-55f0eb959e91.pdf#page=100">Вьетнам, учебник «Toán 3», с. 99</a> · <a href="https://eduscol.education.gouv.fr/sites/default/files/document/2024evaluationdebutcm2mathematiquesficheinterventionposercalculeradditionssoustractionsmultiplicationsdivisionsnombresentierpdf-108102.pdf#page=12">Франция, пособие Éduscol, с. 12</a></p>
-      </figure>
-      <figure>
-        <h4>Сверху над делимым</h4>
-        <pre class="division-tradition-example" role="img" aria-label="Делитель 12 слева от делимого 1301, частное 108 над делимым, остаток 5 внизу.">      <strong>108</strong>
-   ┌─────
-12 │ 1301
-    −12
-     ──
-      10
-      −0
-      ──
-      101
-      −96
-      ───
-        <mark>5</mark></pre>
-        <figcaption>Единицы частного стоят над единицами делимого.</figcaption>
-        <p class="source"><a href="https://www.kyoiku-shuppan.co.jp/textbook/shou/sansu/files/hana4n_02.pdf#page=3">Япония, пособие Kyoiku Shuppan</a> · <a href="https://dltv.ac.th/utils/files/download/65170#page=3">Таиланд, урок DLTV, с. 3 PDF</a> · <a href="https://cter.bnu.edu.cn/zygtt/msjd/mszxjxalfx/89365.html">Китай, урок на портале Пекинского педагогического университета, приложение 3</a></p>
-      </figure>
-      <figure>
-        <h4>После знака равенства</h4>
-        <pre class="division-tradition-example" role="img" aria-label="Первая строка 1301 разделить на 12 равно 108, остаток 5. Вычитания записаны под делимым."> 1301 : 12 = <strong>108</strong>
-−12
- ──
-  10
-  −0
-  ──
-  101
-  −96
-  ───
-    <mark>5</mark></pre>
-        <figcaption>Результат записывают в строку, а вычитания — под делимым.</figcaption>
-        <p class="source"><a href="https://c.wgr.de/f/emailing/files/13_Schriftliches_Dividieren_2__4290.pdf#page=1">Германия, пособие Westermann, задание 2</a></p>
-      </figure>
-    </div>
-    <p>В нидерландском пособии частное тоже стоит в строке, а делимое отделяют косыми чертами. Пример <strong>12 / 552 \ 46</strong> означает <span class="term">552 : 12 = 46</span>. <a href="https://www.fisme.science.uu.nl/toepassingen/00467/documents/module1_Hoofdbewerkingen.pdf#page=16">Утрехтский университет, с. 16 PDF</a></p>
-    <p>Одна и та же форма может служить разным способам счёта. В мексиканском уроке над делимым 53 пишут <strong>10 + 3</strong>. Это частичные частные при делении на 4. <a href="https://aprendeencasa.sep.gob.mx/primaria/y-si-necesitamos-agrupar-2/">Образовательный портал SEP, Мексика</a></p>
-
-    <h3>Что можно записать короче</h3>
-    <p>Теперь возьмём 847 : 5. Частное 169, остаток 2. В обеих записях произведения 5, 30 и 45 вычисляют устно.</p>
-    <div class="division-traditions-layout">
-      <figure>
-        <h4>Оставляем неполные делимые</h4>
-        <pre class="division-tradition-example" role="img" aria-label="847 слева, делитель 5 справа, частное 169 под делителем. Под делимым остаются строки 34, 47 и окончательный остаток 2."> 847 │ 5
-  34 │<strong class="under-divisor"> 169</strong>
-   47
-    <mark>2</mark></pre>
-        <figcaption>Пишем 34, 47 и окончательный остаток 2. Каждый новый ряд уже включает снесённую цифру.</figcaption>
-        <p class="source"><a href="https://centros.edu.xunta.gal/ceipmanuelsueiro/aulavirtual/pluginfile.php/2895/mod_folder/content/0/reforzo/Unidad%204.%20Divisio%C2%B4n/4M_U04_refuerzo_SOL.pdf?forcedownload=1">Испания, школьный лист Edelvives, задание 3</a></p>
-      </figure>
-      <figure>
-        <h4>Пишем остатки маленькими цифрами</h4>
-        <pre class="division-tradition-example" role="img" aria-label="Частное 169 над делимым 847. Маленькая тройка перед четвёркой даёт 34, маленькая четвёрка перед семёркой даёт 47. Остаток 2.">    <strong>1 6 9</strong>
-   ┌─────
- 5 │8³4⁴7   ост. <mark>2</mark></pre>
-        <figcaption>Маленькая 3 перед 4 образует 34. Маленькая 4 перед 7 образует 47. Дополнительных строк под делимым нет.</figcaption>
-        <p class="source"><a href="https://mtcrosbyss.eq.edu.au/SupportAndResources/FormsAndDocuments/Documents/Information%20for%20Parents/information-booklet-for-parents-numeracy-year-5.pdf#page=5">Австралия, памятка школы Mt Crosby, с. 5 PDF</a></p>
-      </figure>
-    </div>
-
-    <details>
-      <summary>Счётные палочки в Китае</summary>
-      <p>В «Сунь-цзы суань цзин» делят 6561 на 9 в трёх рядах. Сверху растёт частное, средний ряд обновляют после вычитания, а снизу сдвигают делитель. Здесь состояния верхнего и среднего рядов переданы современными цифрами.</p>
-      <table class="rod-registers">
-        <thead><tr><th scope="col">Ряд</th><th scope="col">Старт</th><th scope="col">−6300</th><th scope="col">−180</th><th scope="col">−81</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Частное</th><td>—</td><td>700</td><td>720</td><td>729</td></tr>
-          <tr><th scope="row">Осталось</th><td>6561</td><td>261</td><td>81</td><td>0</td></tr>
-        </tbody>
-      </table>
-      <p class="source"><a href="https://yawnoc.github.io/sun-tzu/i/14">«Сунь-цзы суань цзин», книга I, § 14</a></p>
-    </details>
-    <details>
-      <summary>Деление «галерой» в венецианской рукописи</summary>
-      <p>В рукописи Михаила Родосского делят 31 185 на 800. Делитель пишут под делимым, а частное — справа. Использованные цифры зачёркивают. Новые цифры остатка вписывают над ними, поэтому остаток читается по нескольким строкам.</p>
-      <pre class="division-tradition-example" role="img" aria-label="Промежуточный остаток 7185. Цифра 7 над зачёркнутым 31 читается вместе с 185 в строке делимого. Справа первая цифра частного 3."> <mark>7</mark>
-<del>31</del>185 │ <strong>3</strong></pre>
-      <p>Показан момент после вычитания <span class="term">30 × 800</span>. Над зачёркнутым 31 появляется 7. Вместе с оставшимися цифрами 185 это даёт 7185. Затем вычитают ещё <span class="term">8 × 800</span> и получают частное 38, остаток 785.</p>
-      <p class="source"><a href="https://brunelleschi.imss.fi.it/michaelofrhodes/math_toolkit_galera.html">Museo Galileo, рукопись и разбор по шагам</a></p>
-    </details>
-  </section>
-  <section id="trial-digit" aria-labelledby="trial-digit-heading">
-    <h2 id="trial-digit-heading">Прикидка с пробной цифрой</h2>
-    <details>
-      <summary>Пример с делителем 23</summary>
-      <p>Если считаем кратные по ходу деления, можно прикинуть цифру частного и проверить её умножением. Остальные действия в столбике те же.</p>
-      <p>В десятичной системе пусть неполное делимое 157, а делитель 23. Для прикидки берём <span class="term">160 : 20 = 8</span>.</p>
-      <ol class="steps">
-        <li><span class="term">8 × 23 = 184</span>. Это больше 157, поэтому уменьшаем пробную цифру.</li>
-        <li><span class="term">7 × 23 = 161</span>. Всё ещё много. Уменьшаем ещё на 1.</li>
-        <li><span class="term">6 × 23 = 138</span>, а остаток <span class="term">157 − 138 = 19</span> меньше 23. Шестёрка подходит.</li>
-      </ol>
-      <p>Если выбранное кратное помещается, но остаток не меньше делителя, можно взять ещё одну полную группу. Тогда пробную цифру увеличиваем и снова проверяем.</p>
-    </details>
-  </section>
+  <aside class="rule" id="hand-division" aria-label="Ручные способы деления">
+    <p id="division-traditions"><a href="delenie-vruchnuyu.html">Ручные способы деления</a>. Сравним, где ставят частное и какие строки записывают в разных учебных традициях.</p>
+    <p id="trial-digit"><a href="delenie-vruchnuyu.html#trial-digit">Как прикинуть цифру частного</a>, если кратные вычисляют по ходу деления.</p>
+  </aside>
 </main>
 <footer aria-label="Навигация по учебнику">
-  <a href="umnozhenie-v-pozitsionnoy-sisteme.html">Умножение в позиционной системе</a>
-  <a href="index.html">Оглавление</a>
+  <a href="umnozhenie-vruchnuyu.html">← Ручные способы умножения</a>
+  <a href="delenie-vruchnuyu.html">Ручные способы деления →</a>
 </footer>
 <script>
 (() => {
