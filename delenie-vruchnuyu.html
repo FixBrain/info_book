@@ -59,7 +59,12 @@ section[id], article[id] { scroll-margin-top: 1rem; }
 .written strong { color: #1647a8; font-weight: 750; }
 .written mark { color: var(--green-ink); background: var(--green); border-radius: .15rem; }
 .written del { color: var(--muted); }
-@media (min-width: 42rem) { .three .card:first-child .written { padding-top: calc(.55rem + 2.4em); } }
+#compact .step-remainder { color: #704009; background: #ffedbe; border-radius: .15rem; }
+#compact .step-digit { color: #194783; background: #e1edff; border-radius: .15rem; }
+@media (min-width: 42rem) {
+  .three .card:first-child .written, #compact .card:first-child .written { padding-top: calc(.55rem + 2.4em); }
+  #compact .written { min-height: calc(1.1rem + 7.2em + 2px); }
+}
 @media (min-width: 60rem) { .three .card:last-child .written { padding-top: calc(.55rem + 2.4em); } }
 .rule { padding: .55rem .75rem; border-inline-start: 3px solid var(--blue); border-radius: 0 .45rem .45rem 0; background: var(--blue-light); }
 .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .4rem; margin: .7rem 0; padding: 0; list-style: none; }
@@ -150,25 +155,29 @@ summary { color: #174a9c; cursor: pointer; font-weight: 650; }
   <section id="compact" aria-labelledby="compact-title">
     <h2 id="compact-title">Что можно записать короче</h2>
     <p>Возьмём 847 : 5. Получаем частное 169 и остаток 2. В обеих коротких записях произведения 5, 30 и 45 считают устно.</p>
+    <p>После первого шага остаются <mark class="step-remainder">3</mark> сотни. Сносим <mark class="step-digit">4</mark> из разряда десятков.</p>
     <div class="examples">
       <figure class="card">
         <h3>Оставляем неполные делимые</h3>
         <pre class="written" role="img" aria-label="847 слева, делитель 5 справа. Частное 169 под ним. Под делимым записаны неполные делимые 34, 47 и остаток 2."> 847 │ 5
- 34  ├────
+ <mark class="step-remainder">3</mark><mark class="step-digit">4</mark>  ├────
   47 │ <strong>169</strong>
    <mark>2</mark></pre>
-        <figcaption>После вычитания из 8 остаётся 3. К ней сносим 4 и пишем 34. Точно так же в следующей строке получаем 47.</figcaption>
+        <figcaption>Неполное делимое <strong>34</strong> записано отдельной строкой под делимым.</figcaption>
         <p class="source"><a href="https://centros.edu.xunta.gal/ceipmanuelsueiro/aulavirtual/pluginfile.php/2895/mod_folder/content/0/reforzo/Unidad%204.%20Divisio%C2%B4n/4M_U04_refuerzo_SOL.pdf?forcedownload=1">Испания, школьный лист Edelvives, задание 3</a></p>
       </figure>
       <figure class="card">
         <h3>Пишем маленькие остатки</h3>
-        <pre class="written" role="img" aria-label="Частное 169 над делимым 847. Маленькая тройка перед четвёркой даёт 34, маленькая четвёрка перед семёркой даёт 47. Остаток 2.">    <strong>1 6 9</strong>
+        <pre class="written" role="img" aria-label="Делим 847 на 5. Частное 169 записано сверху. Маленькая тройка — остаток первого шага. Вместе со следующей цифрой 4 она даёт 34. Затем маленькая четвёрка перед семёркой даёт 47. Остаток 2.">    <strong>1 6 9</strong>
    ┌─────
- 5 │8³4⁴7  ост. <mark>2</mark></pre>
-        <figcaption>Маленькая 3 перед 4 даёт 34, а маленькая 4 перед 7 даёт 47. Неполные делимые читаем прямо в исходной строке.</figcaption>
+ 5 │8<mark class="step-remainder">³</mark><mark class="step-digit">4</mark>⁴7  ост. <mark>2</mark></pre>
+        <figcaption>Маленькая <mark class="step-remainder">3</mark> перед <mark class="step-digit">4</mark> даёт <strong>34</strong> в исходной строке. Так же читаем 47 на следующем шаге.</figcaption>
         <p class="source"><a href="https://mtcrosbyss.eq.edu.au/SupportAndResources/FormsAndDocuments/Documents/Information%20for%20Parents/information-booklet-for-parents-numeracy-year-5.pdf#page=5">Австралия, памятка школы Mt Crosby, с. 5 PDF</a></p>
       </figure>
     </div>
+    <p class="rule">В обеих записях превращаем 3 сотни в 30 десятков и добавляем 4 десятка.<br>
+      <span class="formula"><mark class="step-remainder">3</mark> × 10 + <mark class="step-digit">4</mark> = <strong>34</strong></span>
+    </p>
   </section>
 
   <section id="hand-division" aria-labelledby="methods-title">
