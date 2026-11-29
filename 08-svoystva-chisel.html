@@ -45,11 +45,54 @@ button:disabled{opacity:.55;cursor:default}
 .pager a{text-decoration:none;color:#1647a8;background:#eef2ff;padding:10px 16px;border-radius:9px;font-size:15px}
 @media(max-width:540px){.example,.interactive,.selfcheck,.note{padding:13px}.controls label{max-width:100%}}
 .formula{margin:12px 0;text-align:center;font-size:20px;line-height:1.65;overflow-wrap:anywhere}
-.prop-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.prop-range>div{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:12px}
-.prop-range>div span{font-size:14px;color:var(--muted)}
-.prop-range>div b{font-size:22px;color:var(--accent)}
-@media(max-width:540px){.prop-range{grid-template-columns:minmax(0,1fr)}.formula{font-size:17px}}
+.binary-figure{margin:0}
+.binary-figure figcaption{margin-bottom:.65rem}
+.binary-diagram{
+  --binary-gap:.4rem;
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--binary-gap);
+  max-width:44rem;margin:0 auto;text-align:center
+}
+.binary-records{
+  grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:var(--binary-gap);margin:0;padding:0;list-style:none
+}
+.binary-records li{display:grid;gap:.15rem;align-items:center}
+.binary-record{
+  display:block;padding:.18rem 0;border:1px solid #c8d7ef;border-radius:.45rem;
+  background:var(--card);color:#193b71;font:700 clamp(1rem,3vw,1.25rem)/1.5 ui-monospace,Consolas,monospace
+}
+.binary-records .binary-full .binary-record{background:#deebff;border-color:#96b7f2;color:#174a9c}
+.binary-padding{color:#687483}
+.binary-decimal{font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.binary-bracket{
+  position:relative;display:grid;align-content:center;margin:0;
+  font-size:.875rem;font-weight:650;line-height:1.3
+}
+.binary-bracket::after{content:"";position:absolute;border:1px solid currentColor;pointer-events:none}
+.binary-exact{grid-column:5/-1;grid-row:1;padding-bottom:.75rem;color:#174a9c}
+.binary-exact::after{inset:auto 0 0;height:.35rem;border-bottom:0;border-radius:.3rem .3rem 0 0}
+.binary-all{grid-column:1/-1;grid-row:3;padding-top:.75rem;color:#435a7d}
+.binary-all::after{inset:0 0 auto;height:.35rem;border-top:0;border-radius:0 0 .3rem .3rem}
+.binary-bracket-note{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:540px){
+  .formula{font-size:17px}
+  .binary-diagram{
+    --binary-row:2rem;
+    grid-template-columns:minmax(0,1fr) minmax(5.65rem,1.35fr) minmax(0,1fr);
+    grid-template-rows:repeat(8,var(--binary-row));max-width:23rem
+  }
+  .binary-records{
+    grid-column:2;grid-row:1/-1;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:repeat(8,var(--binary-row))
+  }
+  .binary-records li{grid-template-columns:minmax(0,1fr) 1.15rem;gap:.25rem}
+  .binary-bracket{gap:.18rem;overflow-wrap:anywhere}
+  .binary-all{grid-column:1;grid-row:1/-1;padding:0 .65rem 0 0}
+  .binary-exact{grid-column:3;grid-row:5/-1;padding:0 0 0 .65rem}
+  .binary-all::after,.binary-exact::after{height:auto;width:.35rem;border:1px solid currentColor}
+  .binary-all::after{inset:0 0 0 auto;border-right:0;border-radius:.3rem 0 0 .3rem}
+  .binary-exact::after{inset:0 auto 0 0;border-left:0;border-radius:0 .3rem .3rem 0}
+}
 
 .int8-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .int8-table th,.int8-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid #d6e4ff}
@@ -126,12 +169,25 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
   <p class="formula"><i>N</i><sup><i>k</i>−1</sup> ≤ <i>x</i> ≤ <i>N</i><sup><i>k</i></sup> − 1</p>
   <p>Обычная запись нуля состоит из одной цифры 0.</p>
 
-  <div class="example">
-    <h3>Три двоичные позиции</h3>
-    <div class="prop-range">
-      <div><span>Ровно три цифры в обычной записи</span><b>100<sub>2</sub> … 111<sub>2</sub></b><span>От 4 до 7</span></div>
-      <div><span>Три позиции с ведущими нулями</span><b>000<sub>2</sub> … 111<sub>2</sub></b><span>От 0 до 7</span></div>
-    </div>
+  <div class="example" id="binary-positions">
+    <h3 id="binary-positions-heading">Три двоичные позиции</h3>
+    <figure class="binary-figure" aria-labelledby="binary-positions-heading">
+      <figcaption>Серым отмечены нули, дописанные слева. Рядом с каждой записью указано её десятичное значение.</figcaption>
+      <div class="binary-diagram">
+        <ol class="binary-records" role="list" aria-label="Двоичные записи и их десятичные значения">
+          <li><b class="binary-record"><span class="binary-padding">00</span>0</b><span class="binary-decimal">0</span></li>
+          <li><b class="binary-record"><span class="binary-padding">00</span>1</b><span class="binary-decimal">1</span></li>
+          <li><b class="binary-record"><span class="binary-padding">0</span>10</b><span class="binary-decimal">2</span></li>
+          <li><b class="binary-record"><span class="binary-padding">0</span>11</b><span class="binary-decimal">3</span></li>
+          <li class="binary-full"><b class="binary-record">100</b><span class="binary-decimal">4</span></li>
+          <li class="binary-full"><b class="binary-record">101</b><span class="binary-decimal">5</span></li>
+          <li class="binary-full"><b class="binary-record">110</b><span class="binary-decimal">6</span></li>
+          <li class="binary-full"><b class="binary-record">111</b><span class="binary-decimal">7</span></li>
+        </ol>
+        <p class="binary-bracket binary-exact"><span>Ровно три цифры</span><b>4 числа</b><span class="binary-bracket-note">от 100 до 111 в двоичной системе</span></p>
+        <p class="binary-bracket binary-all"><span>Три позиции</span><b>8 чисел</b><span class="binary-bracket-note">от 000 до 111 в двоичной системе</span></p>
+      </div>
+    </figure>
     <p>Если отвести ровно <i>k</i> позиций, в каждой есть <i>N</i> вариантов. Всего получается <b><i>N</i><sup><i>k</i></sup> записей</b>. Они обозначают числа от 0 до <i>N</i><sup><i>k</i></sup> − 1.</p>
   </div>
 
