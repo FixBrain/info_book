@@ -73,7 +73,7 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
 
     <div class="demo wrap-demo" id="residue-demo">
       <h3>Катим круг по числовой прямой</h3>
-      <p>Выберите шаг и модуль. За один оборот круг прокатывается на столько делений, сколько указано в модуле.</p>
+      <p>Выберите шаг и модуль. За один оборот круг прокатывается на столько делений, сколько указано в модуле. Когда период найден, можно и дальше прибавлять по одному шагу.</p>
       <div class="wrap-controls" id="cycle-controls" hidden>
         <label>Шаг <select id="cycle-increment"></select></label>
         <label>Модуль <select id="cycle-modulus"><option value="">Выберите</option></select></label>
@@ -210,6 +210,6 @@ summary { width: fit-content; color: #174a9c; font-weight: 650; cursor: pointer;
     </details>
   </section>
 </main>
-<script src="residue-animations.js" defer></script>
+<script src="residue-animations.js?v=2" defer></script>
 </body>
 </html>

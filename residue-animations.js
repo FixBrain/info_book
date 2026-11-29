@@ -126,6 +126,15 @@ function setupResidueDemo(demoId, prefix, operation) {
     const { step, modulus, landings, jumps } = current;
     const number = landings.at(-1);
     const previousJump = jumps.at(-1);
+    const startTime = previousJump ? previousJump.finishTime + landingHold : startHold;
+    if (!multiply) {
+      const to = number + step;
+      const rollDuration = Math.max(940, Math.ceil(step / modulus * 720));
+      jumps.push({ from: number, to, offset: 0, startTime, finishTime: startTime + rollDuration + chordDuration, rollDuration });
+      landings.push(to);
+      current.end = Math.max(current.end, Math.ceil(to / 10) * 10);
+      return;
+    }
     const from = remainderOf(number, modulus);
     const to = from * (step % modulus);
     const next = power ? to % modulus : number * BigInt(step);
@@ -135,7 +144,6 @@ function setupResidueDemo(demoId, prefix, operation) {
     const skipped = difference > 4n * lap ? (difference - 3n * lap) / lap * lap : 0n;
     const shown = Number(difference - skipped);
     const rollDuration = Math.max(940, Math.ceil(Math.max(shown, Math.abs(to - from)) / modulus * 720));
-    const startTime = previousJump ? previousJump.finishTime + landingHold : startHold;
     const offset = previousJump ? previousJump.offset + previousJump.to - from : 0;
     jumps.push({ from, to, offset, startTime, finishTime: startTime + rollDuration + chordDuration, rollDuration, number, next, skipped, shown });
     landings.push(next);
@@ -149,19 +157,8 @@ function setupResidueDemo(demoId, prefix, operation) {
     const current = { step, modulus, landings, jumps, repeatIndex: 0, end: 40, elapsed: 0, landed: 0, target: 0, mode: null, phase: 'line' };
     if (modulus) {
       const seen = new Map([[multiply ? 1 : 0, 0]]);
-      let startTime = startHold;
       while (true) {
-        if (multiply) {
-          appendJump(current);
-        } else {
-          const from = landings.at(-1);
-          const to = from + step;
-          const rollDuration = Math.max(940, Math.ceil(step / modulus * 720));
-          const finishTime = startTime + rollDuration + chordDuration;
-          jumps.push({ from, to, offset: 0, startTime, finishTime, rollDuration });
-          startTime = finishTime + landingHold;
-          landings.push(to);
-        }
+        appendJump(current);
         const remainder = remainderOf(landings.at(-1), modulus);
         if (seen.has(remainder)) {
           current.repeatIndex = seen.get(remainder);
@@ -171,7 +168,6 @@ function setupResidueDemo(demoId, prefix, operation) {
       }
       current.firstRepeat = jumps.length;
     }
-    if (!multiply) current.end = Math.max(40, Math.ceil(landings.at(-1) / 10) * 10);
     return current;
   }
 
@@ -189,14 +185,17 @@ function setupResidueDemo(demoId, prefix, operation) {
   function drawOverview(width, y, currentJump = null) {
     const { end, step } = state;
     const onScale = (number) => point(17 + number * (width - 34) / end, y);
-    const labelEvery = end > 70 ? 20 : width >= 560 ? 5 : 10;
+    const labelEvery = Math.max(end > 70 ? 20 : width >= 560 ? 5 : 10, Math.ceil(end / (width - 34) * 4) * 10);
+    const tickEvery = end * 2 > width - 34 ? labelEvery / 2 : 1;
     stroke([onScale(0), onScale(end)], theme.gold, 1.5, 1);
-    for (let number = 0; number <= end; number++) {
+    const drawTick = (number) => {
       const tick = onScale(number);
       const labelled = number === end || (number % labelEvery === 0 && end - number >= labelEvery / 2);
       stroke([point(tick.x, y - 2), point(tick.x, y + (labelled ? 6 : 2))], theme.gold, labelled ? 1 : .7);
       if (labelled) write(number, point(tick.x, y + 17), theme.ink, 11);
-    }
+    };
+    for (let number = 0; number < end; number += tickEvery) drawTick(number);
+    drawTick(end);
     if (currentJump) {
       const { distance, from, to } = currentJump;
       stroke([onScale(0), onScale(distance)], theme.teal, 2);
@@ -333,7 +332,7 @@ function setupResidueDemo(demoId, prefix, operation) {
     dot(center, radius, theme.paper, theme.gold);
     stroke([center, onRim(0, -17)], theme.pale, 1.4);
     dot(center, 2.7, theme.gold);
-    const firstConnection = multiply && index >= firstRepeat ? Math.max(0, lastConnection - (firstRepeat - repeatIndex) + 1) : 0;
+    const firstConnection = index >= firstRepeat ? Math.max(0, lastConnection - (firstRepeat - repeatIndex) + 1) : 0;
     for (let jump = firstConnection; jump <= lastConnection; jump++) {
       drawConnection(remainderOf(landings[jump], modulus), remainderOf(landings[jump + 1], modulus),
         jump === index ? connection : 1, onRim, center, firstRepeat - repeatIndex, jump === lastConnection);
@@ -431,7 +430,7 @@ function setupResidueDemo(demoId, prefix, operation) {
 
   function showTrail(container, index, asPowers = false) {
     const { step, modulus, landings, repeatIndex, firstRepeat } = state;
-    const start = multiply ? Math.max(0, index - 11) : 0;
+    const start = multiply || index > firstRepeat ? Math.max(0, index - 11) : 0;
     const chips = landings.slice(start, index + 1).map((value, offset) => {
       const position = start + offset;
       const chip = document.createElement('span');
@@ -476,7 +475,8 @@ function setupResidueDemo(demoId, prefix, operation) {
       const periodNote = index > firstRepeat ? ` Длина периода — ${firstRepeat - repeatIndex}.` : '';
       status.textContent = index ? `Шаг ${index}. Число ${step} в степени ${index} даёт остаток ${remainder}.${periodNote}` : `Начинаем с 1. Каждый шаг умножаем на ${step}.`;
     } else {
-      status.textContent = index ? 'Шаг ' + index + '. Круг коснулся числа ' + number + ' отметкой ' + remainder + '.' : 'Отметка 0 касается начала прямой. Каждый шаг прибавляет ' + step + '.';
+      const periodNote = index > firstRepeat ? ` Длина периода — ${firstRepeat}.` : '';
+      status.textContent = index ? `Шаг ${index}. Круг коснулся числа ${number} отметкой ${remainder}.${periodNote}` : `Отметка 0 касается начала прямой. Каждый шаг прибавляет ${step}.`;
     }
   }
 
@@ -484,7 +484,7 @@ function setupResidueDemo(demoId, prefix, operation) {
     state.phase = phase;
     demo.dataset.phase = phase;
     const busy = phase === 'playing';
-    const addDisabled = !state.modulus || (!multiply && phase === 'done');
+    const addDisabled = !state.modulus;
     const findDisabled = !state.modulus || state.landed >= state.firstRepeat;
     reset.disabled = phase === 'line';
     add.disabled = addDisabled;
@@ -555,9 +555,12 @@ function setupResidueDemo(demoId, prefix, operation) {
 
   function startPlayback(mode) {
     if (!state.modulus || state.phase === 'playing') return;
-    if (state.landed >= state.firstRepeat && (!multiply || mode === 'period')) return;
+    if (mode === 'period' && state.landed >= state.firstRepeat) return;
     const fromStart = state.phase === 'line';
-    if (multiply && state.landed === state.jumps.length) appendJump(state);
+    if (state.landed === state.jumps.length) {
+      appendJump(state);
+      demo.dataset.end = String(state.end);
+    }
     // A click after a completed manual step starts the next roll immediately.
     if (state.landed && (state.phase !== 'paused' || mode === 'step')) {
       state.elapsed = Math.max(state.elapsed, state.jumps[state.landed].startTime);
