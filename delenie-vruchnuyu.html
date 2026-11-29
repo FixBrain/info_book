@@ -59,6 +59,8 @@ section[id], article[id] { scroll-margin-top: 1rem; }
 .written strong { color: #1647a8; font-weight: 750; }
 .written mark { color: var(--green-ink); background: var(--green); border-radius: .15rem; }
 .written del { color: var(--muted); }
+@media (min-width: 42rem) { .three .card:first-child .written { padding-top: calc(.55rem + 2.4em); } }
+@media (min-width: 60rem) { .three .card:last-child .written { padding-top: calc(.55rem + 2.4em); } }
 .rule { padding: .55rem .75rem; border-inline-start: 3px solid var(--blue); border-radius: 0 .45rem .45rem 0; background: var(--blue-light); }
 .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .4rem; margin: .7rem 0; padding: 0; list-style: none; }
 .flow li { padding: .45rem .65rem; border-radius: .45rem; background: var(--blue-light); }
