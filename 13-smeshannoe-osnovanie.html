@@ -86,6 +86,35 @@ button:disabled{opacity:.55;cursor:default}
 .mixed-teaching-table :is(td,th):not(:first-child){text-align:center}
 .mixed-weight-illustration{max-width:50rem;margin:12px 0}
 .mixed-weight-illustration img{display:block;width:100%;height:auto}
+.mixed-weight-path{max-width:40rem}
+.mixed-weight-path figcaption{font-weight:700;margin-bottom:.55rem}
+.mixed-weight-steps{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+  gap:clamp(.2rem,1.4vw,.65rem);align-items:stretch;text-align:center
+}
+.mixed-weight-place{
+  display:grid;align-content:center;justify-items:center;gap:.3rem;min-width:0;
+  padding:.55rem .15rem;border:1px solid #d6e4ff;border-radius:.6rem;background:var(--card)
+}
+.mixed-weight-place > span:first-child{color:var(--muted);font-size:.85rem;font-weight:650}
+.mixed-weight-place strong{font-size:clamp(.96rem,3.6vw,1.25rem);color:#193252}
+.mixed-weight-base,.mixed-weight-arrow > span:first-child{
+  border-radius:.3rem;padding:.08rem .2rem;background:#edf1f8;color:#455872
+}
+.mixed-weight-base{font-size:clamp(.67rem,2.8vw,.88rem);line-height:1.25}
+.mixed-weight-arrow{display:grid;gap:.13rem;align-content:center;justify-items:center;font-weight:700}
+.mixed-weight-arrow > span:first-child{font-size:clamp(.75rem,3vw,1rem);white-space:nowrap}
+.mixed-weight-arrow > span:last-child{font-size:clamp(1.18rem,4vw,1.7rem);line-height:1}
+.mixed-weight-steps .weight-from-middle{color:#164785}
+.mixed-weight-base.weight-from-middle,.mixed-weight-arrow.weight-from-middle > span:first-child{color:#164785;background:#e2edff}
+.mixed-weight-steps .weight-from-right{color:#70470b}
+.mixed-weight-base.weight-from-right,.mixed-weight-arrow.weight-from-right > span:first-child{color:#70470b;background:#ffedbe}
+@media(max-width:420px){
+  .mixed-weight-place > span:first-child{
+    display:grid;align-content:end;min-height:2.5em;font-size:.8rem;line-height:1.25
+  }
+  .mixed-weight-base{display:grid;align-content:center;min-height:calc(2.5em + .16rem)}
+}
 .mxstep-reason{max-width:40rem;border-inline-start:3px solid #be8537;padding-inline-start:10px}
 .mxstep-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
 .mxstep-actions [aria-disabled=true]{opacity:.55;cursor:default}
@@ -356,7 +385,16 @@ html{--chapter-bar-height:3rem;scroll-padding-top:calc(var(--chapter-bar-height)
 
   <h2 id="mixed-weights">Как находятся веса разрядов</h2>
   <p>Начинаем справа с веса 1. Чтобы узнать вес соседнего разряда слева, умножаем текущий вес на основание текущего разряда.</p>
-  <div class="formula">1 → 1 · 5 = 5 → 5 · 2 = 10</div>
+  <figure class="note mixed-weight-path" id="mixed-weight-path" aria-labelledby="mixed-weight-path-title">
+    <figcaption id="mixed-weight-path-title">Веса в основаниях (3, 2, 5)</figcaption>
+    <div class="mixed-weight-steps" role="img" aria-label="Начинаем справа с веса 1. Умножаем на основание правого разряда 5 и получаем средний вес 5. Умножаем на основание среднего разряда 2 и получаем левый вес 10. Основание левого разряда 3.">
+      <div class="mixed-weight-place"><span>Слева</span><strong>Вес 10</strong><span class="mixed-weight-base">Основание 3</span></div>
+      <div class="mixed-weight-arrow weight-from-middle"><span>× 2</span><span>⟵</span></div>
+      <div class="mixed-weight-place"><span>В середине</span><strong>Вес 5</strong><span class="mixed-weight-base weight-from-middle">Основание 2</span></div>
+      <div class="mixed-weight-arrow weight-from-right"><span>× 5</span><span>⟵</span></div>
+      <div class="mixed-weight-place"><span>Справа</span><strong>Вес 1</strong><span class="mixed-weight-base weight-from-right">Основание 5</span></div>
+    </div>
+  </figure>
   <p>Основание 3 позволяет написать слева 0, 1 или 2. Оно задаёт число допустимых цифр в левом разряде, у которого уже есть вес 10.</p>
   <section class="example">
     <h3>Чему равна запись (2, 0, 4)</h3>
