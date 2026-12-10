@@ -22,7 +22,7 @@
 
     .conversion-column {
       margin: .75rem 0;
-      padding: .65rem .8rem;
+      padding: .6rem .65rem;
       width: fit-content;
       max-width: 100%;
       background: #fff;
@@ -30,25 +30,23 @@
       border-radius: .55rem;
     }
     .conversion-column figcaption { margin-bottom: .35rem; font-weight: 650; }
-    .conversion-steps { margin: 0; padding: 0; list-style: none; }
-    .conversion-corner {
+    .conversion-ladder {
       display: grid;
-      grid-template-columns: 6.5ch 4.5ch auto;
-      grid-template-areas:
-        "dividend divisor ."
-        "product quotient ."
-        "remainder digit digit";
-      align-items: baseline;
-      font: 1.08rem/1.26 ui-monospace, monospace;
+      grid-auto-columns: max-content;
+      font: clamp(.85rem, 3.8vw, 1.15rem)/1.32 ui-monospace, monospace;
       font-variant-numeric: tabular-nums;
     }
-    .conversion-dividend, .conversion-product, .conversion-remainder { padding-inline: .35em; text-align: right; }
-    .conversion-dividend { grid-area: dividend; }
-    .conversion-product { grid-area: product; border-bottom: 1px solid #71819a; white-space: nowrap; }
-    .conversion-divisor, .conversion-quotient { padding-inline: .35em; border-inline-start: 1px solid #71819a; }
-    .conversion-divisor { grid-area: divisor; border-bottom: 1px solid #71819a; }
-    .conversion-quotient { grid-area: quotient; }
-    .conversion-remainder { grid-area: remainder; }
+    .conversion-ladder > span {
+      min-width: 2ch;
+      padding-inline: .2em;
+      white-space: nowrap;
+    }
+    .conversion-dividend, .conversion-product, .conversion-remainder, .conversion-stop { text-align: right; }
+    .conversion-product { border-bottom: 1px solid #71819a; }
+    .conversion-divisor {
+      border-inline-start: 1px solid #71819a;
+      border-bottom: 1px solid #71819a;
+    }
     .conversion-next { background: #e8f0ff; color: #164aad; }
     .conversion-mark {
       display: inline-block;
@@ -60,19 +58,11 @@
       font-weight: 700;
       text-align: center;
     }
-    .conversion-digit { grid-area: digit; margin-inline-start: .4em; color: #68460b; }
-    .conversion-turn {
-      display: block;
-      width: .68rem;
-      height: .66rem;
-      margin: .07rem 0 .13rem 3.15rem;
-      background: #164aad;
-      clip-path: polygon(85% 4%, 96% 15%, 32% 80%, 66% 80%, 66% 95%, 5% 95%, 5% 35%, 20% 35%, 20% 69%);
-    }
     .conversion-sr {
       position: absolute;
       width: 1px;
       height: 1px;
+      margin: -1px;
       padding: 0;
       overflow: hidden;
       clip-path: inset(50%);
@@ -155,75 +145,43 @@
       <p class="prompt">Переведите десятичное число 1837 в систему счисления с основанием 4.</p>
       <details class="review">
         <summary>Показать решение</summary>
-        <p>Делим на 4. Частное выделено синим. Переносим его в следующий столбик и продолжаем, пока частное не станет нулём.</p>
+        <p>Делим на 4. Синее частное под чертой сразу служит делимым в следующем уголке. Останавливаемся, когда частное равно нулю.</p>
         <figure class="conversion-column">
-          <figcaption>Деление столбиком</figcaption>
-          <ol class="conversion-steps" role="list">
-            <li>
-              <span class="conversion-sr">1837 делим на 4. Частное 459, остаток 1.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend">1837</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 1836</span>
-                <span class="conversion-quotient conversion-next">459</span>
-                <span class="conversion-remainder"><span class="conversion-mark">1</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">459 делим на 4. Частное 114, остаток 3.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">459</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 456</span>
-                <span class="conversion-quotient conversion-next">114</span>
-                <span class="conversion-remainder"><span class="conversion-mark">3</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">114 делим на 4. Частное 28, остаток 2.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">114</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 112</span>
-                <span class="conversion-quotient conversion-next">28</span>
-                <span class="conversion-remainder"><span class="conversion-mark">2</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">28 делим на 4. Частное 7, остаток 0.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">28</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 28</span>
-                <span class="conversion-quotient conversion-next">7</span>
-                <span class="conversion-remainder"><span class="conversion-mark">0</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">7 делим на 4. Частное 1, остаток 3.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">7</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 4</span>
-                <span class="conversion-quotient conversion-next">1</span>
-                <span class="conversion-remainder"><span class="conversion-mark">3</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">1 делим на 4. Частное 0, остаток 1. Деление закончено.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">1</span>
-                <span class="conversion-divisor">4</span>
-                <span class="conversion-product">− 0</span>
-                <span class="conversion-quotient">0</span>
-                <span class="conversion-remainder"><span class="conversion-mark">1</span></span>
-              </div>
-            </li>
+          <figcaption>Деление лесенкой</figcaption>
+          <div class="conversion-ladder" aria-hidden="true">
+            <span class="conversion-dividend" style="grid-area: 1 / 1">1837</span>
+            <span class="conversion-divisor" style="grid-area: 1 / 2 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 2 / 1">−1836</span>
+            <span class="conversion-remainder" style="grid-area: 3 / 1"><span class="conversion-mark">1</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 3 / 2">459</span>
+            <span class="conversion-divisor" style="grid-area: 3 / 3 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 4 / 2">−456</span>
+            <span class="conversion-remainder" style="grid-area: 5 / 2"><span class="conversion-mark">3</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 5 / 3">114</span>
+            <span class="conversion-divisor" style="grid-area: 5 / 4 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 6 / 3">−112</span>
+            <span class="conversion-remainder" style="grid-area: 7 / 3"><span class="conversion-mark">2</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 7 / 4">28</span>
+            <span class="conversion-divisor" style="grid-area: 7 / 5 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 8 / 4">−28</span>
+            <span class="conversion-remainder" style="grid-area: 9 / 4"><span class="conversion-mark">0</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 9 / 5">7</span>
+            <span class="conversion-divisor" style="grid-area: 9 / 6 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 10 / 5">−4</span>
+            <span class="conversion-remainder" style="grid-area: 11 / 5"><span class="conversion-mark">3</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 11 / 6">1</span>
+            <span class="conversion-divisor" style="grid-area: 11 / 7 / span 2">4</span>
+            <span class="conversion-product" style="grid-area: 12 / 6">−0</span>
+            <span class="conversion-remainder" style="grid-area: 13 / 6"><span class="conversion-mark">1</span></span>
+            <span class="conversion-stop" style="grid-area: 13 / 7">0</span>
+          </div>
+          <ol class="conversion-sr">
+            <li>1837 делим на 4. Частное 459, остаток 1.</li>
+            <li>459 делим на 4. Частное 114, остаток 3.</li>
+            <li>114 делим на 4. Частное 28, остаток 2.</li>
+            <li>28 делим на 4. Частное 7, остаток 0.</li>
+            <li>7 делим на 4. Частное 1, остаток 3.</li>
+            <li>1 делим на 4. Частное 0, остаток 1.</li>
           </ol>
         </figure>
         <p>Читаем выделенные остатки снизу вверх<span aria-hidden="true"> ↑</span>. Получаем <span class="conversion-mark">1</span>, <span class="conversion-mark">3</span>, <span class="conversion-mark">0</span>, <span class="conversion-mark">2</span>, <span class="conversion-mark">3</span>, <span class="conversion-mark">1</span>. Нулевой остаток сохраняем.</p>
@@ -236,43 +194,28 @@
       <p class="prompt">Переведите десятичное число 1214 в систему счисления с основанием 11.</p>
       <details class="review">
         <summary>Показать решение</summary>
-        <p>Делим на 11. Частное выделено синим. Переносим его в следующий столбик и продолжаем, пока частное не станет нулём.</p>
+        <p>Делим на 11. Синее частное под чертой сразу служит делимым в следующем уголке. Останавливаемся, когда частное равно нулю.</p>
         <figure class="conversion-column">
-          <figcaption>Деление столбиком</figcaption>
-          <ol class="conversion-steps" role="list">
-            <li>
-              <span class="conversion-sr">1214 делим на 11. Частное 110, остаток 4.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend">1214</span>
-                <span class="conversion-divisor">11</span>
-                <span class="conversion-product">− 1210</span>
-                <span class="conversion-quotient conversion-next">110</span>
-                <span class="conversion-remainder"><span class="conversion-mark">4</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">110 делим на 11. Частное 10, остаток 0.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">110</span>
-                <span class="conversion-divisor">11</span>
-                <span class="conversion-product">− 110</span>
-                <span class="conversion-quotient conversion-next">10</span>
-                <span class="conversion-remainder"><span class="conversion-mark">0</span></span>
-              </div>
-            </li>
-            <li>
-              <span class="conversion-turn" aria-hidden="true"></span>
-              <span class="conversion-sr">10 делим на 11. Частное 0, остаток 10. Деление закончено. Остаток записываем как A.</span>
-              <div class="conversion-corner" aria-hidden="true">
-                <span class="conversion-dividend conversion-next">10</span>
-                <span class="conversion-divisor">11</span>
-                <span class="conversion-product">− 0</span>
-                <span class="conversion-quotient">0</span>
-                <span class="conversion-remainder"><span class="conversion-mark">10</span></span>
-                <span class="conversion-digit">→ A</span>
-              </div>
-            </li>
+          <figcaption>Деление лесенкой</figcaption>
+          <div class="conversion-ladder" aria-hidden="true">
+            <span class="conversion-dividend" style="grid-area: 1 / 1">1214</span>
+            <span class="conversion-divisor" style="grid-area: 1 / 2 / span 2">11</span>
+            <span class="conversion-product" style="grid-area: 2 / 1">−1210</span>
+            <span class="conversion-remainder" style="grid-area: 3 / 1"><span class="conversion-mark">4</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 3 / 2">110</span>
+            <span class="conversion-divisor" style="grid-area: 3 / 3 / span 2">11</span>
+            <span class="conversion-product" style="grid-area: 4 / 2">−110</span>
+            <span class="conversion-remainder" style="grid-area: 5 / 2"><span class="conversion-mark">0</span></span>
+            <span class="conversion-dividend conversion-next" style="grid-area: 5 / 3">10</span>
+            <span class="conversion-divisor" style="grid-area: 5 / 4 / span 2">11</span>
+            <span class="conversion-product" style="grid-area: 6 / 3">−0</span>
+            <span class="conversion-remainder" style="grid-area: 7 / 3"><span class="conversion-mark">10</span></span>
+            <span class="conversion-stop" style="grid-area: 7 / 4">0</span>
+          </div>
+          <ol class="conversion-sr">
+            <li>1214 делим на 11. Частное 110, остаток 4.</li>
+            <li>110 делим на 11. Частное 10, остаток 0.</li>
+            <li>10 делим на 11. Частное 0, остаток 10. Этот остаток записываем цифрой A.</li>
           </ol>
         </figure>
         <p>Читаем выделенные остатки снизу вверх<span aria-hidden="true"> ↑</span>. Получаем <span class="conversion-mark">10</span>, <span class="conversion-mark">0</span>, <span class="conversion-mark">4</span>. Остаток 10 записываем цифрой A. Нулевой остаток сохраняем.</p>
