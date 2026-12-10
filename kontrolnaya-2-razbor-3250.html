@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Разбор итоговой контрольной — Вариант 2</title>
+  <link rel="stylesheet" href="assessment.css">
+  <style>
+    .task-links nav { padding: 0; }
+    .task-links ol, .number-choices { list-style: none; margin: 0; padding: 0; }
+    .task-links ol { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.15rem; }
+    .task-links a { display: grid; place-items: center; min-width: 2.45rem; min-height: 2.45rem; border: 1px solid #d5e1ff; border-radius: .4rem; background: #eaf0ff; text-decoration: none; }
+    .number-choices li { min-width: 4.5rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: .4rem; text-align: center; }
+    .question:target { border-color: var(--accent); }
+    .review summary { cursor: pointer; color: #164aad; font-weight: 650; }
+    .review[open] summary { margin-bottom: .45rem; }
+    .solution-answer { padding: .5rem .7rem; background: #fff; }
+    .column-work { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .6rem 0; }
+    .column-work pre { margin: 0; padding: .4rem .65rem; background: #fff; border: 1px solid var(--line); border-radius: .4rem; font: 1.1rem/1.35 ui-monospace, monospace; }
+    .column-work figcaption { flex: 1 1 11rem; color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <nav aria-label="Навигация по учебнику"><a href="kontrolnaya-2.html">К итоговой контрольной</a></nav>
+  </header>
+  <main>
+    <h1>Итоговая контрольная. Разбор варианта 2</h1>
+    <p class="lead">Один фиксированный комплект из десяти заданий. Под каждым условием можно открыть решение и ответ.</p>
+    <div class="task-links">
+      <nav aria-label="Перейти к заданию">
+        <ol>
+          <li><a href="#task-1" aria-label="Задание 1">1</a></li>
+          <li><a href="#task-2" aria-label="Задание 2">2</a></li>
+          <li><a href="#task-3" aria-label="Задание 3">3</a></li>
+          <li><a href="#task-4" aria-label="Задание 4">4</a></li>
+          <li><a href="#task-5" aria-label="Задание 5">5</a></li>
+          <li><a href="#task-6" aria-label="Задание 6">6</a></li>
+          <li><a href="#task-7" aria-label="Задание 7">7</a></li>
+          <li><a href="#task-8" aria-label="Задание 8">8</a></li>
+          <li><a href="#task-9" aria-label="Задание 9">9</a></li>
+          <li><a href="#task-10" aria-label="Задание 10">10</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="question" id="task-1" aria-labelledby="heading-1">
+      <h2 id="heading-1">1. Корректные записи чисел</h2>
+      <p class="prompt">Отметьте все записи, в которых каждая цифра имеет значение меньше основания.</p>
+      <ul class="choices number-choices" role="list">
+        <li><b>8205<sub>9</sub></b></li>
+        <li><b>701<sub>7</sub></b></li>
+        <li><b>301<sub>7</sub></b></li>
+        <li><b>9205<sub>9</sub></b></li>
+        <li><b>E9052<sub>15</sub></b></li>
+        <li><b>E905F<sub>15</sub></b></li>
+      </ul>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p><b>8205<sub>9</sub></b> — корректная запись. Все цифры меньше основания.</p>
+        <p><b>701<sub>7</sub></b> — цифра 7 равна основанию.</p>
+        <p><b>301<sub>7</sub></b> — корректная запись. Все цифры меньше основания.</p>
+        <p><b>9205<sub>9</sub></b> — цифра 9 равна основанию.</p>
+        <p><b>E9052<sub>15</sub></b> — корректная запись. Все цифры меньше основания.</p>
+        <p><b>E905F<sub>15</sub></b> — цифра F имеет значение 15. Оно равно основанию.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — <b>8205<sub>9</sub></b>, <b>301<sub>7</sub></b>, <b>E9052<sub>15</sub></b>.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-2" aria-labelledby="heading-2">
+      <h2 id="heading-2">2. Перевод в десятичную систему</h2>
+      <p class="prompt">Переведите число в десятичную систему счисления.</p>
+      <div class="math-context"><p><b>30113<sub>4</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p><b>30113<sub>4</sub></b> = 3 · 4<sup>4</sup> + 0 · 4<sup>3</sup> + 1 · 4<sup>2</sup> + 1 · 4 + 3 = 791.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 791.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-3" aria-labelledby="heading-3">
+      <h2 id="heading-3">3. Перевод в десятичную систему</h2>
+      <p class="prompt">Переведите число в десятичную систему счисления.</p>
+      <div class="math-context"><p><b>AC<sub>14</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>A обозначает 10, C обозначает 12.</p>
+        <p><b>AC<sub>14</sub></b> = 10 · 14 + 12 = 152.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 152.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-4" aria-labelledby="heading-4">
+      <h2 id="heading-4">4. Перевод из десятичной системы</h2>
+      <p class="prompt">Переведите десятичное число 1837 в систему счисления с основанием 4.</p>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>Последовательно делим на 4 и записываем остатки.<br>1837 = 459 · 4 + 1<br>459 = 114 · 4 + 3<br>114 = 28 · 4 + 2<br>28 = 7 · 4 + 0<br>7 = 1 · 4 + 3<br>1 = 0 · 4 + 1</p>
+        <p>Читаем остатки снизу вверх и получаем <b>130231<sub>4</sub></b>.</p>
+        <p>Остаток 0 занимает свой разряд в ответе.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 130231.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-5" aria-labelledby="heading-5">
+      <h2 id="heading-5">5. Перевод из десятичной системы</h2>
+      <p class="prompt">Переведите десятичное число 1214 в систему счисления с основанием 11.</p>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>Последовательно делим на 11 и записываем остатки.<br>1214 = 110 · 11 + 4<br>110 = 10 · 11 + 0<br>10 = 0 · 11 + 10</p>
+        <p>В основании 11 остаток 10 записываем как A. Читаем остатки снизу вверх и получаем <b>A04<sub>11</sub></b>.</p>
+        <p>Остаток 0 занимает свой разряд в ответе.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — A04.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-6" aria-labelledby="heading-6">
+      <h2 id="heading-6">6. Сложение столбиком</h2>
+      <p class="prompt">Сложите числа в системе с основанием 7. Запишите сумму в том же основании без индекса.</p>
+      <div class="math-context"><p><b>606231<sub>7</sub></b> + <b>336406<sub>7</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <figure class="column-work">
+          <pre aria-hidden="true">  1 1  1 
+   606231
++  336406
+  ───────
+  1245640</pre>
+          <figcaption>Единицы над столбцами обозначают переносы в эти столбцы.</figcaption>
+        </figure>
+        <p>Совмещаем разряды и идём справа налево. Если сумма в столбце занимает два разряда, пишем её младшую цифру и переносим единицу влево.</p>
+        <p>Столбец 1 справа. 1 + 6 = <b>10<sub>7</sub></b>. Пишем 0, переносим 1 влево.</p>
+        <p>Столбец 2 справа. 3 + 0 + 1 = <b>4<sub>7</sub></b>. Пишем 4.</p>
+        <p>Столбец 3 справа. 2 + 4 = <b>6<sub>7</sub></b>. Пишем 6.</p>
+        <p>Столбец 4 справа. 6 + 6 = <b>15<sub>7</sub></b>. Пишем 5, переносим 1 влево.</p>
+        <p>Столбец 5 справа. 0 + 3 + 1 = <b>4<sub>7</sub></b>. Пишем 4.</p>
+        <p>Столбец 6 справа. 6 + 3 = <b>12<sub>7</sub></b>. Пишем 2, переносим 1 влево.</p>
+        <p>Единицу переноса записываем в новом старшем разряде.</p>
+        <p>Читаем цифры результата слева направо. Сумма равна <b>1245640<sub>7</sub></b>.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 1245640.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-7" aria-labelledby="heading-7">
+      <h2 id="heading-7">7. Вычитание столбиком</h2>
+      <p class="prompt">Вычтите числа в системе с основанием 8. Запишите разность в том же основании без индекса.</p>
+      <div class="math-context"><p><b>7414130<sub>8</sub></b> − <b>5110262<sub>8</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <figure class="column-work">
+          <pre aria-hidden="true">     111 
+  7414130
+− 5110262
+  ───────
+  2303646</pre>
+          <figcaption>Единицы над столбцами отмечают, откуда заняли для разрядов справа.</figcaption>
+        </figure>
+        <p>Совмещаем разряды и идём справа налево. Если из текущего столбца уже заняли для правого соседа, вычитаем 1 из верхней цифры. Если после этого единиц не хватает, занимаем слева. Одна единица слева даёт <b>10<sub>8</sub></b> единиц текущего разряда.</p>
+        <p>Столбец 1 справа. Занимаем 1 из столбца слева. 0 + <b>10<sub>8</sub></b> − 2 = 6. Пишем 6.</p>
+        <p>Столбец 2 справа. Занимаем 1 из столбца слева. 3 + <b>10<sub>8</sub></b> − 1 − 6 = 4. Пишем 4.</p>
+        <p>Столбец 3 справа. Занимаем 1 из столбца слева. 1 + <b>10<sub>8</sub></b> − 1 − 2 = 6. Пишем 6.</p>
+        <p>Столбец 4 справа. 4 − 1 − 0 = 3. Пишем 3.</p>
+        <p>Столбец 5 справа. 1 − 1 = 0. Пишем 0.</p>
+        <p>Столбец 6 справа. 4 − 1 = 3. Пишем 3.</p>
+        <p>Столбец 7 справа. 7 − 5 = 2. Пишем 2.</p>
+        <p>Читаем цифры разности слева направо, убирая ведущий ноль, если он получился. Разность равна <b>2303646<sub>8</sub></b>.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 2303646.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-8" aria-labelledby="heading-8">
+      <h2 id="heading-8">8. Номер слова в алфавитном списке</h2>
+      <p class="prompt">В алфавитном порядке перечислили все слова длины 5 из данных букв. Буквы могут повторяться в любой позиции. Список нумеруется с 1. Какой номер у слова «АВАРА»?</p>
+      <div class="math-context"><p>Алфавит по порядку — <b>А, В, К, Л, Н, Р</b>.</p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>Сопоставляем буквам цифры от 0 до 5. Получаем А → 0, В → 1, К → 2, Л → 3, Н → 4, Р → 5. «АВАРА» соответствует записи <b>01050<sub>6</sub></b>.</p>
+        <p>Перед этим словом 0 · 6<sup>4</sup> + 1 · 6<sup>3</sup> + 0 · 6<sup>2</sup> + 5 · 6 + 0 = 246 слов. Нумерация с единицы даёт 246 + 1 = <b>247</b>.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 247.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-9" aria-labelledby="heading-9">
+      <h2 id="heading-9">9. Остаток в составном основании</h2>
+      <p class="prompt">Найдите остаток от деления указанного числа на 32 (делитель дан в десятичной системе).</p>
+      <div class="math-context"><p><b>3166B423<sub>12</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>Делитель равен 2<sup>5</sup>. Степень 12<sup>2</sup> = 144 ещё не кратна делителю. 12<sup>3</sup> = 1728 = 54 · 32. Соответственно, все веса начиная с 12<sup>3</sup> дают остаток 0.</p>
+        <p>Берём последние 3 цифры. <b>423<sub>12</sub></b> = 4 · 12<sup>2</sup> + 2 · 12 + 3 = 603.</p>
+        <p>603 = 18 · 32 + 27. Остаток — <b>27</b>.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 27.</p>
+      </details>
+    </section>
+
+    <section class="question" id="task-10" aria-labelledby="heading-10">
+      <h2 id="heading-10">10. Остаток от деления длинной записи</h2>
+      <p class="prompt">Найдите остаток от деления указанного числа на 3 (делитель дан в десятичной системе).</p>
+      <div class="math-context"><p><b>1048956396<sub>11</sub></b></p></div>
+      <details class="review">
+        <summary>Показать решение</summary>
+        <p>Делитель 3 делит 11 + 1 = 12. Поэтому 11 ≡ −1 (mod 3).</p>
+        <p>У весов справа налево чередуются вычеты 1 и −1. Начинаем знакопеременную сумму с младшей цифры со знаком плюс.<br>6 − 9 + 3 − 6 + 5 − 9 + 8 − 4 + 0 − 1 = −7.</p>
+        <p>−7 = (−3) · 3 + 2, причём 0 ≤ 2 &lt; 3. Остаток — <b>2</b>.</p>
+        <p class="result solution-answer"><strong>Ответ</strong> — 2.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
