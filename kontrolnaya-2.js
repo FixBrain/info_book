@@ -88,9 +88,11 @@ function makeFinalBookTasks(random) {
         { base, record: record.slice(0, offset) + invalid + record.slice(offset + 1) },
       ];
     }));
+    const subscriptDigits = '₀₁₂₃₄₅₆₇₈₉';
     const checks = candidates.map(({ base, record }) => ({
+      base, record,
       invalid: Array.from(record).find((character) => alphabet.indexOf(character) >= base),
-      label: record + ' в основании ' + base,
+      label: record + String(base).replace(/\d/g, (digit) => subscriptDigits[digit]),
     }));
     const correct = checks.flatMap(({ invalid }, index) => invalid ? [] : [String(index)]);
     tasks.push({
@@ -102,7 +104,8 @@ function makeFinalBookTasks(random) {
         expected: correct,
         answer: correct.map((index) => checks[index].label).join(', '),
       }],
-      explanation: onPage(...checks.map(({ label, invalid }) => {
+      explanation: onPage(...checks.map(({ base, record, invalid }) => {
+        const label = indexed(record, base);
         if (!invalid) return label + ' — корректная запись. Все цифры меньше основания.';
         const digitValue = alphabet.indexOf(invalid);
         const description = digitValue < 10 ? 'цифра ' + invalid : 'цифра ' + invalid + ' со значением ' + digitValue;
