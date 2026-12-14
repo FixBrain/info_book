@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Правила сложения и умножения — Черновик главы</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --paper: #fff;
+  --ink: #20283a;
+  --muted: #526179;
+  --blue: #2154bb;
+  --line: #cfdbed;
+  --example: #eff5ff;
+  --cream: #fcf8ee;
+  --cream-line: #e6d3ad;
+  --green: #e7f2eb;
+  --green-line: #83aa93;
+  --green-ink: #205138;
+  --amber: #ffefc9;
+  --amber-line: #b2782b;
+  --red: #f9e9eb;
+  --red-line: #d3a2aa;
+  --red-ink: #812c40;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 4rem; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.58 system-ui, sans-serif;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: .55rem max(1rem, calc((100% - 54rem) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.top summary { color: var(--blue); }
+.top > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem .8rem; }
+.top > div > span { color: var(--muted); font-size: .88rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+.top details[open] nav { max-height: 55vh; overflow-y: auto; overscroll-behavior: contain; }
+
+main { max-width: 56rem; margin-inline: auto; padding: 1.4rem 1rem 2.6rem; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+h1 { margin: 0 0 .6rem; font-size: clamp(1.7rem, 5.4vw, 2.15rem); }
+h2 { margin: 1.45rem 0 .55rem; padding-inline-start: .65rem; border-inline-start: 4px solid #2563eb; font-size: clamp(1.2rem, 4vw, 1.45rem); }
+h3 { margin: .55rem 0 .4rem; font-size: 1.05rem; }
+p { margin: .45em 0; }
+a { color: var(--blue); text-underline-offset: .15em; }
+.lead { color: var(--muted); font-size: 1.08rem; }
+.hint { color: var(--muted); font-size: .9rem; }
+.mobile-tip { display: none; }
+
+.card, .example, .interactive, .panel, .status, details.answer {
+  min-width: 0;
+  margin-block: .65rem;
+  padding: clamp(.6rem, 2.6vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--paper);
+}
+
+.example { background: var(--example); }
+.interactive { border-color: var(--cream-line); background: var(--cream); }
+.panel { margin: 0; }
+.card > :first-child, .example > :first-child, .panel > :first-child { margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; }
+.cards > .card { margin: 0; }
+details.answer { border-color: var(--cream-line); background: var(--cream); }
+summary { color: var(--blue); font-weight: 650; cursor: pointer; }
+
+.controls, .steps { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem .65rem; margin-block: .55rem; }
+.controls > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .22rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+button, select { font: inherit; }
+button, select {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.55rem;
+  padding: .25rem .55rem;
+  border: 1px solid #aebede;
+  border-radius: .45rem;
+}
+
+select { background: var(--paper); color: var(--ink); }
+button { border-color: #1d46a4; background: var(--blue); color: white; font-weight: 650; cursor: pointer; }
+button[disabled] { border-color: #b9c7dc; background: #e7ecf6; color: #53617a; cursor: default; }
+.steps button { min-width: 0; }
+.steps button:where(.secondary, .back, .reset):not([disabled]) { border-color: #aebede; background: var(--example); color: var(--blue); }
+:focus-visible { outline: 3px solid #245cc5; outline-offset: 2px; }
+
+.boards { display: grid; gap: .7rem; }
+.graph {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.05rem, 3vw, 1.65rem);
+  min-width: 0;
+  padding: .35rem;
+}
+
+.graph canvas { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tier { position: relative; z-index: 1; display: grid; min-width: 0; }
+.tier.root { justify-items: center; }
+.tier.parents, .tier.groups {
+  grid-template-columns: repeat(var(--rows, 3), minmax(0, 1fr));
+  gap: clamp(.25rem, 1.5vw, .65rem);
+}
+.tier.parents { justify-items: center; }
+.tier.parents .node { position: relative; }
+
+.group {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(.09rem, .6vw, .26rem);
+  min-width: 0;
+}
+
+.node, .leaf, .root-node {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .25rem;
+  min-width: 0;
+  min-height: 2rem;
+  padding: .2rem .28rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: #f4f7fc;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.22;
+  font-size: clamp(.68rem, 2vw, .87rem);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.root-node { padding: .25rem .42rem; background: var(--example); color: #214372; }
+.leaf { padding-inline: .12rem; }
+.group .leaf.is-pending { visibility: hidden; }
+.graph .name-short, .matrix .name-short, .practice .name-short { display: none; text-decoration: none; }
+.row-picker { display: none; }
+.node.is-pending, .leaf.is-pending { border-color: #dae3ef; background: #f5f7fb; color: var(--muted); }
+:is(.node, .leaf, .toggle, td).is-checked,
+.is-checked > :is(.node, .leaf) { border-color: var(--green-line); background: var(--green); color: var(--green-ink); }
+
+:is(.node, .leaf, .toggle, td).is-active,
+.is-active > :is(.node, .leaf) {
+  border-color: var(--amber-line);
+  background: var(--amber);
+  color: #57380b;
+  box-shadow: inset 0 0 0 1px var(--amber-line);
+}
+
+:is(.node, .leaf, .toggle, td).is-excluded,
+.is-excluded > :is(.node, .leaf) { border-color: var(--red-line); background: var(--red); color: var(--red-ink); }
+.graph .leaf.is-excluded { border-color: #bac3d1; background: #e8ebf0; color: #53617a; }
+.graph .leaf.is-excluded .garment { filter: grayscale(1); opacity: .7; }
+
+.pair { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: .13rem; min-width: 0; }
+.garment { position: relative; display: inline-block; flex: 0 0 auto; width: 1.55rem; height: 1.22rem; vertical-align: middle; }
+.garment.shorts { --garment-shape: polygon(16% 5%, 84% 5%, 96% 91%, 57% 96%, 50% 56%, 43% 96%, 4% 91%); }
+.garment.shirt { --garment-shape: polygon(28% 6%, 39% 4%, 44% 15%, 56% 15%, 61% 4%, 72% 6%, 98% 27%, 87% 51%, 73% 42%, 73% 96%, 27% 96%, 27% 42%, 13% 51%, 2% 27%); }
+.garment::before, .garment::after { position: absolute; inset: 0; clip-path: var(--garment-shape); content: ""; }
+.garment::before { background: #39485e; }
+.garment::after { inset: 1px; background: var(--garment-color, #bdd6ff); }
+.pair .garment { width: clamp(.62rem, 3vw, 1.22rem); height: clamp(.7rem, 2.5vw, .98rem); }
+.leaf .pair { width: 100%; gap: .08rem; }
+.leaf .pair .garment { flex: 0 1 43%; min-width: 0; width: 43%; }
+
+.matrix, .practice {
+  width: 100%;
+  margin-block: .45rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: clamp(.68rem, 2.5vw, .85rem);
+  overflow-wrap: anywhere;
+}
+
+:is(.matrix, .practice) caption { margin-bottom: .28rem; text-align: left; font-weight: 650; }
+:is(.matrix, .practice) :is(th, td) { padding: .25rem .12rem; border: 1px solid var(--line); text-align: center; line-height: 1.25; }
+:is(.matrix, .practice) th { background: #e9f1fc; color: #253751; }
+:is(.matrix, .practice) th:first-child { width: 22%; }
+:is(.matrix, .practice) th .garment { width: 1.16rem; height: .98rem; }
+:is(.matrix, .practice) .name-full { display: block; }
+:is(.matrix, .practice) td.is-pending { background: #f6f8fc; }
+.matrix .subtotal { font-weight: 700; }
+.matrix .toggle {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.35rem;
+  padding-inline: .08rem;
+  border-color: var(--line);
+  background: #f7f9fd;
+  color: var(--ink);
+}
+
+.matrix .toggle.is-checked, .matrix .is-checked .toggle { border-color: var(--green-line); background: var(--green); color: var(--green-ink); }
+.matrix .toggle.is-active, .matrix .is-active .toggle { border-color: var(--amber-line); background: var(--amber); color: #57380b; }
+.matrix .toggle[aria-pressed="true"], .matrix .toggle.is-excluded, .matrix .is-excluded .toggle { border-color: var(--red-line); background: var(--red); color: var(--red-ink); }
+.matrix .is-excluded.is-active, .matrix .is-excluded.is-active .toggle { border-color: #9c3d53; box-shadow: inset 0 0 0 1px #9c3d53; }
+.matrix .toggle:not([disabled]):hover { border-color: var(--blue); }
+:is(.matrix, .practice) td.is-excluded { font-weight: 750; }
+
+.status { background: var(--paper); }
+.status p { margin-block: .2rem; }
+.formula { color: #172f54; text-align: center; font: clamp(1.1rem, 3.6vw, 1.45rem)/1.45 Cambria, Georgia, serif; overflow-wrap: anywhere; }
+.status .formula:last-child { font-weight: 700; }
+.shelf {
+  margin-block: .55rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--paper);
+}
+.shelf :is(ul, ol) { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.shelf li { display: grid; justify-items: center; align-content: start; gap: .2rem; font-size: .83rem; text-align: center; }
+.shelf .garment { width: 1.8rem; height: 1.45rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 650px) {
+  .tier.groups { grid-template-columns: minmax(0, 1fr); }
+  .tier.groups .group:not(.active) { display: none; }
+  .row-picker {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  :is(.graph, .matrix, .practice) .name-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .graph .name-short { display: inline; }
+  :is(.matrix, .practice) .name-short { display: block; }
+  .mobile-tip { display: block; }
+}
+
+@media (max-width: 420px) {
+  main { padding-inline: .65rem; }
+  .top { padding-inline: .65rem; }
+  .graph { padding-inline: .1rem; }
+  .node { flex-wrap: wrap; min-height: 2.45rem; }
+  .node .garment, .leaf .garment, .root-node .garment { width: 1.05rem; height: .85rem; }
+  .leaf .pair .garment { width: clamp(.48rem, 2.7vw, .75rem); }
+  .steps { gap: .35rem; }
+  .steps button { padding-inline: .35rem; font-size: .9rem; }
+  .shelf :is(ul, ol) { gap: .35rem .5rem; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div><strong>Комбинаторика</strong><span>Черновик главы</span></div></header>
+<main>
+<h1>1. Правила сложения и умножения</h1>
+<p class="lead">Из одного набора одежды можно выбрать одну вещь или собрать комплект. Посмотрим, как от вопроса зависит способ подсчёта.</p>
+
+<section aria-labelledby="outfit-heading">
+  <h2 id="outfit-heading">Одна вещь или комплект</h2>
+  <div class="example">
+    <h3>Выбираем одну вещь</h3>
+    <p>Перед тобой шорты и футболки. Сколькими способами можно выбрать одну вещь?</p>
+    <div class="shelf" id="clothes-shelf"></div>
+    <details>
+      <summary>Проверить ответ</summary>
+      <p>Можно взять любые из трёх пар шорт или любую из четырёх футболок. Каждая вещь относится ровно к одной группе, поэтому складываем.</p>
+      <p class="formula">3 + 4 = <strong>7</strong></p>
+    </details>
+  </div>
+
+  <h3>Собираем комплект</h3>
+  <p>Теперь нужно выбрать шорты и футболку из того же набора. Сколько комплектов получится, если подходят все сочетания? Проверь на дереве и в сетке.</p>
+  <p>Цвет шорт задаёт строку сетки, цвет футболки — столбец. Их пересечение даёт клетку с комплектом. На каждом шаге просматриваем одну клетку и проводим к подходящему комплекту ветвь на нижнем уровне дерева.</p>
+
+  <div class="interactive" id="demo">
+    <div class="controls">
+      <label>Цветов шорт <select id="shorts-count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <label>Цветов футболок <select id="shirts-count"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+      <label>Какие сочетания подходят <select id="mode"><option value="all">Подходят все варианты</option><option value="edit">Выбрать то, что не нравится</option></select></label>
+    </div>
+    <p id="scenario" class="hint" hidden>Нажимай на клетки сетки или на комплекты в дереве, чтобы исключать их. Повторное нажатие возвращает комплект.</p>
+    <div class="steps">
+      <button type="button" class="secondary" id="back">Назад</button>
+      <button type="button" id="next">Первая клетка</button>
+      <button type="button" class="secondary" id="reset">Сначала</button>
+    </div>
+    <p id="progress" class="hint"></p>
+    <div class="boards">
+      <div class="panel">
+        <h3 id="tree-title">Дерево выбора</h3>
+        <div id="tree" aria-labelledby="tree-title"></div>
+        <p class="hint mobile-tip">Нажми на цвет шорт, чтобы посмотреть его комплекты.</p>
+      </div>
+      <div class="panel">
+        <h3 id="matrix-title">Сетка комплектов</h3>
+        <div id="matrix"></div>
+      </div>
+    </div>
+    <div class="status" role="status" aria-atomic="true">
+      <p id="message"></p>
+      <p class="formula" id="sum" hidden></p>
+      <p id="explanation" hidden></p>
+      <p class="formula" id="product" hidden></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="restriction-heading">
+  <h2 id="restriction-heading">Если сочетания подходят выборочно</h2>
+  <p>Девочке нравятся все сочетания, кроме синих шорт с коралловой футболкой. Выбери в меню «Выбрать то, что не нравится» и нажми на этот комплект. Он станет серым в дереве и красным в сетке. В строке синих шорт останутся три подходящих комплекта, а в остальных строках по четыре. Складываем <strong>4 + 3 + 4 = 11</strong>.</p>
+  <div class="cards">
+    <article class="card"><h3>Правило сложения</h3><p>Если каждый вариант входит ровно в одну группу, сложи размеры групп. Так можно посчитать и в первом примере. В нём складываем три четвёрки.</p></article>
+    <article class="card"><h3>Правило умножения</h3><p>Если после каждого первого выбора доступно одинаковое число продолжений, умножь число первых выборов на число продолжений. Если шагов больше, на каждом шаге сравнивай число продолжений всех путей, дошедших до этого шага.</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="practice-heading">
+  <h2 id="practice-heading">Проверь себя</h2>
+  <div class="example">
+    <h3>По одному исключению в каждой строке</h3>
+    <p>В каждой строке один комплект отмечен знаком ×. Можно ли найти число подходящих комплектов умножением? Объясни ответ.</p>
+    <div id="practice"></div>
+    <details>
+      <summary>Проверить ответ</summary>
+      <p>Да. Для каждого цвета шорт остаётся по две футболки. Это три группы одинакового размера, поэтому можно умножить.</p>
+      <p class="formula">2 + 2 + 2 = 3 × 2 = <strong>6</strong></p>
+    </details>
+  </div>
+  <details class="example"><summary>Четыре цвета шорт и три цвета футболок. Подходят все сочетания. Сколько комплектов?</summary><p>Четыре группы по три дают 4 × 3 = <strong>12</strong> комплектов.</p></details>
+  <details class="example"><summary>Тот же набор. К одному цвету шорт подходят только две футболки. Сколько комплектов теперь?</summary><p>Одна группа из двух и три группы по три дают 2 + 3 + 3 + 3 = <strong>11</strong> комплектов.</p></details>
+  <p>В двухсимвольном коде <strong>01</strong> первая цифра может быть нулём. Как изменится подсчёт, если вместо таких кодов считать двузначные числа? Этот вопрос ведёт к ограничениям на позиции.</p>
+</section>
+</main>
+<script>
+(() => {
+  const palette = (items) => items.map(([name, short, color]) => ({ name, short, color }));
+  const shortsPalette = palette([
+    ['Зелёные', 'Зел.', '#548256'], ['Синие', 'Син.', '#4172be'], ['Серые', 'Сер.', '#76808e'],
+    ['Коричневые', 'Корич.', '#8f644e'], ['Бежевые', 'Беж.', '#d2ad78'],
+  ]);
+  const shirtsPalette = palette([
+    ['Белая', 'Бел.', '#fffdf5'], ['Жёлтая', 'Жёл.', '#f1c84d'], ['Коралловая', 'Кор.', '#ef8a7b'],
+    ['Мятная', 'Мят.', '#6cc5ae'], ['Сиреневая', 'Сир.', '#b594db'],
+  ]);
+  const byId = (id) => document.getElementById(id);
+  const demo = byId('demo');
+  const shortsCount = byId('shorts-count');
+  const shirtsCount = byId('shirts-count');
+  const mode = byId('mode');
+  const tree = byId('tree');
+  const matrix = byId('matrix');
+  const next = byId('next');
+  const back = byId('back');
+  const reset = byId('reset');
+  const exclusion = new Set();
+  const narrow = matchMedia('(max-width: 650px)');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let step = 0;
+  let active = null;
+  let activeRow = null;
+  let frame = 0;
+
+  const garment = (kind, item) =>
+    `<span class="garment ${kind}" style="--garment-color:${item.color}" aria-hidden="true"></span>`;
+  const name = (item) =>
+    `<span class="name-full">${item.name}</span><abbr class="name-short" aria-hidden="true">${item.short}</abbr>`;
+  const pair = (row, column) =>
+    `<span class="pair">${garment('shorts', row)}${garment('shirt', column)}</span>`;
+  const pairName = (shorts, shirt) => `${shorts.name} шорты и ${shirt.name.toLowerCase()} футболка`;
+  const keyFor = (row, column) => `${row},${column}`;
+
+  function renderTree(rows, shirts, selection, editing) {
+    const parents = rows.map((row, i) => {
+      const current = i === selection.row;
+      return `<div class="node ${current ? 'is-active' : ''}${row.inspected ? ' is-checked' : ''}" data-parent="${i}" title="${row.shorts.name} шорты">
+        ${garment('shorts', row.shorts)}${name(row.shorts)}
+        <button type="button" class="row-picker" data-row="${i}" aria-label="Показать ветвь «${row.shorts.name} шорты»" aria-pressed="${current}"></button>
+      </div>`;
+    }).join('');
+
+    const groups = rows.map(({ shorts, inspected, excluded }, i) => {
+      const leaves = shirts.map((shirt, j) => {
+        if (j >= inspected && !excluded[j]) return '<span class="leaf is-pending" aria-hidden="true"></span>';
+        const title = pairName(shorts, shirt);
+        const current = i === selection.row && j === selection.column;
+        const state = excluded[j] ? 'is-excluded' : 'is-checked';
+        const attributes = `class="leaf ${state}${current ? ' is-active' : ''}" title="${title}" data-leaf="${i}"`;
+        const contents = pair(shorts, shirt);
+        return editing
+          ? `<button type="button" ${attributes} data-cell="${keyFor(i,j)}" aria-label="Исключить комплект. ${title}" aria-pressed="${excluded[j]}">${contents}</button>`
+          : `<span ${attributes}>${contents}<span class="sr-only">${title}</span></span>`;
+      }).join('');
+      return `<div class="group${i === selection.row ? ' active' : ''}">${leaves}</div>`;
+    }).join('');
+
+    tree.innerHTML = `<div class="graph" style="--rows:${rows.length};--cols:${shirts.length}">
+      <canvas aria-hidden="true"></canvas>
+      <div class="tier root"><span class="root-node">Начало</span></div>
+      <div class="tier parents" role="group" aria-label="Цвет шорт">${parents}</div>
+      <div class="tier groups" role="group" aria-label="Комплекты">${groups}</div>
+    </div>`;
+  }
+
+  function drawTree(animate = false) {
+    cancelAnimationFrame(frame);
+    const graph = tree.querySelector('.graph');
+    const canvas = graph.querySelector('canvas');
+    const bounds = graph.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    if (!bounds.width || !bounds.height) return;
+    canvas.width = Math.ceil(bounds.width * scale);
+    canvas.height = Math.ceil(bounds.height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.scale(scale, scale);
+
+    const center = (node, edge) => {
+      const rect = node.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2 - bounds.left, y: rect[edge] - bounds.top };
+    };
+    const root = center(graph.querySelector('.root-node'), 'bottom');
+    const parents = [...graph.querySelectorAll('[data-parent]')];
+    const leaves = [...graph.querySelectorAll('[data-leaf]')];
+    const visited = new Set(leaves.map((leaf) => Number(leaf.dataset.leaf)));
+    const edges = parents.flatMap((node, row) => {
+      if (!visited.has(row)) return [];
+      return [{ from: root, to: center(node, 'top'), active: node.classList.contains('is-active') }];
+    });
+    for (const leaf of leaves) {
+      if (!leaf.getClientRects().length) continue;
+      const parent = parents[Number(leaf.dataset.leaf)];
+      edges.push({
+        from: center(parent, 'bottom'),
+        to: center(leaf, 'top'),
+        active: leaf.classList.contains('is-active'),
+        excluded: leaf.classList.contains('is-excluded'),
+        terminal: true,
+      });
+    }
+    edges.sort((a, b) => Number(a.active) - Number(b.active));
+    function paint(fraction) {
+      context.clearRect(0, 0, bounds.width, bounds.height);
+      for (const edge of edges) {
+        const { from, to, excluded, active: selected, terminal } = edge;
+        const factor = selected && terminal && !excluded ? fraction : 1;
+        context.beginPath();
+        context.setLineDash(excluded ? [3, 3] : []);
+        context.lineWidth = selected && !excluded ? 2 : 1.15;
+        context.strokeStyle = excluded ? '#8b94a1' : selected ? '#a46519' : '#8298bb';
+        context.moveTo(from.x, from.y);
+        context.lineTo(from.x + (to.x - from.x) * factor, from.y + (to.y - from.y) * factor);
+        context.stroke();
+      }
+    }
+    if (!animate || motion.matches) {
+      paint(1);
+      return;
+    }
+    let started;
+    function tick(time) {
+      started ??= time;
+      const fraction = Math.min(1, (time - started) / 220);
+      paint(fraction);
+      if (fraction < 1) frame = requestAnimationFrame(tick);
+    }
+    paint(0);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function renderMatrix(rows, shirts, selection, editing, practice = false) {
+    const headings = shirts.map((shirt) =>
+      `<th scope="col" title="${shirt.name} футболка">${garment('shirt', shirt)}${name(shirt)}</th>`).join('');
+    const body = rows.map(({ shorts, inspected, excluded, count }, i) => {
+      const cells = shirts.map((shirt, j) => {
+        const title = pairName(shorts, shirt);
+        const counted = inspected > j;
+        const state = excluded[j] ? 'is-excluded' : counted ? 'is-checked' : 'is-pending';
+        const selected = i === selection.row && j === selection.column;
+        const visual = excluded[j] ? '<span aria-hidden="true">×</span>' : counted ? pair(shorts, shirt) : '';
+        const contents = editing
+          ? `<button type="button" class="toggle" data-cell="${keyFor(i,j)}" title="${title}" aria-label="Исключить комплект. ${title}" aria-pressed="${excluded[j]}">${visual}</button>`
+          : `${visual}<span class="sr-only">${counted ? title + (excluded[j] ? ' — не подходит' : ' — подходит') : 'Ещё не просмотрено'}</span>`;
+        return `<td class="${state}${selected ? ' is-active' : ''}">${contents}</td>`;
+      }).join('');
+      return `<tr><th scope="row" title="${shorts.name} шорты">${garment('shorts', shorts)}${name(shorts)}</th>
+        ${cells}${practice ? '' : `<td class="subtotal">${inspected ? count : '—'}</td>`}</tr>`;
+    }).join('');
+    const label = practice ? 'Подходящие сочетания для самопроверки' : 'Сетка комплектов';
+    return `<table class="${practice ? 'practice' : 'matrix'}" aria-label="${label}">
+      <thead><tr><th scope="col">Шорты</th>${headings}${practice ? '' : '<th scope="col">Счёт</th>'}</tr></thead>
+      <tbody>${body}</tbody></table>`;
+  }
+
+  function renderCounts(rows, shirts, total, selected, editing) {
+    byId('progress').textContent = `Просмотрено клеток ${step} из ${total}`;
+    const sum = byId('sum');
+    const product = byId('product');
+    const explanation = byId('explanation');
+    sum.hidden = step === 0;
+    product.hidden = explanation.hidden = step !== total;
+    const [row, column] = active ?? [Math.floor(Math.max(step - 1, 0) / shirts.length), (step - 1) % shirts.length];
+    const current = rows[row];
+    let message = 'Начни с первой клетки. На каждом шаге выберем один цвет шорт и один цвет футболки.';
+    if (activeRow !== null && narrow.matches) {
+      message = `В дереве показана ветвь «${rows[selected.row].shorts.name} шорты».`;
+    } else if (active || step) {
+      const title = pairName(current.shorts, shirts[column]);
+      if (current.excluded[column]) {
+        message = `${title} — исключённый комплект. Его пропускаем при подсчёте.`;
+      } else if (active && editing) {
+        message = `${title} снова подходит.`;
+      } else if (column === shirts.length - 1) {
+        message = `${title}. Теперь строка просмотрена целиком.`;
+      } else {
+        message = `${title}. Путь от начала до листа и выделенная клетка показывают один комплект.`;
+      }
+    }
+    byId('message').textContent = message;
+    if (!step) return;
+    const counts = rows.filter((entry) => entry.inspected).map((entry) => entry.count);
+    const all = counts.reduce((running, count) => running + count, 0);
+    sum.textContent = counts.length > 1 ? `${counts.join(' + ')} = ${all}` : String(all);
+    if (step !== total) return;
+    if (counts.every((count) => count === counts[0])) {
+      explanation.textContent = 'Во всех строках одинаковое число комплектов. Сумму можно записать одним произведением.';
+      product.textContent = `${rows.length} × ${counts[0]} = ${all}`;
+    } else {
+      explanation.textContent = 'В строках разное число комплектов. Складываем числа из правого столбца.';
+      product.hidden = true;
+    }
+  }
+
+  function render(animate = false) {
+    const shorts = shortsPalette.slice(0, Number(shortsCount.value));
+    const shirts = shirtsPalette.slice(0, Number(shirtsCount.value));
+    const editing = mode.value === 'edit';
+    const rows = shorts.map((item, index) => {
+      const inspected = Math.max(0, Math.min(shirts.length, step - index * shirts.length));
+      const excluded = shirts.map((_, column) => editing && exclusion.has(keyFor(index, column)));
+      const count = inspected - excluded.slice(0, inspected).filter(Boolean).length;
+      return { shorts: item, inspected, excluded, count };
+    });
+    const [row, column] = active ?? [Math.floor(Math.max(step - 1, 0) / shirts.length), (step - 1) % shirts.length];
+    const selection = activeRow !== null && narrow.matches ? { row: activeRow, column: -1 } : { row, column };
+    renderTree(rows, shirts, selection, editing);
+    matrix.innerHTML = renderMatrix(rows, shirts, { row, column }, editing);
+    const total = rows.length * shirts.length;
+    renderCounts(rows, shirts, total, selection, editing);
+    drawTree(animate);
+    byId('scenario').hidden = !editing;
+    back.disabled = reset.disabled = !step;
+    next.disabled = step === total;
+    next.textContent = next.disabled ? 'Готово' : step ? 'Следующая клетка' : 'Первая клетка';
+  }
+
+  const clearFocus = () => { active = null; activeRow = null; };
+  for (const field of [shortsCount, shirtsCount]) {
+    field.addEventListener('change', () => { step = 0; clearFocus(); render(); });
+  }
+  mode.addEventListener('change', () => { clearFocus(); render(); });
+  next.addEventListener('click', () => { step += 1; clearFocus(); render(true); });
+  back.addEventListener('click', () => { step -= 1; clearFocus(); render(); });
+  reset.addEventListener('click', () => { step = 0; clearFocus(); render(); });
+  narrow.addEventListener('change', () => render());
+  demo.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { row, cell } = button.dataset;
+    if (row !== undefined) {
+      activeRow = Number(row);
+      render();
+      tree.querySelector(`[data-row="${row}"]`).focus({ preventScroll: true });
+    }
+    if (cell === undefined) return;
+    if (exclusion.has(cell)) exclusion.delete(cell);
+    else exclusion.add(cell);
+    active = cell.split(',').map(Number);
+    activeRow = null;
+    const surface = button.closest('#tree') ? tree : matrix;
+    render();
+    const selector = `[data-cell="${cell}"]`;
+    (surface.querySelector(selector) ?? matrix.querySelector(selector))?.focus({ preventScroll: true });
+  });
+
+  byId('clothes-shelf').innerHTML = [
+    ['Шорты', 'shorts', shortsPalette.slice(0, 3)],
+    ['Футболки', 'shirt', shirtsPalette.slice(0, 4)],
+  ].map(([label, kind, items]) =>
+    `<div class="shelf-row"><strong>${label}</strong><ul>${items.map((item) =>
+      `<li>${garment(kind, item)}<span>${item.name}</span></li>`).join('')}</ul></div>`).join('');
+  const practiceRows = shortsPalette.slice(0, 3).map((shorts, i) =>
+    ({ shorts, inspected: 3, excluded: [0, 1, 2].map((j) => j === i) }));
+  byId('practice').innerHTML = renderMatrix(practiceRows, shirtsPalette.slice(0, 3), {}, false, true);
+  render();
+  new ResizeObserver(() => drawTree()).observe(tree);
+})();
+</script>
+</body>
+</html>
